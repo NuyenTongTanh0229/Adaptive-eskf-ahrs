@@ -1,0 +1,342 @@
+ARM GAS  /tmp/ccfoBoRm.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"fusion_pipeline.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.fusion_context_init,"ax",%progbits
+  17              		.align	1
+  18              		.global	fusion_context_init
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	fusion_context_init:
+  26              	.LVL0:
+  27              	.LFB0:
+  28              		.file 1 "../../../../src/pipeline/fusion_pipeline.c"
+   1:../../../../src/pipeline/fusion_pipeline.c **** #include "fusion_pipeline.h"
+   2:../../../../src/pipeline/fusion_pipeline.c **** 
+   3:../../../../src/pipeline/fusion_pipeline.c **** int fusion_context_init(fusion_context_t *ctx, const fusion_options_t *options) {
+  29              		.loc 1 3 81 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 64
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+   4:../../../../src/pipeline/fusion_pipeline.c ****     fusion_options_t copy;
+  33              		.loc 1 4 5 view .LVU1
+   5:../../../../src/pipeline/fusion_pipeline.c ****     if (!ctx) return -1;
+  34              		.loc 1 5 5 view .LVU2
+  35              		.loc 1 5 8 is_stmt 0 view .LVU3
+  36 0000 F8B1     		cbz	r0, .L5
+   3:../../../../src/pipeline/fusion_pipeline.c ****     fusion_options_t copy;
+  37              		.loc 1 3 81 view .LVU4
+  38 0002 10B5     		push	{r4, lr}
+  39              	.LCFI0:
+  40              		.cfi_def_cfa_offset 8
+  41              		.cfi_offset 4, -8
+  42              		.cfi_offset 14, -4
+  43 0004 90B0     		sub	sp, sp, #64
+  44              	.LCFI1:
+  45              		.cfi_def_cfa_offset 72
+  46 0006 0446     		mov	r4, r0
+   6:../../../../src/pipeline/fusion_pipeline.c ****     if (options) copy=*options; else options_default(&copy);
+  47              		.loc 1 6 5 is_stmt 1 view .LVU5
+  48              		.loc 1 6 8 is_stmt 0 view .LVU6
+  49 0008 B9B1     		cbz	r1, .L3
+  50              		.loc 1 6 18 is_stmt 1 discriminator 1 view .LVU7
+  51              		.loc 1 6 22 is_stmt 0 discriminator 1 view .LVU8
+ARM GAS  /tmp/ccfoBoRm.s 			page 2
+
+
+  52 000a EE46     		mov	lr, sp
+  53 000c 8C46     		mov	ip, r1
+  54 000e BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+  55              	.LVL1:
+  56              		.loc 1 6 22 discriminator 1 view .LVU9
+  57 0012 AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+  58 0016 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+  59              	.LVL2:
+  60              		.loc 1 6 22 discriminator 1 view .LVU10
+  61 001a AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+  62 001e BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+  63              	.LVL3:
+  64              		.loc 1 6 22 discriminator 1 view .LVU11
+  65 0022 AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+  66 0026 9CE80F00 		ldm	ip, {r0, r1, r2, r3}
+  67 002a 8EE80F00 		stm	lr, {r0, r1, r2, r3}
+  68              	.LVL4:
+  69              	.L4:
+   7:../../../../src/pipeline/fusion_pipeline.c ****     return filter_init(&ctx->filter,&copy);
+  70              		.loc 1 7 5 is_stmt 1 view .LVU12
+  71              		.loc 1 7 12 is_stmt 0 view .LVU13
+  72 002e 6946     		mov	r1, sp
+  73 0030 2046     		mov	r0, r4
+  74 0032 FFF7FEFF 		bl	filter_init
+  75              	.LVL5:
+   8:../../../../src/pipeline/fusion_pipeline.c **** }
+  76              		.loc 1 8 1 view .LVU14
+  77 0036 10B0     		add	sp, sp, #64
+  78              	.LCFI2:
+  79              		.cfi_remember_state
+  80              		.cfi_def_cfa_offset 8
+  81              		@ sp needed
+  82 0038 10BD     		pop	{r4, pc}
+  83              	.LVL6:
+  84              	.L3:
+  85              	.LCFI3:
+  86              		.cfi_restore_state
+   6:../../../../src/pipeline/fusion_pipeline.c ****     if (options) copy=*options; else options_default(&copy);
+  87              		.loc 1 6 38 is_stmt 1 discriminator 2 view .LVU15
+  88 003a 6846     		mov	r0, sp
+  89              	.LVL7:
+   6:../../../../src/pipeline/fusion_pipeline.c ****     if (options) copy=*options; else options_default(&copy);
+  90              		.loc 1 6 38 is_stmt 0 discriminator 2 view .LVU16
+  91 003c FFF7FEFF 		bl	options_default
+  92              	.LVL8:
+   6:../../../../src/pipeline/fusion_pipeline.c ****     if (options) copy=*options; else options_default(&copy);
+  93              		.loc 1 6 38 discriminator 2 view .LVU17
+  94 0040 F5E7     		b	.L4
+  95              	.LVL9:
+  96              	.L5:
+  97              	.LCFI4:
+  98              		.cfi_def_cfa_offset 0
+  99              		.cfi_restore 4
+ 100              		.cfi_restore 14
+   5:../../../../src/pipeline/fusion_pipeline.c ****     if (options) copy=*options; else options_default(&copy);
+ 101              		.loc 1 5 22 view .LVU18
+ 102 0042 4FF0FF30 		mov	r0, #-1
+ARM GAS  /tmp/ccfoBoRm.s 			page 3
+
+
+ 103              	.LVL10:
+ 104              		.loc 1 8 1 view .LVU19
+ 105 0046 7047     		bx	lr
+ 106              		.cfi_endproc
+ 107              	.LFE0:
+ 109              		.section	.text.fusion_context_reset,"ax",%progbits
+ 110              		.align	1
+ 111              		.global	fusion_context_reset
+ 112              		.syntax unified
+ 113              		.thumb
+ 114              		.thumb_func
+ 115              		.fpu fpv5-d16
+ 117              	fusion_context_reset:
+ 118              	.LVL11:
+ 119              	.LFB1:
+   9:../../../../src/pipeline/fusion_pipeline.c **** int fusion_context_reset(fusion_context_t *ctx) {
+ 120              		.loc 1 9 49 is_stmt 1 view -0
+ 121              		.cfi_startproc
+ 122              		@ args = 0, pretend = 0, frame = 0
+ 123              		@ frame_needed = 0, uses_anonymous_args = 0
+  10:../../../../src/pipeline/fusion_pipeline.c ****     if (!ctx) return -1;
+ 124              		.loc 1 10 5 view .LVU21
+ 125              		.loc 1 10 8 is_stmt 0 view .LVU22
+ 126 0000 28B1     		cbz	r0, .L12
+   9:../../../../src/pipeline/fusion_pipeline.c **** int fusion_context_reset(fusion_context_t *ctx) {
+ 127              		.loc 1 9 49 view .LVU23
+ 128 0002 08B5     		push	{r3, lr}
+ 129              	.LCFI5:
+ 130              		.cfi_def_cfa_offset 8
+ 131              		.cfi_offset 3, -8
+ 132              		.cfi_offset 14, -4
+  11:../../../../src/pipeline/fusion_pipeline.c ****     return fusion_context_init(ctx,&ctx->filter.options);
+ 133              		.loc 1 11 5 is_stmt 1 view .LVU24
+ 134              		.loc 1 11 12 is_stmt 0 view .LVU25
+ 135 0004 00F58161 		add	r1, r0, #1032
+ 136 0008 FFF7FEFF 		bl	fusion_context_init
+ 137              	.LVL12:
+  12:../../../../src/pipeline/fusion_pipeline.c **** }
+ 138              		.loc 1 12 1 view .LVU26
+ 139 000c 08BD     		pop	{r3, pc}
+ 140              	.LVL13:
+ 141              	.L12:
+ 142              	.LCFI6:
+ 143              		.cfi_def_cfa_offset 0
+ 144              		.cfi_restore 3
+ 145              		.cfi_restore 14
+  10:../../../../src/pipeline/fusion_pipeline.c ****     if (!ctx) return -1;
+ 146              		.loc 1 10 22 view .LVU27
+ 147 000e 4FF0FF30 		mov	r0, #-1
+ 148              	.LVL14:
+ 149              		.loc 1 12 1 view .LVU28
+ 150 0012 7047     		bx	lr
+ 151              		.cfi_endproc
+ 152              	.LFE1:
+ 154              		.section	.text.fusion_process,"ax",%progbits
+ 155              		.align	1
+ 156              		.global	fusion_process
+ARM GAS  /tmp/ccfoBoRm.s 			page 4
+
+
+ 157              		.syntax unified
+ 158              		.thumb
+ 159              		.thumb_func
+ 160              		.fpu fpv5-d16
+ 162              	fusion_process:
+ 163              	.LVL15:
+ 164              	.LFB2:
+  13:../../../../src/pipeline/fusion_pipeline.c **** bool fusion_process(fusion_context_t *ctx, const fusion_sample_t *s,
+  14:../../../../src/pipeline/fusion_pipeline.c ****                     fusion_result_t *out) {
+ 165              		.loc 1 14 43 is_stmt 1 view -0
+ 166              		.cfi_startproc
+ 167              		@ args = 0, pretend = 0, frame = 0
+ 168              		@ frame_needed = 0, uses_anonymous_args = 0
+ 169              		.loc 1 14 43 is_stmt 0 view .LVU30
+ 170 0000 70B5     		push	{r4, r5, r6, lr}
+ 171              	.LCFI7:
+ 172              		.cfi_def_cfa_offset 16
+ 173              		.cfi_offset 4, -16
+ 174              		.cfi_offset 5, -12
+ 175              		.cfi_offset 6, -8
+ 176              		.cfi_offset 14, -4
+  15:../../../../src/pipeline/fusion_pipeline.c ****     if (!ctx || !s || !out) return false;
+ 177              		.loc 1 15 5 is_stmt 1 view .LVU31
+ 178              		.loc 1 15 9 is_stmt 0 view .LVU32
+ 179 0002 0546     		mov	r5, r0
+ 180              		.loc 1 15 8 view .LVU33
+ 181 0004 0029     		cmp	r1, #0
+ 182 0006 18BF     		it	ne
+ 183 0008 0028     		cmpne	r0, #0
+ 184 000a 0CBF     		ite	eq
+ 185 000c 0120     		moveq	r0, #1
+ 186              	.LVL16:
+ 187              		.loc 1 15 8 view .LVU34
+ 188 000e 0020     		movne	r0, #0
+ 189 0010 33D0     		beq	.L20
+ 190 0012 1446     		mov	r4, r2
+ 191              		.loc 1 15 20 discriminator 2 view .LVU35
+ 192 0014 92B3     		cbz	r2, .L18
+  16:../../../../src/pipeline/fusion_pipeline.c ****     bool previous_fresh=ctx->filter.mag_sample_fresh;
+ 193              		.loc 1 16 5 is_stmt 1 view .LVU36
+ 194              		.loc 1 16 10 is_stmt 0 view .LVU37
+ 195 0016 95F8B167 		ldrb	r6, [r5, #1969]	@ zero_extendqisi2
+ 196              	.LVL17:
+  17:../../../../src/pipeline/fusion_pipeline.c ****     ctx->filter.mag_sample_fresh=s->mag_fresh;
+ 197              		.loc 1 17 5 is_stmt 1 view .LVU38
+ 198              		.loc 1 17 35 is_stmt 0 view .LVU39
+ 199 001a 91F82830 		ldrb	r3, [r1, #40]	@ zero_extendqisi2
+ 200              		.loc 1 17 33 view .LVU40
+ 201 001e 85F8B137 		strb	r3, [r5, #1969]
+  18:../../../../src/pipeline/fusion_pipeline.c ****     if (!filter_step(&ctx->filter,s->accel_g,s->gyro_rad_s,s->mag_body,s->dt_s)) {
+ 202              		.loc 1 18 5 is_stmt 1 view .LVU41
+ 203              		.loc 1 18 10 is_stmt 0 view .LVU42
+ 204 0022 91ED090A 		vldr.32	s0, [r1, #36]
+ 205 0026 01F11803 		add	r3, r1, #24
+ 206 002a 01F10C02 		add	r2, r1, #12
+ 207              	.LVL18:
+ 208              		.loc 1 18 10 view .LVU43
+ARM GAS  /tmp/ccfoBoRm.s 			page 5
+
+
+ 209 002e 2846     		mov	r0, r5
+ 210 0030 FFF7FEFF 		bl	filter_step
+ 211              	.LVL19:
+ 212              		.loc 1 18 8 view .LVU44
+ 213 0034 10B9     		cbnz	r0, .L19
+  19:../../../../src/pipeline/fusion_pipeline.c ****         ctx->filter.mag_sample_fresh=previous_fresh;
+ 214              		.loc 1 19 9 is_stmt 1 view .LVU45
+ 215              		.loc 1 19 37 is_stmt 0 view .LVU46
+ 216 0036 85F8B167 		strb	r6, [r5, #1969]
+  20:../../../../src/pipeline/fusion_pipeline.c ****         return false;
+ 217              		.loc 1 20 9 is_stmt 1 view .LVU47
+ 218              		.loc 1 20 16 is_stmt 0 view .LVU48
+ 219 003a 1FE0     		b	.L18
+ 220              	.L19:
+  21:../../../../src/pipeline/fusion_pipeline.c ****     }
+  22:../../../../src/pipeline/fusion_pipeline.c ****     const Filter *f=&ctx->filter;
+ 221              		.loc 1 22 5 is_stmt 1 view .LVU49
+ 222              	.LVL20:
+  23:../../../../src/pipeline/fusion_pipeline.c ****     memcpy(out->quaternion,f->q,sizeof(out->quaternion));
+ 223              		.loc 1 23 5 view .LVU50
+ 224 003c D5F8EC61 		ldr	r6, [r5, #492]	@ unaligned
+ 225              	.LVL21:
+ 226              		.loc 1 23 5 is_stmt 0 view .LVU51
+ 227 0040 D5F8F011 		ldr	r1, [r5, #496]	@ unaligned
+ 228 0044 D5F8F421 		ldr	r2, [r5, #500]	@ unaligned
+ 229 0048 D5F8F831 		ldr	r3, [r5, #504]	@ unaligned
+ 230 004c 2660     		str	r6, [r4]	@ unaligned
+ 231 004e 6160     		str	r1, [r4, #4]	@ unaligned
+ 232 0050 A260     		str	r2, [r4, #8]	@ unaligned
+ 233 0052 E360     		str	r3, [r4, #12]	@ unaligned
+  24:../../../../src/pipeline/fusion_pipeline.c ****     memcpy(out->gyro_bias,f->bias,sizeof(out->gyro_bias));
+ 234              		.loc 1 24 5 is_stmt 1 view .LVU52
+ 235 0054 D5F8E011 		ldr	r1, [r5, #480]	@ unaligned
+ 236 0058 D5F8E421 		ldr	r2, [r5, #484]	@ unaligned
+ 237 005c D5F8E831 		ldr	r3, [r5, #488]	@ unaligned
+ 238 0060 2161     		str	r1, [r4, #16]	@ unaligned
+ 239 0062 6261     		str	r2, [r4, #20]	@ unaligned
+ 240 0064 A361     		str	r3, [r4, #24]	@ unaligned
+  25:../../../../src/pipeline/fusion_pipeline.c ****     out->heading_used=f->Mag;
+ 241              		.loc 1 25 5 view .LVU53
+ 242              		.loc 1 25 24 is_stmt 0 view .LVU54
+ 243 0066 95F83433 		ldrb	r3, [r5, #820]	@ zero_extendqisi2
+ 244              		.loc 1 25 22 view .LVU55
+ 245 006a 2377     		strb	r3, [r4, #28]
+  26:../../../../src/pipeline/fusion_pipeline.c ****     out->rest_detected=f->noise.rest_detected;
+ 246              		.loc 1 26 5 is_stmt 1 view .LVU56
+ 247              		.loc 1 26 32 is_stmt 0 view .LVU57
+ 248 006c 95F8A837 		ldrb	r3, [r5, #1960]	@ zero_extendqisi2
+ 249              		.loc 1 26 23 view .LVU58
+ 250 0070 6377     		strb	r3, [r4, #29]
+  27:../../../../src/pipeline/fusion_pipeline.c ****     out->gyro_bias_initialized=f->gyro_bias_initialized;
+ 251              		.loc 1 27 5 is_stmt 1 view .LVU59
+ 252              		.loc 1 27 33 is_stmt 0 view .LVU60
+ 253 0072 95F8C833 		ldrb	r3, [r5, #968]	@ zero_extendqisi2
+ 254              		.loc 1 27 31 view .LVU61
+ 255 0076 A377     		strb	r3, [r4, #30]
+  28:../../../../src/pipeline/fusion_pipeline.c ****     return true;
+ARM GAS  /tmp/ccfoBoRm.s 			page 6
+
+
+ 256              		.loc 1 28 5 is_stmt 1 view .LVU62
+ 257              		.loc 1 28 12 is_stmt 0 view .LVU63
+ 258 0078 00E0     		b	.L18
+ 259              	.LVL22:
+ 260              	.L20:
+  15:../../../../src/pipeline/fusion_pipeline.c ****     bool previous_fresh=ctx->filter.mag_sample_fresh;
+ 261              		.loc 1 15 36 view .LVU64
+ 262 007a 0020     		movs	r0, #0
+ 263              	.LVL23:
+ 264              	.L18:
+  29:../../../../src/pipeline/fusion_pipeline.c **** }
+ 265              		.loc 1 29 1 view .LVU65
+ 266 007c 70BD     		pop	{r4, r5, r6, pc}
+ 267              		.loc 1 29 1 view .LVU66
+ 268              		.cfi_endproc
+ 269              	.LFE2:
+ 271              		.text
+ 272              	.Letext0:
+ 273              		.file 2 "../../../../src/config/fusion_options.h"
+ 274              		.file 3 "../../../../src/core/adaptive_noise.h"
+ 275              		.file 4 "../../../../src/core/filter.h"
+ 276              		.file 5 "../../../../src/pipeline/fusion_calibration.h"
+ 277              		.file 6 "../../../../src/pipeline/fusion_pipeline.h"
+ARM GAS  /tmp/ccfoBoRm.s 			page 7
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 fusion_pipeline.c
+     /tmp/ccfoBoRm.s:17     .text.fusion_context_init:0000000000000000 $t
+     /tmp/ccfoBoRm.s:25     .text.fusion_context_init:0000000000000000 fusion_context_init
+     /tmp/ccfoBoRm.s:110    .text.fusion_context_reset:0000000000000000 $t
+     /tmp/ccfoBoRm.s:117    .text.fusion_context_reset:0000000000000000 fusion_context_reset
+     /tmp/ccfoBoRm.s:155    .text.fusion_process:0000000000000000 $t
+     /tmp/ccfoBoRm.s:162    .text.fusion_process:0000000000000000 fusion_process
+
+UNDEFINED SYMBOLS
+filter_init
+options_default
+filter_step

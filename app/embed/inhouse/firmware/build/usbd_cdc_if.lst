@@ -1,0 +1,738 @@
+ARM GAS  /tmp/ccGs3OgV.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"usbd_cdc_if.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.CDC_DeInit_HS,"ax",%progbits
+  17              		.align	1
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu fpv5-d16
+  24              	CDC_DeInit_HS:
+  25              	.LFB149:
+  26              		.file 1 "USB_DEVICE/App/usbd_cdc_if.c"
+   1:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN Header */
+   2:USB_DEVICE/App/usbd_cdc_if.c **** /**
+   3:USB_DEVICE/App/usbd_cdc_if.c ****   ******************************************************************************
+   4:USB_DEVICE/App/usbd_cdc_if.c ****   * @file           : usbd_cdc_if.c
+   5:USB_DEVICE/App/usbd_cdc_if.c ****   * @version        : v1.0_Cube
+   6:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief          : Usb device for Virtual Com Port.
+   7:USB_DEVICE/App/usbd_cdc_if.c ****   ******************************************************************************
+   8:USB_DEVICE/App/usbd_cdc_if.c ****   * @attention
+   9:USB_DEVICE/App/usbd_cdc_if.c ****   *
+  10:USB_DEVICE/App/usbd_cdc_if.c ****   * Copyright (c) 2025 STMicroelectronics.
+  11:USB_DEVICE/App/usbd_cdc_if.c ****   * All rights reserved.
+  12:USB_DEVICE/App/usbd_cdc_if.c ****   *
+  13:USB_DEVICE/App/usbd_cdc_if.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:USB_DEVICE/App/usbd_cdc_if.c ****   * in the root directory of this software component.
+  15:USB_DEVICE/App/usbd_cdc_if.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:USB_DEVICE/App/usbd_cdc_if.c ****   *
+  17:USB_DEVICE/App/usbd_cdc_if.c ****   ******************************************************************************
+  18:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  19:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END Header */
+  20:USB_DEVICE/App/usbd_cdc_if.c **** 
+  21:USB_DEVICE/App/usbd_cdc_if.c **** /* Includes ------------------------------------------------------------------*/
+  22:USB_DEVICE/App/usbd_cdc_if.c **** #include "usbd_cdc_if.h"
+  23:USB_DEVICE/App/usbd_cdc_if.c **** #include <string.h>
+  24:USB_DEVICE/App/usbd_cdc_if.c **** 
+  25:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN INCLUDE */
+  26:USB_DEVICE/App/usbd_cdc_if.c **** 
+  27:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END INCLUDE */
+  28:USB_DEVICE/App/usbd_cdc_if.c **** 
+  29:USB_DEVICE/App/usbd_cdc_if.c **** /* Private typedef -----------------------------------------------------------*/
+  30:USB_DEVICE/App/usbd_cdc_if.c **** /* Private define ------------------------------------------------------------*/
+  31:USB_DEVICE/App/usbd_cdc_if.c **** /* Private macro -------------------------------------------------------------*/
+  32:USB_DEVICE/App/usbd_cdc_if.c **** 
+ARM GAS  /tmp/ccGs3OgV.s 			page 2
+
+
+  33:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN PV */
+  34:USB_DEVICE/App/usbd_cdc_if.c **** /* Private variables ---------------------------------------------------------*/
+  35:USB_DEVICE/App/usbd_cdc_if.c **** 
+  36:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END PV */
+  37:USB_DEVICE/App/usbd_cdc_if.c **** 
+  38:USB_DEVICE/App/usbd_cdc_if.c **** /** @addtogroup STM32_USB_OTG_DEVICE_LIBRARY
+  39:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Usb device library.
+  40:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+  41:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  42:USB_DEVICE/App/usbd_cdc_if.c **** 
+  43:USB_DEVICE/App/usbd_cdc_if.c **** /** @addtogroup USBD_CDC_IF
+  44:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+  45:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  46:USB_DEVICE/App/usbd_cdc_if.c **** 
+  47:USB_DEVICE/App/usbd_cdc_if.c **** /** @defgroup USBD_CDC_IF_Private_TypesDefinitions USBD_CDC_IF_Private_TypesDefinitions
+  48:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Private types.
+  49:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+  50:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  51:USB_DEVICE/App/usbd_cdc_if.c **** 
+  52:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN PRIVATE_TYPES */
+  53:USB_DEVICE/App/usbd_cdc_if.c **** 
+  54:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END PRIVATE_TYPES */
+  55:USB_DEVICE/App/usbd_cdc_if.c **** 
+  56:USB_DEVICE/App/usbd_cdc_if.c **** /**
+  57:USB_DEVICE/App/usbd_cdc_if.c ****   * @}
+  58:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  59:USB_DEVICE/App/usbd_cdc_if.c **** 
+  60:USB_DEVICE/App/usbd_cdc_if.c **** /** @defgroup USBD_CDC_IF_Private_Defines USBD_CDC_IF_Private_Defines
+  61:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Private defines.
+  62:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+  63:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  64:USB_DEVICE/App/usbd_cdc_if.c **** 
+  65:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN PRIVATE_DEFINES */
+  66:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END PRIVATE_DEFINES */
+  67:USB_DEVICE/App/usbd_cdc_if.c **** 
+  68:USB_DEVICE/App/usbd_cdc_if.c **** /**
+  69:USB_DEVICE/App/usbd_cdc_if.c ****   * @}
+  70:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  71:USB_DEVICE/App/usbd_cdc_if.c **** 
+  72:USB_DEVICE/App/usbd_cdc_if.c **** /** @defgroup USBD_CDC_IF_Private_Macros USBD_CDC_IF_Private_Macros
+  73:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Private macros.
+  74:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+  75:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  76:USB_DEVICE/App/usbd_cdc_if.c **** 
+  77:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN PRIVATE_MACRO */
+  78:USB_DEVICE/App/usbd_cdc_if.c **** 
+  79:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END PRIVATE_MACRO */
+  80:USB_DEVICE/App/usbd_cdc_if.c **** 
+  81:USB_DEVICE/App/usbd_cdc_if.c **** /**
+  82:USB_DEVICE/App/usbd_cdc_if.c ****   * @}
+  83:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  84:USB_DEVICE/App/usbd_cdc_if.c **** 
+  85:USB_DEVICE/App/usbd_cdc_if.c **** /** @defgroup USBD_CDC_IF_Private_Variables USBD_CDC_IF_Private_Variables
+  86:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Private variables.
+  87:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+  88:USB_DEVICE/App/usbd_cdc_if.c ****   */
+  89:USB_DEVICE/App/usbd_cdc_if.c **** 
+ARM GAS  /tmp/ccGs3OgV.s 			page 3
+
+
+  90:USB_DEVICE/App/usbd_cdc_if.c **** /* Create buffer for reception and transmission           */
+  91:USB_DEVICE/App/usbd_cdc_if.c **** /* It's up to user to redefine and/or remove those define */
+  92:USB_DEVICE/App/usbd_cdc_if.c **** /** Received data over USB are stored in this buffer      */
+  93:USB_DEVICE/App/usbd_cdc_if.c **** uint8_t UserRxBufferHS[APP_RX_DATA_SIZE];
+  94:USB_DEVICE/App/usbd_cdc_if.c **** 
+  95:USB_DEVICE/App/usbd_cdc_if.c **** /** Data to send over USB CDC are stored in this buffer   */
+  96:USB_DEVICE/App/usbd_cdc_if.c **** uint8_t UserTxBufferHS[APP_TX_DATA_SIZE];
+  97:USB_DEVICE/App/usbd_cdc_if.c **** 
+  98:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN PRIVATE_VARIABLES */
+  99:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 100:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END PRIVATE_VARIABLES */
+ 101:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 102:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 103:USB_DEVICE/App/usbd_cdc_if.c ****   * @}
+ 104:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 105:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 106:USB_DEVICE/App/usbd_cdc_if.c **** /** @defgroup USBD_CDC_IF_Exported_Variables USBD_CDC_IF_Exported_Variables
+ 107:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Public variables.
+ 108:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+ 109:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 110:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 111:USB_DEVICE/App/usbd_cdc_if.c **** extern USBD_HandleTypeDef hUsbDeviceHS;
+ 112:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 113:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN EXPORTED_VARIABLES */
+ 114:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 115:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END EXPORTED_VARIABLES */
+ 116:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 117:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 118:USB_DEVICE/App/usbd_cdc_if.c ****   * @}
+ 119:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 120:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 121:USB_DEVICE/App/usbd_cdc_if.c **** /** @defgroup USBD_CDC_IF_Private_FunctionPrototypes USBD_CDC_IF_Private_FunctionPrototypes
+ 122:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Private functions declaration.
+ 123:USB_DEVICE/App/usbd_cdc_if.c ****   * @{
+ 124:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 125:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 126:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_Init_HS(void);
+ 127:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_DeInit_HS(void);
+ 128:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_Control_HS(uint8_t cmd, uint8_t* pbuf, uint16_t length);
+ 129:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_Receive_HS(uint8_t* pbuf, uint32_t *Len);
+ 130:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_TransmitCplt_HS(uint8_t *pbuf, uint32_t *Len, uint8_t epnum);
+ 131:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 132:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE BEGIN PRIVATE_FUNCTIONS_DECLARATION */
+ 133:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 134:USB_DEVICE/App/usbd_cdc_if.c **** /* USER CODE END PRIVATE_FUNCTIONS_DECLARATION */
+ 135:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 136:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 137:USB_DEVICE/App/usbd_cdc_if.c ****   * @}
+ 138:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 139:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 140:USB_DEVICE/App/usbd_cdc_if.c **** USBD_CDC_ItfTypeDef USBD_Interface_fops_HS =
+ 141:USB_DEVICE/App/usbd_cdc_if.c **** {
+ 142:USB_DEVICE/App/usbd_cdc_if.c ****   CDC_Init_HS,
+ 143:USB_DEVICE/App/usbd_cdc_if.c ****   CDC_DeInit_HS,
+ 144:USB_DEVICE/App/usbd_cdc_if.c ****   CDC_Control_HS,
+ 145:USB_DEVICE/App/usbd_cdc_if.c ****   CDC_Receive_HS,
+ 146:USB_DEVICE/App/usbd_cdc_if.c ****   CDC_TransmitCplt_HS
+ARM GAS  /tmp/ccGs3OgV.s 			page 4
+
+
+ 147:USB_DEVICE/App/usbd_cdc_if.c **** };
+ 148:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 149:USB_DEVICE/App/usbd_cdc_if.c **** /* Private functions ---------------------------------------------------------*/
+ 150:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 151:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 152:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief  Initializes the CDC media low layer over the USB HS IP
+ 153:USB_DEVICE/App/usbd_cdc_if.c ****   * @retval USBD_OK if all operations are OK else USBD_FAIL
+ 154:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 155:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_Init_HS(void)
+ 156:USB_DEVICE/App/usbd_cdc_if.c **** {
+ 157:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 8 */
+ 158:USB_DEVICE/App/usbd_cdc_if.c ****   /* Set Application Buffers */
+ 159:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetTxBuffer(&hUsbDeviceHS, UserTxBufferHS, 0);
+ 160:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetRxBuffer(&hUsbDeviceHS, UserRxBufferHS);
+ 161:USB_DEVICE/App/usbd_cdc_if.c ****   return (USBD_OK);
+ 162:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 8 */
+ 163:USB_DEVICE/App/usbd_cdc_if.c **** }
+ 164:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 165:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 166:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief  DeInitializes the CDC media low layer
+ 167:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  None
+ 168:USB_DEVICE/App/usbd_cdc_if.c ****   * @retval USBD_OK if all operations are OK else USBD_FAIL
+ 169:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 170:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_DeInit_HS(void)
+ 171:USB_DEVICE/App/usbd_cdc_if.c **** {
+  27              		.loc 1 171 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+ 172:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 9 */
+ 173:USB_DEVICE/App/usbd_cdc_if.c ****   return (USBD_OK);
+  32              		.loc 1 173 3 view .LVU1
+ 174:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 9 */
+ 175:USB_DEVICE/App/usbd_cdc_if.c **** }
+  33              		.loc 1 175 1 is_stmt 0 view .LVU2
+  34 0000 0020     		movs	r0, #0
+  35 0002 7047     		bx	lr
+  36              		.cfi_endproc
+  37              	.LFE149:
+  39              		.section	.text.CDC_Control_HS,"ax",%progbits
+  40              		.align	1
+  41              		.syntax unified
+  42              		.thumb
+  43              		.thumb_func
+  44              		.fpu fpv5-d16
+  46              	CDC_Control_HS:
+  47              	.LVL0:
+  48              	.LFB150:
+ 176:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 177:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 178:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief  Manage the CDC class requests
+ 179:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  cmd: Command code
+ 180:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  pbuf: Buffer containing command data (request parameters)
+ 181:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  length: Number of data to be sent (in bytes)
+ 182:USB_DEVICE/App/usbd_cdc_if.c ****   * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+ 183:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ARM GAS  /tmp/ccGs3OgV.s 			page 5
+
+
+ 184:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_Control_HS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
+ 185:USB_DEVICE/App/usbd_cdc_if.c **** {
+  49              		.loc 1 185 1 is_stmt 1 view -0
+  50              		.cfi_startproc
+  51              		@ args = 0, pretend = 0, frame = 0
+  52              		@ frame_needed = 0, uses_anonymous_args = 0
+  53              		@ link register save eliminated.
+ 186:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 10 */
+ 187:USB_DEVICE/App/usbd_cdc_if.c ****   switch(cmd)
+  54              		.loc 1 187 3 view .LVU4
+ 188:USB_DEVICE/App/usbd_cdc_if.c ****   {
+ 189:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_SEND_ENCAPSULATED_COMMAND:
+ 190:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 191:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 192:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 193:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_GET_ENCAPSULATED_RESPONSE:
+ 194:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 195:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 196:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 197:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_SET_COMM_FEATURE:
+ 198:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 199:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 200:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 201:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_GET_COMM_FEATURE:
+ 202:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 203:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 204:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 205:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_CLEAR_COMM_FEATURE:
+ 206:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 207:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 208:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 209:USB_DEVICE/App/usbd_cdc_if.c ****   /*******************************************************************************/
+ 210:USB_DEVICE/App/usbd_cdc_if.c ****   /* Line Coding Structure                                                       */
+ 211:USB_DEVICE/App/usbd_cdc_if.c ****   /*-----------------------------------------------------------------------------*/
+ 212:USB_DEVICE/App/usbd_cdc_if.c ****   /* Offset | Field       | Size | Value  | Description                          */
+ 213:USB_DEVICE/App/usbd_cdc_if.c ****   /* 0      | dwDTERate   |   4  | Number |Data terminal rate, in bits per second*/
+ 214:USB_DEVICE/App/usbd_cdc_if.c ****   /* 4      | bCharFormat |   1  | Number | Stop bits                            */
+ 215:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        0 - 1 Stop bit                       */
+ 216:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        1 - 1.5 Stop bits                    */
+ 217:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        2 - 2 Stop bits                      */
+ 218:USB_DEVICE/App/usbd_cdc_if.c ****   /* 5      | bParityType |  1   | Number | Parity                               */
+ 219:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        0 - None                             */
+ 220:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        1 - Odd                              */
+ 221:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        2 - Even                             */
+ 222:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        3 - Mark                             */
+ 223:USB_DEVICE/App/usbd_cdc_if.c ****   /*                                        4 - Space                            */
+ 224:USB_DEVICE/App/usbd_cdc_if.c ****   /* 6      | bDataBits  |   1   | Number Data bits (5, 6, 7, 8 or 16).          */
+ 225:USB_DEVICE/App/usbd_cdc_if.c ****   /*******************************************************************************/
+ 226:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_SET_LINE_CODING:
+ 227:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 228:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 229:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 230:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_GET_LINE_CODING:
+ 231:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 232:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 233:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 234:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_SET_CONTROL_LINE_STATE:
+ARM GAS  /tmp/ccGs3OgV.s 			page 6
+
+
+ 235:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 236:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 237:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 238:USB_DEVICE/App/usbd_cdc_if.c ****   case CDC_SEND_BREAK:
+ 239:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 240:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 241:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 242:USB_DEVICE/App/usbd_cdc_if.c ****   default:
+ 243:USB_DEVICE/App/usbd_cdc_if.c ****     break;
+ 244:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 245:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 246:USB_DEVICE/App/usbd_cdc_if.c ****   return (USBD_OK);
+  55              		.loc 1 246 3 view .LVU5
+ 247:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 10 */
+ 248:USB_DEVICE/App/usbd_cdc_if.c **** }
+  56              		.loc 1 248 1 is_stmt 0 view .LVU6
+  57 0000 0020     		movs	r0, #0
+  58              	.LVL1:
+  59              		.loc 1 248 1 view .LVU7
+  60 0002 7047     		bx	lr
+  61              		.cfi_endproc
+  62              	.LFE150:
+  64              		.section	.text.CDC_TransmitCplt_HS,"ax",%progbits
+  65              		.align	1
+  66              		.syntax unified
+  67              		.thumb
+  68              		.thumb_func
+  69              		.fpu fpv5-d16
+  71              	CDC_TransmitCplt_HS:
+  72              	.LVL2:
+  73              	.LFB153:
+ 249:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 250:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 251:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief Data received over USB OUT endpoint are sent over CDC interface
+ 252:USB_DEVICE/App/usbd_cdc_if.c ****   *         through this function.
+ 253:USB_DEVICE/App/usbd_cdc_if.c ****   *
+ 254:USB_DEVICE/App/usbd_cdc_if.c ****   *         @note
+ 255:USB_DEVICE/App/usbd_cdc_if.c ****   *         This function will issue a NAK packet on any OUT packet received on
+ 256:USB_DEVICE/App/usbd_cdc_if.c ****   *         USB endpoint until exiting this function. If you exit this function
+ 257:USB_DEVICE/App/usbd_cdc_if.c ****   *         before transfer is complete on CDC interface (ie. using DMA controller)
+ 258:USB_DEVICE/App/usbd_cdc_if.c ****   *         it will result in receiving more data while previous ones are still
+ 259:USB_DEVICE/App/usbd_cdc_if.c ****   *         not sent.
+ 260:USB_DEVICE/App/usbd_cdc_if.c ****   *
+ 261:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  Buf: Buffer of data to be received
+ 262:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  Len: Number of data received (in bytes)
+ 263:USB_DEVICE/App/usbd_cdc_if.c ****   * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAILL
+ 264:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 265:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_Receive_HS(uint8_t* Buf, uint32_t *Len)
+ 266:USB_DEVICE/App/usbd_cdc_if.c **** {
+ 267:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 11 */
+ 268:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetRxBuffer(&hUsbDeviceHS, &Buf[0]);
+ 269:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_ReceivePacket(&hUsbDeviceHS);
+ 270:USB_DEVICE/App/usbd_cdc_if.c ****   return (USBD_OK);
+ 271:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 11 */
+ 272:USB_DEVICE/App/usbd_cdc_if.c **** }
+ 273:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 274:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ARM GAS  /tmp/ccGs3OgV.s 			page 7
+
+
+ 275:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief  Data to send over USB IN endpoint are sent over CDC interface
+ 276:USB_DEVICE/App/usbd_cdc_if.c ****   *         through this function.
+ 277:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  Buf: Buffer of data to be sent
+ 278:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  Len: Number of data to be sent (in bytes)
+ 279:USB_DEVICE/App/usbd_cdc_if.c ****   * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL or USBD_BUSY
+ 280:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 281:USB_DEVICE/App/usbd_cdc_if.c **** uint8_t CDC_Transmit_HS(uint8_t* Buf, uint16_t Len)
+ 282:USB_DEVICE/App/usbd_cdc_if.c **** {
+ 283:USB_DEVICE/App/usbd_cdc_if.c ****   uint8_t result = USBD_OK;
+ 284:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 12 */
+ 285:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_HandleTypeDef *hcdc = (USBD_CDC_HandleTypeDef*)hUsbDeviceHS.pClassData;
+ 286:USB_DEVICE/App/usbd_cdc_if.c ****   if (hcdc == NULL || hUsbDeviceHS.dev_state != USBD_STATE_CONFIGURED) {
+ 287:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_FAIL;
+ 288:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 289:USB_DEVICE/App/usbd_cdc_if.c ****   if (hcdc->TxState != 0){
+ 290:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_BUSY;
+ 291:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 292:USB_DEVICE/App/usbd_cdc_if.c ****   if (Len > APP_TX_DATA_SIZE) return USBD_FAIL;
+ 293:USB_DEVICE/App/usbd_cdc_if.c ****   memcpy(UserTxBufferHS, Buf, Len);
+ 294:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetTxBuffer(&hUsbDeviceHS, UserTxBufferHS, Len);
+ 295:USB_DEVICE/App/usbd_cdc_if.c ****   result = USBD_CDC_TransmitPacket(&hUsbDeviceHS);
+ 296:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 12 */
+ 297:USB_DEVICE/App/usbd_cdc_if.c ****   return result;
+ 298:USB_DEVICE/App/usbd_cdc_if.c **** }
+ 299:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 300:USB_DEVICE/App/usbd_cdc_if.c **** /**
+ 301:USB_DEVICE/App/usbd_cdc_if.c ****   * @brief  CDC_TransmitCplt_HS
+ 302:USB_DEVICE/App/usbd_cdc_if.c ****   *         Data transmitted callback
+ 303:USB_DEVICE/App/usbd_cdc_if.c ****   *
+ 304:USB_DEVICE/App/usbd_cdc_if.c ****   *         @note
+ 305:USB_DEVICE/App/usbd_cdc_if.c ****   *         This function is IN transfer complete callback used to inform user that
+ 306:USB_DEVICE/App/usbd_cdc_if.c ****   *         the submitted Data is successfully sent over USB.
+ 307:USB_DEVICE/App/usbd_cdc_if.c ****   *
+ 308:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  Buf: Buffer of data to be received
+ 309:USB_DEVICE/App/usbd_cdc_if.c ****   * @param  Len: Number of data received (in bytes)
+ 310:USB_DEVICE/App/usbd_cdc_if.c ****   * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+ 311:USB_DEVICE/App/usbd_cdc_if.c ****   */
+ 312:USB_DEVICE/App/usbd_cdc_if.c **** static int8_t CDC_TransmitCplt_HS(uint8_t *Buf, uint32_t *Len, uint8_t epnum)
+ 313:USB_DEVICE/App/usbd_cdc_if.c **** {
+  74              		.loc 1 313 1 is_stmt 1 view -0
+  75              		.cfi_startproc
+  76              		@ args = 0, pretend = 0, frame = 0
+  77              		@ frame_needed = 0, uses_anonymous_args = 0
+  78              		@ link register save eliminated.
+ 314:USB_DEVICE/App/usbd_cdc_if.c ****   uint8_t result = USBD_OK;
+  79              		.loc 1 314 3 view .LVU9
+ 315:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 14 */
+ 316:USB_DEVICE/App/usbd_cdc_if.c ****   UNUSED(Buf);
+  80              		.loc 1 316 3 view .LVU10
+ 317:USB_DEVICE/App/usbd_cdc_if.c ****   UNUSED(Len);
+  81              		.loc 1 317 3 view .LVU11
+ 318:USB_DEVICE/App/usbd_cdc_if.c ****   UNUSED(epnum);
+  82              		.loc 1 318 3 view .LVU12
+ 319:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 14 */
+ 320:USB_DEVICE/App/usbd_cdc_if.c ****   return result;
+  83              		.loc 1 320 3 view .LVU13
+ 321:USB_DEVICE/App/usbd_cdc_if.c **** }
+ARM GAS  /tmp/ccGs3OgV.s 			page 8
+
+
+  84              		.loc 1 321 1 is_stmt 0 view .LVU14
+  85 0000 0020     		movs	r0, #0
+  86              	.LVL3:
+  87              		.loc 1 321 1 view .LVU15
+  88 0002 7047     		bx	lr
+  89              		.cfi_endproc
+  90              	.LFE153:
+  92              		.section	.text.CDC_Receive_HS,"ax",%progbits
+  93              		.align	1
+  94              		.syntax unified
+  95              		.thumb
+  96              		.thumb_func
+  97              		.fpu fpv5-d16
+  99              	CDC_Receive_HS:
+ 100              	.LVL4:
+ 101              	.LFB151:
+ 266:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 11 */
+ 102              		.loc 1 266 1 is_stmt 1 view -0
+ 103              		.cfi_startproc
+ 104              		@ args = 0, pretend = 0, frame = 0
+ 105              		@ frame_needed = 0, uses_anonymous_args = 0
+ 266:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 11 */
+ 106              		.loc 1 266 1 is_stmt 0 view .LVU17
+ 107 0000 10B5     		push	{r4, lr}
+ 108              	.LCFI0:
+ 109              		.cfi_def_cfa_offset 8
+ 110              		.cfi_offset 4, -8
+ 111              		.cfi_offset 14, -4
+ 112 0002 0146     		mov	r1, r0
+ 113              	.LVL5:
+ 268:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_ReceivePacket(&hUsbDeviceHS);
+ 114              		.loc 1 268 3 is_stmt 1 view .LVU18
+ 115 0004 044C     		ldr	r4, .L6
+ 116 0006 2046     		mov	r0, r4
+ 117              	.LVL6:
+ 268:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_ReceivePacket(&hUsbDeviceHS);
+ 118              		.loc 1 268 3 is_stmt 0 view .LVU19
+ 119 0008 FFF7FEFF 		bl	USBD_CDC_SetRxBuffer
+ 120              	.LVL7:
+ 269:USB_DEVICE/App/usbd_cdc_if.c ****   return (USBD_OK);
+ 121              		.loc 1 269 3 is_stmt 1 view .LVU20
+ 122 000c 2046     		mov	r0, r4
+ 123 000e FFF7FEFF 		bl	USBD_CDC_ReceivePacket
+ 124              	.LVL8:
+ 270:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 11 */
+ 125              		.loc 1 270 3 view .LVU21
+ 272:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 126              		.loc 1 272 1 is_stmt 0 view .LVU22
+ 127 0012 0020     		movs	r0, #0
+ 128 0014 10BD     		pop	{r4, pc}
+ 129              	.L7:
+ 130 0016 00BF     		.align	2
+ 131              	.L6:
+ 132 0018 00000000 		.word	hUsbDeviceHS
+ 133              		.cfi_endproc
+ 134              	.LFE151:
+ 136              		.section	.text.CDC_Init_HS,"ax",%progbits
+ARM GAS  /tmp/ccGs3OgV.s 			page 9
+
+
+ 137              		.align	1
+ 138              		.syntax unified
+ 139              		.thumb
+ 140              		.thumb_func
+ 141              		.fpu fpv5-d16
+ 143              	CDC_Init_HS:
+ 144              	.LFB148:
+ 156:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 8 */
+ 145              		.loc 1 156 1 is_stmt 1 view -0
+ 146              		.cfi_startproc
+ 147              		@ args = 0, pretend = 0, frame = 0
+ 148              		@ frame_needed = 0, uses_anonymous_args = 0
+ 149 0000 10B5     		push	{r4, lr}
+ 150              	.LCFI1:
+ 151              		.cfi_def_cfa_offset 8
+ 152              		.cfi_offset 4, -8
+ 153              		.cfi_offset 14, -4
+ 159:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetRxBuffer(&hUsbDeviceHS, UserRxBufferHS);
+ 154              		.loc 1 159 3 view .LVU24
+ 155 0002 064C     		ldr	r4, .L10
+ 156 0004 0022     		movs	r2, #0
+ 157 0006 0649     		ldr	r1, .L10+4
+ 158 0008 2046     		mov	r0, r4
+ 159 000a FFF7FEFF 		bl	USBD_CDC_SetTxBuffer
+ 160              	.LVL9:
+ 160:USB_DEVICE/App/usbd_cdc_if.c ****   return (USBD_OK);
+ 161              		.loc 1 160 3 view .LVU25
+ 162 000e 0549     		ldr	r1, .L10+8
+ 163 0010 2046     		mov	r0, r4
+ 164 0012 FFF7FEFF 		bl	USBD_CDC_SetRxBuffer
+ 165              	.LVL10:
+ 161:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 8 */
+ 166              		.loc 1 161 3 view .LVU26
+ 163:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 167              		.loc 1 163 1 is_stmt 0 view .LVU27
+ 168 0016 0020     		movs	r0, #0
+ 169 0018 10BD     		pop	{r4, pc}
+ 170              	.L11:
+ 171 001a 00BF     		.align	2
+ 172              	.L10:
+ 173 001c 00000000 		.word	hUsbDeviceHS
+ 174 0020 00000000 		.word	.LANCHOR0
+ 175 0024 00000000 		.word	.LANCHOR1
+ 176              		.cfi_endproc
+ 177              	.LFE148:
+ 179              		.section	.text.CDC_Transmit_HS,"ax",%progbits
+ 180              		.align	1
+ 181              		.global	CDC_Transmit_HS
+ 182              		.syntax unified
+ 183              		.thumb
+ 184              		.thumb_func
+ 185              		.fpu fpv5-d16
+ 187              	CDC_Transmit_HS:
+ 188              	.LVL11:
+ 189              	.LFB152:
+ 282:USB_DEVICE/App/usbd_cdc_if.c ****   uint8_t result = USBD_OK;
+ 190              		.loc 1 282 1 is_stmt 1 view -0
+ARM GAS  /tmp/ccGs3OgV.s 			page 10
+
+
+ 191              		.cfi_startproc
+ 192              		@ args = 0, pretend = 0, frame = 0
+ 193              		@ frame_needed = 0, uses_anonymous_args = 0
+ 282:USB_DEVICE/App/usbd_cdc_if.c ****   uint8_t result = USBD_OK;
+ 194              		.loc 1 282 1 is_stmt 0 view .LVU29
+ 195 0000 70B5     		push	{r4, r5, r6, lr}
+ 196              	.LCFI2:
+ 197              		.cfi_def_cfa_offset 16
+ 198              		.cfi_offset 4, -16
+ 199              		.cfi_offset 5, -12
+ 200              		.cfi_offset 6, -8
+ 201              		.cfi_offset 14, -4
+ 283:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE BEGIN 12 */
+ 202              		.loc 1 283 3 is_stmt 1 view .LVU30
+ 203              	.LVL12:
+ 285:USB_DEVICE/App/usbd_cdc_if.c ****   if (hcdc == NULL || hUsbDeviceHS.dev_state != USBD_STATE_CONFIGURED) {
+ 204              		.loc 1 285 3 view .LVU31
+ 285:USB_DEVICE/App/usbd_cdc_if.c ****   if (hcdc == NULL || hUsbDeviceHS.dev_state != USBD_STATE_CONFIGURED) {
+ 205              		.loc 1 285 27 is_stmt 0 view .LVU32
+ 206 0002 134B     		ldr	r3, .L18
+ 207 0004 D3F8BC42 		ldr	r4, [r3, #700]
+ 208              	.LVL13:
+ 286:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_FAIL;
+ 209              		.loc 1 286 3 is_stmt 1 view .LVU33
+ 286:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_FAIL;
+ 210              		.loc 1 286 6 is_stmt 0 view .LVU34
+ 211 0008 E4B1     		cbz	r4, .L14
+ 212 000a 8446     		mov	ip, r0
+ 213 000c 0D46     		mov	r5, r1
+ 286:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_FAIL;
+ 214              		.loc 1 286 35 discriminator 1 view .LVU35
+ 215 000e 93F89C32 		ldrb	r3, [r3, #668]	@ zero_extendqisi2
+ 216 0012 D8B2     		uxtb	r0, r3
+ 217              	.LVL14:
+ 286:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_FAIL;
+ 218              		.loc 1 286 20 discriminator 1 view .LVU36
+ 219 0014 0328     		cmp	r0, #3
+ 220 0016 17D1     		bne	.L15
+ 289:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_BUSY;
+ 221              		.loc 1 289 3 is_stmt 1 view .LVU37
+ 289:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_BUSY;
+ 222              		.loc 1 289 11 is_stmt 0 view .LVU38
+ 223 0018 D4F81432 		ldr	r3, [r4, #532]
+ 289:USB_DEVICE/App/usbd_cdc_if.c ****     return USBD_BUSY;
+ 224              		.loc 1 289 6 view .LVU39
+ 225 001c B3B9     		cbnz	r3, .L16
+ 292:USB_DEVICE/App/usbd_cdc_if.c ****   memcpy(UserTxBufferHS, Buf, Len);
+ 226              		.loc 1 292 3 is_stmt 1 view .LVU40
+ 292:USB_DEVICE/App/usbd_cdc_if.c ****   memcpy(UserTxBufferHS, Buf, Len);
+ 227              		.loc 1 292 6 is_stmt 0 view .LVU41
+ 228 001e B1F5006F 		cmp	r1, #2048
+ 229 0022 12D8     		bhi	.L13
+ 293:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetTxBuffer(&hUsbDeviceHS, UserTxBufferHS, Len);
+ 230              		.loc 1 293 3 is_stmt 1 view .LVU42
+ 231 0024 0B4E     		ldr	r6, .L18+4
+ 232 0026 0A46     		mov	r2, r1
+ 233 0028 6146     		mov	r1, ip
+ARM GAS  /tmp/ccGs3OgV.s 			page 11
+
+
+ 234              	.LVL15:
+ 293:USB_DEVICE/App/usbd_cdc_if.c ****   USBD_CDC_SetTxBuffer(&hUsbDeviceHS, UserTxBufferHS, Len);
+ 235              		.loc 1 293 3 is_stmt 0 view .LVU43
+ 236 002a 3046     		mov	r0, r6
+ 237 002c FFF7FEFF 		bl	memcpy
+ 238              	.LVL16:
+ 294:USB_DEVICE/App/usbd_cdc_if.c ****   result = USBD_CDC_TransmitPacket(&hUsbDeviceHS);
+ 239              		.loc 1 294 3 is_stmt 1 view .LVU44
+ 240 0030 074C     		ldr	r4, .L18
+ 241              	.LVL17:
+ 294:USB_DEVICE/App/usbd_cdc_if.c ****   result = USBD_CDC_TransmitPacket(&hUsbDeviceHS);
+ 242              		.loc 1 294 3 is_stmt 0 view .LVU45
+ 243 0032 2A46     		mov	r2, r5
+ 244 0034 3146     		mov	r1, r6
+ 245 0036 2046     		mov	r0, r4
+ 246 0038 FFF7FEFF 		bl	USBD_CDC_SetTxBuffer
+ 247              	.LVL18:
+ 295:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 12 */
+ 248              		.loc 1 295 3 is_stmt 1 view .LVU46
+ 295:USB_DEVICE/App/usbd_cdc_if.c ****   /* USER CODE END 12 */
+ 249              		.loc 1 295 12 is_stmt 0 view .LVU47
+ 250 003c 2046     		mov	r0, r4
+ 251 003e FFF7FEFF 		bl	USBD_CDC_TransmitPacket
+ 252              	.LVL19:
+ 297:USB_DEVICE/App/usbd_cdc_if.c **** }
+ 253              		.loc 1 297 3 is_stmt 1 view .LVU48
+ 297:USB_DEVICE/App/usbd_cdc_if.c **** }
+ 254              		.loc 1 297 10 is_stmt 0 view .LVU49
+ 255 0042 02E0     		b	.L13
+ 256              	.LVL20:
+ 257              	.L14:
+ 287:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 258              		.loc 1 287 12 view .LVU50
+ 259 0044 0320     		movs	r0, #3
+ 260              	.LVL21:
+ 287:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 261              		.loc 1 287 12 view .LVU51
+ 262 0046 00E0     		b	.L13
+ 263              	.LVL22:
+ 264              	.L15:
+ 287:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 265              		.loc 1 287 12 view .LVU52
+ 266 0048 0320     		movs	r0, #3
+ 267              	.LVL23:
+ 268              	.L13:
+ 298:USB_DEVICE/App/usbd_cdc_if.c **** 
+ 269              		.loc 1 298 1 view .LVU53
+ 270 004a 70BD     		pop	{r4, r5, r6, pc}
+ 271              	.LVL24:
+ 272              	.L16:
+ 290:USB_DEVICE/App/usbd_cdc_if.c ****   }
+ 273              		.loc 1 290 12 view .LVU54
+ 274 004c 0120     		movs	r0, #1
+ 275 004e FCE7     		b	.L13
+ 276              	.L19:
+ 277              		.align	2
+ 278              	.L18:
+ARM GAS  /tmp/ccGs3OgV.s 			page 12
+
+
+ 279 0050 00000000 		.word	hUsbDeviceHS
+ 280 0054 00000000 		.word	.LANCHOR0
+ 281              		.cfi_endproc
+ 282              	.LFE152:
+ 284              		.global	USBD_Interface_fops_HS
+ 285              		.global	UserTxBufferHS
+ 286              		.global	UserRxBufferHS
+ 287              		.section	.bss.UserRxBufferHS,"aw",%nobits
+ 288              		.align	2
+ 289              		.set	.LANCHOR1,. + 0
+ 292              	UserRxBufferHS:
+ 293 0000 00000000 		.space	2048
+ 293      00000000 
+ 293      00000000 
+ 293      00000000 
+ 293      00000000 
+ 294              		.section	.bss.UserTxBufferHS,"aw",%nobits
+ 295              		.align	2
+ 296              		.set	.LANCHOR0,. + 0
+ 299              	UserTxBufferHS:
+ 300 0000 00000000 		.space	2048
+ 300      00000000 
+ 300      00000000 
+ 300      00000000 
+ 300      00000000 
+ 301              		.section	.data.USBD_Interface_fops_HS,"aw"
+ 302              		.align	2
+ 305              	USBD_Interface_fops_HS:
+ 306 0000 00000000 		.word	CDC_Init_HS
+ 307 0004 00000000 		.word	CDC_DeInit_HS
+ 308 0008 00000000 		.word	CDC_Control_HS
+ 309 000c 00000000 		.word	CDC_Receive_HS
+ 310 0010 00000000 		.word	CDC_TransmitCplt_HS
+ 311              		.text
+ 312              	.Letext0:
+ 313              		.file 2 "/usr/include/newlib/machine/_default_types.h"
+ 314              		.file 3 "/usr/include/newlib/sys/_stdint.h"
+ 315              		.file 4 "Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h"
+ 316              		.file 5 "Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc/usbd_cdc.h"
+ 317              		.file 6 "USB_DEVICE/App/usbd_cdc_if.h"
+ 318              		.file 7 "<built-in>"
+ARM GAS  /tmp/ccGs3OgV.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 usbd_cdc_if.c
+     /tmp/ccGs3OgV.s:17     .text.CDC_DeInit_HS:0000000000000000 $t
+     /tmp/ccGs3OgV.s:24     .text.CDC_DeInit_HS:0000000000000000 CDC_DeInit_HS
+     /tmp/ccGs3OgV.s:40     .text.CDC_Control_HS:0000000000000000 $t
+     /tmp/ccGs3OgV.s:46     .text.CDC_Control_HS:0000000000000000 CDC_Control_HS
+     /tmp/ccGs3OgV.s:65     .text.CDC_TransmitCplt_HS:0000000000000000 $t
+     /tmp/ccGs3OgV.s:71     .text.CDC_TransmitCplt_HS:0000000000000000 CDC_TransmitCplt_HS
+     /tmp/ccGs3OgV.s:93     .text.CDC_Receive_HS:0000000000000000 $t
+     /tmp/ccGs3OgV.s:99     .text.CDC_Receive_HS:0000000000000000 CDC_Receive_HS
+     /tmp/ccGs3OgV.s:132    .text.CDC_Receive_HS:0000000000000018 $d
+     /tmp/ccGs3OgV.s:137    .text.CDC_Init_HS:0000000000000000 $t
+     /tmp/ccGs3OgV.s:143    .text.CDC_Init_HS:0000000000000000 CDC_Init_HS
+     /tmp/ccGs3OgV.s:173    .text.CDC_Init_HS:000000000000001c $d
+     /tmp/ccGs3OgV.s:180    .text.CDC_Transmit_HS:0000000000000000 $t
+     /tmp/ccGs3OgV.s:187    .text.CDC_Transmit_HS:0000000000000000 CDC_Transmit_HS
+     /tmp/ccGs3OgV.s:279    .text.CDC_Transmit_HS:0000000000000050 $d
+     /tmp/ccGs3OgV.s:305    .data.USBD_Interface_fops_HS:0000000000000000 USBD_Interface_fops_HS
+     /tmp/ccGs3OgV.s:299    .bss.UserTxBufferHS:0000000000000000 UserTxBufferHS
+     /tmp/ccGs3OgV.s:292    .bss.UserRxBufferHS:0000000000000000 UserRxBufferHS
+     /tmp/ccGs3OgV.s:288    .bss.UserRxBufferHS:0000000000000000 $d
+     /tmp/ccGs3OgV.s:295    .bss.UserTxBufferHS:0000000000000000 $d
+     /tmp/ccGs3OgV.s:302    .data.USBD_Interface_fops_HS:0000000000000000 $d
+
+UNDEFINED SYMBOLS
+USBD_CDC_SetRxBuffer
+USBD_CDC_ReceivePacket
+hUsbDeviceHS
+USBD_CDC_SetTxBuffer
+memcpy
+USBD_CDC_TransmitPacket

@@ -1,0 +1,2127 @@
+ARM GAS  /tmp/ccadc3FH.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"bmi270_port.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.dwt_init,"ax",%progbits
+  17              		.align	1
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu fpv5-d16
+  24              	dwt_init:
+  25              	.LFB152:
+  26              		.file 1 "Core/Inc/bosch_sensor/bmi270_port.c"
+   1:Core/Inc/bosch_sensor/bmi270_port.c **** /**
+   2:Core/Inc/bosch_sensor/bmi270_port.c ****  * @file    bmi270_port.c
+   3:Core/Inc/bosch_sensor/bmi270_port.c ****  * @brief   STM32H7A3 HAL port layer for the Bosch BMI270 SensorAPI.
+   4:Core/Inc/bosch_sensor/bmi270_port.c ****  *
+   5:Core/Inc/bosch_sensor/bmi270_port.c ****  * Hardware:
+   6:Core/Inc/bosch_sensor/bmi270_port.c ****  *   - SPI1  (CPOL=0, CPHA=0, 8-bit, MSB-first, max 10 MHz)
+   7:Core/Inc/bosch_sensor/bmi270_port.c ****  *   - CS    → PA4  (active-low, driven by GPIO)
+   8:Core/Inc/bosch_sensor/bmi270_port.c ****  *
+   9:Core/Inc/bosch_sensor/bmi270_port.c ****  * Drop this file (plus bmi270_port.h) alongside the Bosch SensorAPI
+  10:Core/Inc/bosch_sensor/bmi270_port.c ****  * sources and add them all to your CMakeLists / Makefile.
+  11:Core/Inc/bosch_sensor/bmi270_port.c ****  */
+  12:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  13:Core/Inc/bosch_sensor/bmi270_port.c **** #include "bmi270_port.h"
+  14:Core/Inc/bosch_sensor/bmi270_port.c **** #include "bmi270.h"
+  15:Core/Inc/bosch_sensor/bmi270_port.c **** #include <string.h>
+  16:Core/Inc/bosch_sensor/bmi270_port.c **** #include <stdio.h>
+  17:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  18:Core/Inc/bosch_sensor/bmi270_port.c **** /* Set to 1 to trace every SPI transaction over the debug UART/USB while
+  19:Core/Inc/bosch_sensor/bmi270_port.c ****  * chasing a stuck/hanging transfer. Leave at 0 for normal operation --
+  20:Core/Inc/bosch_sensor/bmi270_port.c ****  * at the read rate this driver is called from main_app.c this would
+  21:Core/Inc/bosch_sensor/bmi270_port.c ****  * otherwise flood the link. */
+  22:Core/Inc/bosch_sensor/bmi270_port.c **** #ifndef BMI270_PORT_TRACE
+  23:Core/Inc/bosch_sensor/bmi270_port.c **** #define BMI270_PORT_TRACE 0
+  24:Core/Inc/bosch_sensor/bmi270_port.c **** #endif
+  25:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  26:Core/Inc/bosch_sensor/bmi270_port.c **** /* ── Internal state ────────────────────────�
+  27:Core/Inc/bosch_sensor/bmi270_port.c **** static struct bmi2_dev  s_dev;
+  28:Core/Inc/bosch_sensor/bmi270_port.c **** static uint8_t          s_dev_addr = BMI2_SPI_INTF; /* used as intf_ptr tag */
+  29:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  30:Core/Inc/bosch_sensor/bmi270_port.c **** /* ── Range state (track current configuration) ───────────────�
+  31:Core/Inc/bosch_sensor/bmi270_port.c **** uint8_t BMI270_CurrentAccelRange = BMI270_ACCEL_RANGE;
+  32:Core/Inc/bosch_sensor/bmi270_port.c **** uint8_t BMI270_CurrentGyroRange = BMI270_GYRO_RANGE;
+ARM GAS  /tmp/ccadc3FH.s 			page 2
+
+
+  33:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  34:Core/Inc/bosch_sensor/bmi270_port.c **** /* ── CS helpers ──────────────────────────
+  35:Core/Inc/bosch_sensor/bmi270_port.c **** static inline void cs_low(void)
+  36:Core/Inc/bosch_sensor/bmi270_port.c **** {
+  37:Core/Inc/bosch_sensor/bmi270_port.c ****     HAL_GPIO_WritePin(BMI270_CS_PORT, BMI270_CS_PIN, GPIO_PIN_RESET);
+  38:Core/Inc/bosch_sensor/bmi270_port.c **** }
+  39:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  40:Core/Inc/bosch_sensor/bmi270_port.c **** static inline void cs_high(void)
+  41:Core/Inc/bosch_sensor/bmi270_port.c **** {
+  42:Core/Inc/bosch_sensor/bmi270_port.c ****     HAL_GPIO_WritePin(BMI270_CS_PORT, BMI270_CS_PIN, GPIO_PIN_SET);
+  43:Core/Inc/bosch_sensor/bmi270_port.c **** }
+  44:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  45:Core/Inc/bosch_sensor/bmi270_port.c **** /*
+  46:Core/Inc/bosch_sensor/bmi270_port.c ****  * If a previous transaction left the SPI peripheral in anything other than
+  47:Core/Inc/bosch_sensor/bmi270_port.c ****  * "ready" (e.g. it errored out mid-transfer, or the bus glitched), the next
+  48:Core/Inc/bosch_sensor/bmi270_port.c ****  * HAL_SPI_TransmitReceive() call would just return HAL_BUSY immediately --
+  49:Core/Inc/bosch_sensor/bmi270_port.c ****  * but any code that doesn't check that return value would then silently
+  50:Core/Inc/bosch_sensor/bmi270_port.c ****  * keep "succeeding" with stale data forever. Force it back to a known
+  51:Core/Inc/bosch_sensor/bmi270_port.c ****  * state before every transaction so a single bad transfer can't wedge
+  52:Core/Inc/bosch_sensor/bmi270_port.c ****  * the peripheral for good.
+  53:Core/Inc/bosch_sensor/bmi270_port.c ****  */
+  54:Core/Inc/bosch_sensor/bmi270_port.c **** static void spi_recover_if_stuck(void)
+  55:Core/Inc/bosch_sensor/bmi270_port.c **** {
+  56:Core/Inc/bosch_sensor/bmi270_port.c ****     if (HAL_SPI_GetState(&BMI270_SPI_HANDLE) != HAL_SPI_STATE_READY) {
+  57:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+  58:Core/Inc/bosch_sensor/bmi270_port.c ****         cs_high();
+  59:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+  60:Core/Inc/bosch_sensor/bmi270_port.c **** }
+  61:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  62:Core/Inc/bosch_sensor/bmi270_port.c **** /* ── Bosch SensorAPI callbacks ─────────────────────
+  63:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  64:Core/Inc/bosch_sensor/bmi270_port.c **** /**
+  65:Core/Inc/bosch_sensor/bmi270_port.c ****  * SPI read:
+  66:Core/Inc/bosch_sensor/bmi270_port.c ****  *   The BMI270 SPI protocol:  [reg | 0x80] then N dummy bytes → N data bytes
+  67:Core/Inc/bosch_sensor/bmi270_port.c ****  *   The SensorAPI already ORs the read bit before calling us, BUT the H7 HAL
+  68:Core/Inc/bosch_sensor/bmi270_port.c ****  *   TransmitReceive is full-duplex, so we send reg_addr in byte-0 and read
+  69:Core/Inc/bosch_sensor/bmi270_port.c ****  *   the sensor's response from byte-1 onward (first byte is a dummy).
+  70:Core/Inc/bosch_sensor/bmi270_port.c ****  */
+  71:Core/Inc/bosch_sensor/bmi270_port.c **** BMI2_INTF_RETURN_TYPE bmi270_spi_read(uint8_t  reg_addr,
+  72:Core/Inc/bosch_sensor/bmi270_port.c ****                                        uint8_t *reg_data,
+  73:Core/Inc/bosch_sensor/bmi270_port.c ****                                        uint32_t length,
+  74:Core/Inc/bosch_sensor/bmi270_port.c ****                                        void    *intf_ptr)
+  75:Core/Inc/bosch_sensor/bmi270_port.c **** {
+  76:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+  77:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  78:Core/Inc/bosch_sensor/bmi270_port.c ****     /*
+  79:Core/Inc/bosch_sensor/bmi270_port.c ****      * Allocate a local TX buffer: [reg | 0x80, 0x00 × length]
+  80:Core/Inc/bosch_sensor/bmi270_port.c ****      * and RX buffer:              [dummy,       data × length]
+  81:Core/Inc/bosch_sensor/bmi270_port.c ****      * Total transfer = 1 (addr) + length bytes.
+  82:Core/Inc/bosch_sensor/bmi270_port.c ****      */
+  83:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t tx[length + 1u];
+  84:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t rx[length + 1u];
+  85:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  86:Core/Inc/bosch_sensor/bmi270_port.c ****     memset(tx, 0x00, sizeof(tx));
+  87:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr | 0x80u;   /* set read bit */
+  88:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  89:Core/Inc/bosch_sensor/bmi270_port.c **** #if BMI270_PORT_TRACE
+ARM GAS  /tmp/ccadc3FH.s 			page 3
+
+
+  90:Core/Inc/bosch_sensor/bmi270_port.c ****     printf("[bmi270 spi] read  reg=0x%02X len=%lu >>>\r\n", reg_addr, (unsigned long)length);
+  91:Core/Inc/bosch_sensor/bmi270_port.c **** #endif
+  92:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  93:Core/Inc/bosch_sensor/bmi270_port.c ****     spi_recover_if_stuck();
+  94:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  95:Core/Inc/bosch_sensor/bmi270_port.c ****     cs_low();
+  96:Core/Inc/bosch_sensor/bmi270_port.c ****     HAL_StatusTypeDef status =
+  97:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_TransmitReceive(&BMI270_SPI_HANDLE, tx, rx,
+  98:Core/Inc/bosch_sensor/bmi270_port.c ****                                 (uint16_t)(length + 1u),
+  99:Core/Inc/bosch_sensor/bmi270_port.c ****                                 BMI270_SPI_TIMEOUT_MS);
+ 100:Core/Inc/bosch_sensor/bmi270_port.c ****     cs_high();
+ 101:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 102:Core/Inc/bosch_sensor/bmi270_port.c **** #if BMI270_PORT_TRACE
+ 103:Core/Inc/bosch_sensor/bmi270_port.c ****     printf("[bmi270 spi] read  reg=0x%02X status=%d <<<\r\n", reg_addr, (int)status);
+ 104:Core/Inc/bosch_sensor/bmi270_port.c **** #endif
+ 105:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 106:Core/Inc/bosch_sensor/bmi270_port.c ****     if (status != HAL_OK) {
+ 107:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+ 108:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL;
+ 109:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 110:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 111:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Copy data bytes (skip the dummy first byte) */
+ 112:Core/Inc/bosch_sensor/bmi270_port.c ****     memcpy(reg_data, &rx[1], length);
+ 113:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 114:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 115:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 116:Core/Inc/bosch_sensor/bmi270_port.c **** BMI2_INTF_RETURN_TYPE bmi270_spi_write(uint8_t        reg_addr,
+ 117:Core/Inc/bosch_sensor/bmi270_port.c ****                                         const uint8_t *reg_data,
+ 118:Core/Inc/bosch_sensor/bmi270_port.c ****                                         uint32_t       length,
+ 119:Core/Inc/bosch_sensor/bmi270_port.c ****                                         void          *intf_ptr)
+ 120:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 121:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 122:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 123:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Pack [addr, data...] into a contiguous buffer */
+ 124:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t tx[length + 1u];
+ 125:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr & 0x7Fu;   /* clear read bit (should already be clear) */
+ 126:Core/Inc/bosch_sensor/bmi270_port.c ****     memcpy(&tx[1], reg_data, length);
+ 127:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 128:Core/Inc/bosch_sensor/bmi270_port.c **** #if BMI270_PORT_TRACE
+ 129:Core/Inc/bosch_sensor/bmi270_port.c ****     printf("[bmi270 spi] write reg=0x%02X len=%lu >>>\r\n", reg_addr, (unsigned long)length);
+ 130:Core/Inc/bosch_sensor/bmi270_port.c **** #endif
+ 131:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 132:Core/Inc/bosch_sensor/bmi270_port.c ****     spi_recover_if_stuck();
+ 133:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 134:Core/Inc/bosch_sensor/bmi270_port.c ****     cs_low();
+ 135:Core/Inc/bosch_sensor/bmi270_port.c ****     HAL_StatusTypeDef status =
+ 136:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Transmit(&BMI270_SPI_HANDLE, tx,
+ 137:Core/Inc/bosch_sensor/bmi270_port.c ****                          (uint16_t)(length + 1u),
+ 138:Core/Inc/bosch_sensor/bmi270_port.c ****                          BMI270_SPI_TIMEOUT_MS);
+ 139:Core/Inc/bosch_sensor/bmi270_port.c ****     cs_high();
+ 140:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 141:Core/Inc/bosch_sensor/bmi270_port.c **** #if BMI270_PORT_TRACE
+ 142:Core/Inc/bosch_sensor/bmi270_port.c ****     printf("[bmi270 spi] write reg=0x%02X status=%d <<<\r\n", reg_addr, (int)status);
+ 143:Core/Inc/bosch_sensor/bmi270_port.c **** #endif
+ 144:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 145:Core/Inc/bosch_sensor/bmi270_port.c ****     if (status != HAL_OK) {
+ 146:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+ARM GAS  /tmp/ccadc3FH.s 			page 4
+
+
+ 147:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL;
+ 148:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 149:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 150:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 151:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 152:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 153:Core/Inc/bosch_sensor/bmi270_port.c **** /**
+ 154:Core/Inc/bosch_sensor/bmi270_port.c ****  * Microsecond delay via the Cortex-M7 DWT cycle counter.
+ 155:Core/Inc/bosch_sensor/bmi270_port.c ****  *
+ 156:Core/Inc/bosch_sensor/bmi270_port.c ****  * bmi2_get_regs() calls dev->delay_us() after *every* register read
+ 157:Core/Inc/bosch_sensor/bmi270_port.c ****  * (2 us normally, 450 us in advanced power-save mode) -- including the
+ 158:Core/Inc/bosch_sensor/bmi270_port.c ****  * per-sample accel/gyro reads in the hot path. Rounding every such call
+ 159:Core/Inc/bosch_sensor/bmi270_port.c ****  * up to HAL_Delay(1 ms) (as a naive tick-based implementation would)
+ 160:Core/Inc/bosch_sensor/bmi270_port.c ****  * silently adds ~1-2 ms to every single BMI270_ReadAccelGyro() call,
+ 161:Core/Inc/bosch_sensor/bmi270_port.c ****  * which is what capped the sample rate at ~337 Hz instead of 1 kHz.
+ 162:Core/Inc/bosch_sensor/bmi270_port.c ****  */
+ 163:Core/Inc/bosch_sensor/bmi270_port.c **** static uint8_t s_dwt_started = 0;
+ 164:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 165:Core/Inc/bosch_sensor/bmi270_port.c **** static void dwt_init(void)
+ 166:Core/Inc/bosch_sensor/bmi270_port.c **** {
+  27              		.loc 1 166 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+ 167:Core/Inc/bosch_sensor/bmi270_port.c ****     if (s_dwt_started) return;
+  32              		.loc 1 167 5 view .LVU1
+  33              		.loc 1 167 9 is_stmt 0 view .LVU2
+  34 0000 0A4B     		ldr	r3, .L3
+  35 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  36              		.loc 1 167 8 view .LVU3
+  37 0004 83B9     		cbnz	r3, .L1
+ 168:Core/Inc/bosch_sensor/bmi270_port.c ****     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+  38              		.loc 1 168 5 is_stmt 1 view .LVU4
+  39              		.loc 1 168 22 is_stmt 0 view .LVU5
+  40 0006 0A4A     		ldr	r2, .L3+4
+  41 0008 D2F8FC30 		ldr	r3, [r2, #252]
+  42 000c 43F08073 		orr	r3, r3, #16777216
+  43 0010 C2F8FC30 		str	r3, [r2, #252]
+ 169:Core/Inc/bosch_sensor/bmi270_port.c ****     DWT->CYCCNT = 0;
+  44              		.loc 1 169 5 is_stmt 1 view .LVU6
+  45              		.loc 1 169 17 is_stmt 0 view .LVU7
+  46 0014 074B     		ldr	r3, .L3+8
+  47 0016 0022     		movs	r2, #0
+  48 0018 5A60     		str	r2, [r3, #4]
+ 170:Core/Inc/bosch_sensor/bmi270_port.c ****     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+  49              		.loc 1 170 5 is_stmt 1 view .LVU8
+  50              		.loc 1 170 15 is_stmt 0 view .LVU9
+  51 001a 1A68     		ldr	r2, [r3]
+  52 001c 42F00102 		orr	r2, r2, #1
+  53 0020 1A60     		str	r2, [r3]
+ 171:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dwt_started = 1;
+  54              		.loc 1 171 5 is_stmt 1 view .LVU10
+  55              		.loc 1 171 19 is_stmt 0 view .LVU11
+  56 0022 024B     		ldr	r3, .L3
+  57 0024 0122     		movs	r2, #1
+  58 0026 1A70     		strb	r2, [r3]
+ARM GAS  /tmp/ccadc3FH.s 			page 5
+
+
+  59              	.L1:
+ 172:Core/Inc/bosch_sensor/bmi270_port.c **** }
+  60              		.loc 1 172 1 view .LVU12
+  61 0028 7047     		bx	lr
+  62              	.L4:
+  63 002a 00BF     		.align	2
+  64              	.L3:
+  65 002c 00000000 		.word	.LANCHOR0
+  66 0030 00ED00E0 		.word	-536810240
+  67 0034 001000E0 		.word	-536866816
+  68              		.cfi_endproc
+  69              	.LFE152:
+  71              		.section	.text.spi_recover_if_stuck,"ax",%progbits
+  72              		.align	1
+  73              		.syntax unified
+  74              		.thumb
+  75              		.thumb_func
+  76              		.fpu fpv5-d16
+  78              	spi_recover_if_stuck:
+  79              	.LFB149:
+  55:Core/Inc/bosch_sensor/bmi270_port.c ****     if (HAL_SPI_GetState(&BMI270_SPI_HANDLE) != HAL_SPI_STATE_READY) {
+  80              		.loc 1 55 1 is_stmt 1 view -0
+  81              		.cfi_startproc
+  82              		@ args = 0, pretend = 0, frame = 0
+  83              		@ frame_needed = 0, uses_anonymous_args = 0
+  84 0000 08B5     		push	{r3, lr}
+  85              	.LCFI0:
+  86              		.cfi_def_cfa_offset 8
+  87              		.cfi_offset 3, -8
+  88              		.cfi_offset 14, -4
+  56:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+  89              		.loc 1 56 5 view .LVU14
+  56:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+  90              		.loc 1 56 9 is_stmt 0 view .LVU15
+  91 0002 0748     		ldr	r0, .L9
+  92 0004 FFF7FEFF 		bl	HAL_SPI_GetState
+  93              	.LVL0:
+  56:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+  94              		.loc 1 56 8 view .LVU16
+  95 0008 0128     		cmp	r0, #1
+  96 000a 00D1     		bne	.L8
+  97              	.L5:
+  60:Core/Inc/bosch_sensor/bmi270_port.c **** 
+  98              		.loc 1 60 1 view .LVU17
+  99 000c 08BD     		pop	{r3, pc}
+ 100              	.L8:
+  57:Core/Inc/bosch_sensor/bmi270_port.c ****         cs_high();
+ 101              		.loc 1 57 9 is_stmt 1 view .LVU18
+ 102 000e 0448     		ldr	r0, .L9
+ 103 0010 FFF7FEFF 		bl	HAL_SPI_Abort
+ 104              	.LVL1:
+  58:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 105              		.loc 1 58 9 view .LVU19
+ 106              	.LBB14:
+ 107              	.LBI14:
+  40:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 108              		.loc 1 40 20 view .LVU20
+ARM GAS  /tmp/ccadc3FH.s 			page 6
+
+
+ 109              	.LBB15:
+  42:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 110              		.loc 1 42 5 view .LVU21
+ 111 0014 0122     		movs	r2, #1
+ 112 0016 1021     		movs	r1, #16
+ 113 0018 0248     		ldr	r0, .L9+4
+ 114 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 115              	.LVL2:
+ 116              	.LBE15:
+ 117              	.LBE14:
+  60:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 118              		.loc 1 60 1 is_stmt 0 view .LVU22
+ 119 001e F5E7     		b	.L5
+ 120              	.L10:
+ 121              		.align	2
+ 122              	.L9:
+ 123 0020 00000000 		.word	hspi1
+ 124 0024 00000258 		.word	1476526080
+ 125              		.cfi_endproc
+ 126              	.LFE149:
+ 128              		.section	.text.bmi270_spi_read,"ax",%progbits
+ 129              		.align	1
+ 130              		.global	bmi270_spi_read
+ 131              		.syntax unified
+ 132              		.thumb
+ 133              		.thumb_func
+ 134              		.fpu fpv5-d16
+ 136              	bmi270_spi_read:
+ 137              	.LVL3:
+ 138              	.LFB150:
+  75:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 139              		.loc 1 75 1 is_stmt 1 view -0
+ 140              		.cfi_startproc
+ 141              		@ args = 0, pretend = 0, frame = 0
+ 142              		@ frame_needed = 1, uses_anonymous_args = 0
+  75:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 143              		.loc 1 75 1 is_stmt 0 view .LVU24
+ 144 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 145              	.LCFI1:
+ 146              		.cfi_def_cfa_offset 32
+ 147              		.cfi_offset 4, -32
+ 148              		.cfi_offset 5, -28
+ 149              		.cfi_offset 6, -24
+ 150              		.cfi_offset 7, -20
+ 151              		.cfi_offset 8, -16
+ 152              		.cfi_offset 9, -12
+ 153              		.cfi_offset 10, -8
+ 154              		.cfi_offset 14, -4
+ 155 0004 82B0     		sub	sp, sp, #8
+ 156              	.LCFI2:
+ 157              		.cfi_def_cfa_offset 40
+ 158 0006 02AF     		add	r7, sp, #8
+ 159              	.LCFI3:
+ 160              		.cfi_def_cfa 7, 32
+ 161 0008 0546     		mov	r5, r0
+ 162 000a 0E46     		mov	r6, r1
+ 163 000c 1446     		mov	r4, r2
+ARM GAS  /tmp/ccadc3FH.s 			page 7
+
+
+  76:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 164              		.loc 1 76 5 is_stmt 1 view .LVU25
+  83:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t rx[length + 1u];
+ 165              		.loc 1 83 5 view .LVU26
+ 166              	.LVL4:
+  83:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t rx[length + 1u];
+ 167              		.loc 1 83 13 is_stmt 0 view .LVU27
+ 168 000e 02F10803 		add	r3, r2, #8
+ 169              	.LVL5:
+  83:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t rx[length + 1u];
+ 170              		.loc 1 83 13 view .LVU28
+ 171 0012 23F00703 		bic	r3, r3, #7
+ 172 0016 ADEB030D 		sub	sp, sp, r3
+ 173 001a 0DF10809 		add	r9, sp, #8
+ 174              	.LVL6:
+  84:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 175              		.loc 1 84 5 is_stmt 1 view .LVU29
+  84:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 176              		.loc 1 84 13 is_stmt 0 view .LVU30
+ 177 001e ADEB030D 		sub	sp, sp, r3
+ 178 0022 0DF10808 		add	r8, sp, #8
+ 179              	.LVL7:
+  86:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr | 0x80u;   /* set read bit */
+ 180              		.loc 1 86 5 is_stmt 1 view .LVU31
+ 181 0026 0132     		adds	r2, r2, #1
+ 182              	.LVL8:
+  86:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr | 0x80u;   /* set read bit */
+ 183              		.loc 1 86 5 is_stmt 0 view .LVU32
+ 184 0028 0021     		movs	r1, #0
+ 185              	.LVL9:
+  86:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr | 0x80u;   /* set read bit */
+ 186              		.loc 1 86 5 view .LVU33
+ 187 002a 4846     		mov	r0, r9
+ 188              	.LVL10:
+  86:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr | 0x80u;   /* set read bit */
+ 189              		.loc 1 86 5 view .LVU34
+ 190 002c FFF7FEFF 		bl	memset
+ 191              	.LVL11:
+  87:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 192              		.loc 1 87 5 is_stmt 1 view .LVU35
+  87:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 193              		.loc 1 87 11 is_stmt 0 view .LVU36
+ 194 0030 65F07F05 		orn	r5, r5, #127
+ 195 0034 89F80050 		strb	r5, [r9]
+  93:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 196              		.loc 1 93 5 is_stmt 1 view .LVU37
+ 197 0038 FFF7FEFF 		bl	spi_recover_if_stuck
+ 198              	.LVL12:
+  95:Core/Inc/bosch_sensor/bmi270_port.c ****     HAL_StatusTypeDef status =
+ 199              		.loc 1 95 5 view .LVU38
+ 200              	.LBB16:
+ 201              	.LBI16:
+  35:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 202              		.loc 1 35 20 view .LVU39
+ 203              	.LBB17:
+  37:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 204              		.loc 1 37 5 view .LVU40
+ARM GAS  /tmp/ccadc3FH.s 			page 8
+
+
+ 205 003c DFF850A0 		ldr	r10, .L16+4
+ 206 0040 0022     		movs	r2, #0
+ 207 0042 1021     		movs	r1, #16
+ 208 0044 5046     		mov	r0, r10
+ 209 0046 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 210              	.LVL13:
+ 211              	.LBE17:
+ 212              	.LBE16:
+  96:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_TransmitReceive(&BMI270_SPI_HANDLE, tx, rx,
+ 213              		.loc 1 96 5 view .LVU41
+  97:Core/Inc/bosch_sensor/bmi270_port.c ****                                 (uint16_t)(length + 1u),
+ 214              		.loc 1 97 9 is_stmt 0 view .LVU42
+ 215 004a 631C     		adds	r3, r4, #1
+ 216 004c 0A22     		movs	r2, #10
+ 217 004e 0092     		str	r2, [sp]
+ 218 0050 9BB2     		uxth	r3, r3
+ 219 0052 4246     		mov	r2, r8
+ 220 0054 4946     		mov	r1, r9
+ 221 0056 0D48     		ldr	r0, .L16
+ 222 0058 FFF7FEFF 		bl	HAL_SPI_TransmitReceive
+ 223              	.LVL14:
+ 224 005c 0546     		mov	r5, r0
+ 225              	.LVL15:
+ 100:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 226              		.loc 1 100 5 is_stmt 1 view .LVU43
+ 227              	.LBB18:
+ 228              	.LBI18:
+  40:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 229              		.loc 1 40 20 view .LVU44
+ 230              	.LBB19:
+  42:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 231              		.loc 1 42 5 view .LVU45
+ 232 005e 0122     		movs	r2, #1
+ 233 0060 1021     		movs	r1, #16
+ 234 0062 5046     		mov	r0, r10
+ 235 0064 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 236              	.LVL16:
+ 237              	.LBE19:
+ 238              	.LBE18:
+ 106:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+ 239              		.loc 1 106 5 view .LVU46
+ 106:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+ 240              		.loc 1 106 8 is_stmt 0 view .LVU47
+ 241 0068 4DB9     		cbnz	r5, .L15
+ 112:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 242              		.loc 1 112 5 is_stmt 1 view .LVU48
+ 243 006a 2246     		mov	r2, r4
+ 244 006c 08F10101 		add	r1, r8, #1
+ 245 0070 3046     		mov	r0, r6
+ 246 0072 FFF7FEFF 		bl	memcpy
+ 247              	.LVL17:
+ 113:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 248              		.loc 1 113 5 view .LVU49
+ 113:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 249              		.loc 1 113 12 is_stmt 0 view .LVU50
+ 250 0076 0020     		movs	r0, #0
+ 251              	.L13:
+ARM GAS  /tmp/ccadc3FH.s 			page 9
+
+
+ 114:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 252              		.loc 1 114 1 view .LVU51
+ 253 0078 BD46     		mov	sp, r7
+ 254              	.LCFI4:
+ 255              		.cfi_remember_state
+ 256              		.cfi_def_cfa_register 13
+ 257              		@ sp needed
+ 258 007a BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 259              	.LVL18:
+ 260              	.L15:
+ 261              	.LCFI5:
+ 262              		.cfi_restore_state
+ 107:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL;
+ 263              		.loc 1 107 9 is_stmt 1 view .LVU52
+ 264 007e 0348     		ldr	r0, .L16
+ 265 0080 FFF7FEFF 		bl	HAL_SPI_Abort
+ 266              	.LVL19:
+ 108:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 267              		.loc 1 108 9 view .LVU53
+ 108:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 268              		.loc 1 108 16 is_stmt 0 view .LVU54
+ 269 0084 6FF00100 		mvn	r0, #1
+ 270 0088 F6E7     		b	.L13
+ 271              	.L17:
+ 272 008a 00BF     		.align	2
+ 273              	.L16:
+ 274 008c 00000000 		.word	hspi1
+ 275 0090 00000258 		.word	1476526080
+ 276              		.cfi_endproc
+ 277              	.LFE150:
+ 279              		.section	.text.bmi270_spi_write,"ax",%progbits
+ 280              		.align	1
+ 281              		.global	bmi270_spi_write
+ 282              		.syntax unified
+ 283              		.thumb
+ 284              		.thumb_func
+ 285              		.fpu fpv5-d16
+ 287              	bmi270_spi_write:
+ 288              	.LVL20:
+ 289              	.LFB151:
+ 120:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 290              		.loc 1 120 1 is_stmt 1 view -0
+ 291              		.cfi_startproc
+ 292              		@ args = 0, pretend = 0, frame = 0
+ 293              		@ frame_needed = 1, uses_anonymous_args = 0
+ 120:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 294              		.loc 1 120 1 is_stmt 0 view .LVU56
+ 295 0000 B0B5     		push	{r4, r5, r7, lr}
+ 296              	.LCFI6:
+ 297              		.cfi_def_cfa_offset 16
+ 298              		.cfi_offset 4, -16
+ 299              		.cfi_offset 5, -12
+ 300              		.cfi_offset 7, -8
+ 301              		.cfi_offset 14, -4
+ 302 0002 00AF     		add	r7, sp, #0
+ 303              	.LCFI7:
+ 304              		.cfi_def_cfa_register 7
+ARM GAS  /tmp/ccadc3FH.s 			page 10
+
+
+ 305 0004 1446     		mov	r4, r2
+ 121:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 306              		.loc 1 121 5 is_stmt 1 view .LVU57
+ 124:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr & 0x7Fu;   /* clear read bit (should already be clear) */
+ 307              		.loc 1 124 5 view .LVU58
+ 308              	.LVL21:
+ 124:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr & 0x7Fu;   /* clear read bit (should already be clear) */
+ 309              		.loc 1 124 13 is_stmt 0 view .LVU59
+ 310 0006 02F10803 		add	r3, r2, #8
+ 311              	.LVL22:
+ 124:Core/Inc/bosch_sensor/bmi270_port.c ****     tx[0] = reg_addr & 0x7Fu;   /* clear read bit (should already be clear) */
+ 312              		.loc 1 124 13 view .LVU60
+ 313 000a 23F00703 		bic	r3, r3, #7
+ 314 000e ADEB030D 		sub	sp, sp, r3
+ 315              	.LVL23:
+ 125:Core/Inc/bosch_sensor/bmi270_port.c ****     memcpy(&tx[1], reg_data, length);
+ 316              		.loc 1 125 5 is_stmt 1 view .LVU61
+ 125:Core/Inc/bosch_sensor/bmi270_port.c ****     memcpy(&tx[1], reg_data, length);
+ 317              		.loc 1 125 22 is_stmt 0 view .LVU62
+ 318 0012 00F07F03 		and	r3, r0, #127
+ 125:Core/Inc/bosch_sensor/bmi270_port.c ****     memcpy(&tx[1], reg_data, length);
+ 319              		.loc 1 125 11 view .LVU63
+ 320 0016 6846     		mov	r0, sp
+ 321              	.LVL24:
+ 125:Core/Inc/bosch_sensor/bmi270_port.c ****     memcpy(&tx[1], reg_data, length);
+ 322              		.loc 1 125 11 view .LVU64
+ 323 0018 00F8013B 		strb	r3, [r0], #1
+ 126:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 324              		.loc 1 126 5 is_stmt 1 view .LVU65
+ 325 001c FFF7FEFF 		bl	memcpy
+ 326              	.LVL25:
+ 132:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 327              		.loc 1 132 5 view .LVU66
+ 328 0020 FFF7FEFF 		bl	spi_recover_if_stuck
+ 329              	.LVL26:
+ 134:Core/Inc/bosch_sensor/bmi270_port.c ****     HAL_StatusTypeDef status =
+ 330              		.loc 1 134 5 view .LVU67
+ 331              	.LBB20:
+ 332              	.LBI20:
+  35:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 333              		.loc 1 35 20 view .LVU68
+ 334              	.LBB21:
+  37:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 335              		.loc 1 37 5 view .LVU69
+ 336 0024 0E4D     		ldr	r5, .L23
+ 337 0026 0022     		movs	r2, #0
+ 338 0028 1021     		movs	r1, #16
+ 339 002a 2846     		mov	r0, r5
+ 340 002c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 341              	.LVL27:
+ 342              	.LBE21:
+ 343              	.LBE20:
+ 135:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Transmit(&BMI270_SPI_HANDLE, tx,
+ 344              		.loc 1 135 5 view .LVU70
+ 136:Core/Inc/bosch_sensor/bmi270_port.c ****                          (uint16_t)(length + 1u),
+ 345              		.loc 1 136 9 is_stmt 0 view .LVU71
+ 346 0030 621C     		adds	r2, r4, #1
+ARM GAS  /tmp/ccadc3FH.s 			page 11
+
+
+ 347 0032 0A23     		movs	r3, #10
+ 348 0034 92B2     		uxth	r2, r2
+ 349 0036 6946     		mov	r1, sp
+ 350 0038 0A48     		ldr	r0, .L23+4
+ 351 003a FFF7FEFF 		bl	HAL_SPI_Transmit
+ 352              	.LVL28:
+ 353 003e 0446     		mov	r4, r0
+ 354              	.LVL29:
+ 139:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 355              		.loc 1 139 5 is_stmt 1 view .LVU72
+ 356              	.LBB22:
+ 357              	.LBI22:
+  40:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 358              		.loc 1 40 20 view .LVU73
+ 359              	.LBB23:
+  42:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 360              		.loc 1 42 5 view .LVU74
+ 361 0040 0122     		movs	r2, #1
+ 362 0042 1021     		movs	r1, #16
+ 363 0044 2846     		mov	r0, r5
+ 364 0046 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 365              	.LVL30:
+ 366              	.LBE23:
+ 367              	.LBE22:
+ 145:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+ 368              		.loc 1 145 5 view .LVU75
+ 145:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_SPI_Abort(&BMI270_SPI_HANDLE);
+ 369              		.loc 1 145 8 is_stmt 0 view .LVU76
+ 370 004a 14B9     		cbnz	r4, .L22
+ 150:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 371              		.loc 1 150 12 view .LVU77
+ 372 004c 0020     		movs	r0, #0
+ 373              	.L19:
+ 151:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 374              		.loc 1 151 1 view .LVU78
+ 375 004e BD46     		mov	sp, r7
+ 376              	.LCFI8:
+ 377              		.cfi_remember_state
+ 378              		.cfi_def_cfa_register 13
+ 379              	.LVL31:
+ 151:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 380              		.loc 1 151 1 view .LVU79
+ 381              		@ sp needed
+ 382 0050 B0BD     		pop	{r4, r5, r7, pc}
+ 383              	.LVL32:
+ 384              	.L22:
+ 385              	.LCFI9:
+ 386              		.cfi_restore_state
+ 146:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL;
+ 387              		.loc 1 146 9 is_stmt 1 view .LVU80
+ 388 0052 0448     		ldr	r0, .L23+4
+ 389 0054 FFF7FEFF 		bl	HAL_SPI_Abort
+ 390              	.LVL33:
+ 147:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 391              		.loc 1 147 9 view .LVU81
+ 147:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 392              		.loc 1 147 16 is_stmt 0 view .LVU82
+ARM GAS  /tmp/ccadc3FH.s 			page 12
+
+
+ 393 0058 6FF00100 		mvn	r0, #1
+ 394 005c F7E7     		b	.L19
+ 395              	.L24:
+ 396 005e 00BF     		.align	2
+ 397              	.L23:
+ 398 0060 00000258 		.word	1476526080
+ 399 0064 00000000 		.word	hspi1
+ 400              		.cfi_endproc
+ 401              	.LFE151:
+ 403              		.section	.text.bmi270_delay_us,"ax",%progbits
+ 404              		.align	1
+ 405              		.global	bmi270_delay_us
+ 406              		.syntax unified
+ 407              		.thumb
+ 408              		.thumb_func
+ 409              		.fpu fpv5-d16
+ 411              	bmi270_delay_us:
+ 412              	.LVL34:
+ 413              	.LFB153:
+ 173:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 174:Core/Inc/bosch_sensor/bmi270_port.c **** void bmi270_delay_us(uint32_t period, void *intf_ptr)
+ 175:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 414              		.loc 1 175 1 is_stmt 1 view -0
+ 415              		.cfi_startproc
+ 416              		@ args = 0, pretend = 0, frame = 0
+ 417              		@ frame_needed = 0, uses_anonymous_args = 0
+ 176:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 418              		.loc 1 176 5 view .LVU84
+ 177:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 178:Core/Inc/bosch_sensor/bmi270_port.c ****     if (period == 0u) return;
+ 419              		.loc 1 178 5 view .LVU85
+ 420              		.loc 1 178 8 is_stmt 0 view .LVU86
+ 421 0000 F8B1     		cbz	r0, .L30
+ 175:Core/Inc/bosch_sensor/bmi270_port.c ****     (void)intf_ptr;
+ 422              		.loc 1 175 1 view .LVU87
+ 423 0002 10B5     		push	{r4, lr}
+ 424              	.LCFI10:
+ 425              		.cfi_def_cfa_offset 8
+ 426              		.cfi_offset 4, -8
+ 427              		.cfi_offset 14, -4
+ 428 0004 0446     		mov	r4, r0
+ 179:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 180:Core/Inc/bosch_sensor/bmi270_port.c ****     /* For long init-time delays (>= 1 ms), a tick-based HAL_Delay is both
+ 181:Core/Inc/bosch_sensor/bmi270_port.c ****      * accurate enough and lets other bounded loops rely on HAL_GetTick()
+ 182:Core/Inc/bosch_sensor/bmi270_port.c ****      * ticking normally; only the short in-loop delays need cycle accuracy. */
+ 183:Core/Inc/bosch_sensor/bmi270_port.c ****     if (period >= 1000u) {
+ 429              		.loc 1 183 5 is_stmt 1 view .LVU88
+ 430              		.loc 1 183 8 is_stmt 0 view .LVU89
+ 431 0006 B0F57A7F 		cmp	r0, #1000
+ 432 000a 11D2     		bcs	.L33
+ 184:Core/Inc/bosch_sensor/bmi270_port.c ****         HAL_Delay((period + 999u) / 1000u);
+ 185:Core/Inc/bosch_sensor/bmi270_port.c ****         return;
+ 186:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 187:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 188:Core/Inc/bosch_sensor/bmi270_port.c ****     dwt_init();
+ 433              		.loc 1 188 5 is_stmt 1 view .LVU90
+ 434 000c FFF7FEFF 		bl	dwt_init
+ARM GAS  /tmp/ccadc3FH.s 			page 13
+
+
+ 435              	.LVL35:
+ 189:Core/Inc/bosch_sensor/bmi270_port.c ****     uint32_t cycles = period * (SystemCoreClock / 1000000UL);
+ 436              		.loc 1 189 5 view .LVU91
+ 437              		.loc 1 189 49 is_stmt 0 view .LVU92
+ 438 0010 0C4B     		ldr	r3, .L34
+ 439 0012 1A68     		ldr	r2, [r3]
+ 440 0014 0C4B     		ldr	r3, .L34+4
+ 441 0016 A3FB0232 		umull	r3, r2, r3, r2
+ 442 001a 920C     		lsrs	r2, r2, #18
+ 443              		.loc 1 189 14 view .LVU93
+ 444 001c 04FB02F2 		mul	r2, r4, r2
+ 445              	.LVL36:
+ 190:Core/Inc/bosch_sensor/bmi270_port.c ****     uint32_t start  = DWT->CYCCNT;
+ 446              		.loc 1 190 5 is_stmt 1 view .LVU94
+ 447              		.loc 1 190 14 is_stmt 0 view .LVU95
+ 448 0020 0A4B     		ldr	r3, .L34+8
+ 449 0022 5968     		ldr	r1, [r3, #4]
+ 450              	.LVL37:
+ 191:Core/Inc/bosch_sensor/bmi270_port.c ****     while ((DWT->CYCCNT - start) < cycles) {
+ 451              		.loc 1 191 5 is_stmt 1 view .LVU96
+ 452              	.L28:
+ 192:Core/Inc/bosch_sensor/bmi270_port.c ****         /* busy-wait */
+ 193:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 453              		.loc 1 193 5 discriminator 1 view .LVU97
+ 191:Core/Inc/bosch_sensor/bmi270_port.c ****     while ((DWT->CYCCNT - start) < cycles) {
+ 454              		.loc 1 191 11 discriminator 1 view .LVU98
+ 191:Core/Inc/bosch_sensor/bmi270_port.c ****     while ((DWT->CYCCNT - start) < cycles) {
+ 455              		.loc 1 191 16 is_stmt 0 discriminator 1 view .LVU99
+ 456 0024 094B     		ldr	r3, .L34+8
+ 457 0026 5B68     		ldr	r3, [r3, #4]
+ 191:Core/Inc/bosch_sensor/bmi270_port.c ****     while ((DWT->CYCCNT - start) < cycles) {
+ 458              		.loc 1 191 25 discriminator 1 view .LVU100
+ 459 0028 5B1A     		subs	r3, r3, r1
+ 191:Core/Inc/bosch_sensor/bmi270_port.c ****     while ((DWT->CYCCNT - start) < cycles) {
+ 460              		.loc 1 191 11 discriminator 1 view .LVU101
+ 461 002a 9342     		cmp	r3, r2
+ 462 002c FAD3     		bcc	.L28
+ 463              	.LVL38:
+ 464              	.L25:
+ 194:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 465              		.loc 1 194 1 view .LVU102
+ 466 002e 10BD     		pop	{r4, pc}
+ 467              	.LVL39:
+ 468              	.L33:
+ 184:Core/Inc/bosch_sensor/bmi270_port.c ****         return;
+ 469              		.loc 1 184 9 is_stmt 1 view .LVU103
+ 184:Core/Inc/bosch_sensor/bmi270_port.c ****         return;
+ 470              		.loc 1 184 27 is_stmt 0 view .LVU104
+ 471 0030 00F2E732 		addw	r2, r0, #999
+ 184:Core/Inc/bosch_sensor/bmi270_port.c ****         return;
+ 472              		.loc 1 184 9 view .LVU105
+ 473 0034 0648     		ldr	r0, .L34+12
+ 474              	.LVL40:
+ 184:Core/Inc/bosch_sensor/bmi270_port.c ****         return;
+ 475              		.loc 1 184 9 view .LVU106
+ 476 0036 A0FB0230 		umull	r3, r0, r0, r2
+ 477 003a 8009     		lsrs	r0, r0, #6
+ARM GAS  /tmp/ccadc3FH.s 			page 14
+
+
+ 478 003c FFF7FEFF 		bl	HAL_Delay
+ 479              	.LVL41:
+ 185:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 480              		.loc 1 185 9 is_stmt 1 view .LVU107
+ 481 0040 F5E7     		b	.L25
+ 482              	.LVL42:
+ 483              	.L30:
+ 484              	.LCFI11:
+ 485              		.cfi_def_cfa_offset 0
+ 486              		.cfi_restore 4
+ 487              		.cfi_restore 14
+ 185:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 488              		.loc 1 185 9 is_stmt 0 view .LVU108
+ 489 0042 7047     		bx	lr
+ 490              	.L35:
+ 491              		.align	2
+ 492              	.L34:
+ 493 0044 00000000 		.word	SystemCoreClock
+ 494 0048 83DE1B43 		.word	1125899907
+ 495 004c 001000E0 		.word	-536866816
+ 496 0050 D34D6210 		.word	274877907
+ 497              		.cfi_endproc
+ 498              	.LFE153:
+ 500              		.section	.text.BMI270_Init,"ax",%progbits
+ 501              		.align	1
+ 502              		.global	BMI270_Init
+ 503              		.syntax unified
+ 504              		.thumb
+ 505              		.thumb_func
+ 506              		.fpu fpv5-d16
+ 508              	BMI270_Init:
+ 509              	.LFB154:
+ 195:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 196:Core/Inc/bosch_sensor/bmi270_port.c **** /* ── Public API ──────────────────────────
+ 197:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 198:Core/Inc/bosch_sensor/bmi270_port.c **** int8_t BMI270_Init(void)
+ 199:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 510              		.loc 1 199 1 is_stmt 1 view -0
+ 511              		.cfi_startproc
+ 512              		@ args = 0, pretend = 0, frame = 112
+ 513              		@ frame_needed = 0, uses_anonymous_args = 0
+ 514 0000 00B5     		push	{lr}
+ 515              	.LCFI12:
+ 516              		.cfi_def_cfa_offset 4
+ 517              		.cfi_offset 14, -4
+ 518 0002 9DB0     		sub	sp, sp, #116
+ 519              	.LCFI13:
+ 520              		.cfi_def_cfa_offset 120
+ 200:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt;
+ 521              		.loc 1 200 5 view .LVU110
+ 201:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 202:Core/Inc/bosch_sensor/bmi270_port.c ****     /* CS idle-high */
+ 203:Core/Inc/bosch_sensor/bmi270_port.c ****     cs_high();
+ 522              		.loc 1 203 5 view .LVU111
+ 523              	.LBB24:
+ 524              	.LBI24:
+  40:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ARM GAS  /tmp/ccadc3FH.s 			page 15
+
+
+ 525              		.loc 1 40 20 view .LVU112
+ 526              	.LBB25:
+  42:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 527              		.loc 1 42 5 view .LVU113
+ 528 0004 0122     		movs	r2, #1
+ 529 0006 1021     		movs	r1, #16
+ 530 0008 2C48     		ldr	r0, .L40
+ 531 000a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 532              	.LVL43:
+ 533              	.LBE25:
+ 534              	.LBE24:
+ 204:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 205:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Wire up the Bosch SensorAPI device descriptor */
+ 206:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dev.intf      = BMI2_SPI_INTF;
+ 535              		.loc 1 206 5 view .LVU114
+ 536              		.loc 1 206 21 is_stmt 0 view .LVU115
+ 537 000e 2C48     		ldr	r0, .L40+4
+ 538 0010 0023     		movs	r3, #0
+ 539 0012 4372     		strb	r3, [r0, #9]
+ 207:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dev.intf_ptr  = &s_dev_addr;
+ 540              		.loc 1 207 5 is_stmt 1 view .LVU116
+ 541              		.loc 1 207 21 is_stmt 0 view .LVU117
+ 542 0014 2B4B     		ldr	r3, .L40+8
+ 543 0016 4360     		str	r3, [r0, #4]
+ 208:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dev.read      = bmi270_spi_read;
+ 544              		.loc 1 208 5 is_stmt 1 view .LVU118
+ 545              		.loc 1 208 21 is_stmt 0 view .LVU119
+ 546 0018 2B4B     		ldr	r3, .L40+12
+ 547 001a 8363     		str	r3, [r0, #56]
+ 209:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dev.write     = bmi270_spi_write;
+ 548              		.loc 1 209 5 is_stmt 1 view .LVU120
+ 549              		.loc 1 209 21 is_stmt 0 view .LVU121
+ 550 001c 2B4B     		ldr	r3, .L40+16
+ 551 001e C363     		str	r3, [r0, #60]
+ 210:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dev.delay_us  = bmi270_delay_us;
+ 552              		.loc 1 210 5 is_stmt 1 view .LVU122
+ 553              		.loc 1 210 21 is_stmt 0 view .LVU123
+ 554 0020 2B4B     		ldr	r3, .L40+20
+ 555 0022 0364     		str	r3, [r0, #64]
+ 211:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 212:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Required: SPI needs a dummy read after power-up */
+ 213:Core/Inc/bosch_sensor/bmi270_port.c ****     s_dev.read_write_len = 32u;  /* max burst length */
+ 556              		.loc 1 213 5 is_stmt 1 view .LVU124
+ 557              		.loc 1 213 26 is_stmt 0 view .LVU125
+ 558 0024 2023     		movs	r3, #32
+ 559 0026 C381     		strh	r3, [r0, #14]	@ movhi
+ 214:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 215:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Soft-reset + load config file (≈ 200 ms) */
+ 216:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi270_init(&s_dev);
+ 560              		.loc 1 216 5 is_stmt 1 view .LVU126
+ 561              		.loc 1 216 12 is_stmt 0 view .LVU127
+ 562 0028 FFF7FEFF 		bl	bmi270_init
+ 563              	.LVL44:
+ 217:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 564              		.loc 1 217 5 is_stmt 1 view .LVU128
+ 565              		.loc 1 217 8 is_stmt 0 view .LVU129
+ 566 002c 10B1     		cbz	r0, .L39
+ARM GAS  /tmp/ccadc3FH.s 			page 16
+
+
+ 567              	.LVL45:
+ 568              	.L37:
+ 218:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 219:Core/Inc/bosch_sensor/bmi270_port.c ****     /* The sensor boots into advanced power-save mode, which makes every
+ 220:Core/Inc/bosch_sensor/bmi270_port.c ****      * single register read (bmi2_get_regs) wait out a 450 us wake-up
+ 221:Core/Inc/bosch_sensor/bmi270_port.c ****      * delay -- fine for occasional polling, but it caps continuous
+ 222:Core/Inc/bosch_sensor/bmi270_port.c ****      * accel/gyro sampling well below 1 kHz. Disable it for continuous
+ 223:Core/Inc/bosch_sensor/bmi270_port.c ****      * high-rate reads; per-read delay drops to 2 us. */
+ 224:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_adv_power_save(BMI2_DISABLE, &s_dev);
+ 225:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 226:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 227:Core/Inc/bosch_sensor/bmi270_port.c ****     /* ── Accel config ────────────────────────
+ 228:Core/Inc/bosch_sensor/bmi270_port.c ****     struct bmi2_sens_config cfg[2];
+ 229:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 230:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].type = BMI2_ACCEL;
+ 231:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(cfg, 1, &s_dev);
+ 232:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 233:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 234:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.odr    = BMI270_ACCEL_ODR;
+ 235:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.range  = BMI270_CurrentAccelRange;
+ 236:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.bwp    = BMI2_ACC_OSR4_AVG1;  /* low-latency */
+ 237:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.filter_perf = BMI2_PERF_OPT_MODE;
+ 238:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 239:Core/Inc/bosch_sensor/bmi270_port.c ****     /* ── Gyro config ────────────────────────�
+ 240:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].type = BMI2_GYRO;
+ 241:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(&cfg[1], 1, &s_dev);
+ 242:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 243:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 244:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.odr        = BMI270_GYRO_ODR;
+ 245:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.range      = BMI270_CurrentGyroRange;
+ 246:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.bwp        = BMI2_GYR_NORMAL_MODE;
+ 247:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.noise_perf = BMI2_PERF_OPT_MODE;
+ 248:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.filter_perf = BMI2_PERF_OPT_MODE;
+ 249:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 250:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_sensor_config(cfg, 2, &s_dev);
+ 251:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 252:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 253:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Enable both sensors */
+ 254:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t sens_list[2] = { BMI2_ACCEL, BMI2_GYRO };
+ 255:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_sensor_enable(sens_list, 2, &s_dev);
+ 256:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 257:Core/Inc/bosch_sensor/bmi270_port.c ****     return rslt;
+ 258:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 569              		.loc 1 258 1 view .LVU130
+ 570 002e 1DB0     		add	sp, sp, #116
+ 571              	.LCFI14:
+ 572              		.cfi_remember_state
+ 573              		.cfi_def_cfa_offset 4
+ 574              		@ sp needed
+ 575 0030 5DF804FB 		ldr	pc, [sp], #4
+ 576              	.LVL46:
+ 577              	.L39:
+ 578              	.LCFI15:
+ 579              		.cfi_restore_state
+ 224:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 580              		.loc 1 224 5 is_stmt 1 view .LVU131
+ 224:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ARM GAS  /tmp/ccadc3FH.s 			page 17
+
+
+ 581              		.loc 1 224 12 is_stmt 0 view .LVU132
+ 582 0034 2249     		ldr	r1, .L40+4
+ 583 0036 0020     		movs	r0, #0
+ 584 0038 FFF7FEFF 		bl	bmi2_set_adv_power_save
+ 585              	.LVL47:
+ 225:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 586              		.loc 1 225 5 is_stmt 1 view .LVU133
+ 225:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 587              		.loc 1 225 8 is_stmt 0 view .LVU134
+ 588 003c 0028     		cmp	r0, #0
+ 589 003e F6D1     		bne	.L37
+ 228:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 590              		.loc 1 228 5 is_stmt 1 view .LVU135
+ 230:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(cfg, 1, &s_dev);
+ 591              		.loc 1 230 5 view .LVU136
+ 230:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(cfg, 1, &s_dev);
+ 592              		.loc 1 230 17 is_stmt 0 view .LVU137
+ 593 0040 8DF80800 		strb	r0, [sp, #8]
+ 231:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 594              		.loc 1 231 5 is_stmt 1 view .LVU138
+ 231:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 595              		.loc 1 231 12 is_stmt 0 view .LVU139
+ 596 0044 1E4A     		ldr	r2, .L40+4
+ 597 0046 0121     		movs	r1, #1
+ 598 0048 02A8     		add	r0, sp, #8
+ 599              	.LVL48:
+ 231:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 600              		.loc 1 231 12 view .LVU140
+ 601 004a FFF7FEFF 		bl	bmi2_get_sensor_config
+ 602              	.LVL49:
+ 232:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 603              		.loc 1 232 5 is_stmt 1 view .LVU141
+ 232:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 604              		.loc 1 232 8 is_stmt 0 view .LVU142
+ 605 004e 0028     		cmp	r0, #0
+ 606 0050 EDD1     		bne	.L37
+ 234:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.range  = BMI270_CurrentAccelRange;
+ 607              		.loc 1 234 5 is_stmt 1 view .LVU143
+ 234:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.range  = BMI270_CurrentAccelRange;
+ 608              		.loc 1 234 27 is_stmt 0 view .LVU144
+ 609 0052 0C23     		movs	r3, #12
+ 610 0054 8DF80A30 		strb	r3, [sp, #10]
+ 235:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.bwp    = BMI2_ACC_OSR4_AVG1;  /* low-latency */
+ 611              		.loc 1 235 5 is_stmt 1 view .LVU145
+ 235:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.bwp    = BMI2_ACC_OSR4_AVG1;  /* low-latency */
+ 612              		.loc 1 235 27 is_stmt 0 view .LVU146
+ 613 0058 1E4B     		ldr	r3, .L40+24
+ 614 005a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 615 005c 8DF80D30 		strb	r3, [sp, #13]
+ 236:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.filter_perf = BMI2_PERF_OPT_MODE;
+ 616              		.loc 1 236 5 is_stmt 1 view .LVU147
+ 236:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[0].cfg.acc.filter_perf = BMI2_PERF_OPT_MODE;
+ 617              		.loc 1 236 27 is_stmt 0 view .LVU148
+ 618 0060 0023     		movs	r3, #0
+ 619 0062 8DF80B30 		strb	r3, [sp, #11]
+ 237:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 620              		.loc 1 237 5 is_stmt 1 view .LVU149
+ARM GAS  /tmp/ccadc3FH.s 			page 18
+
+
+ 237:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 621              		.loc 1 237 32 is_stmt 0 view .LVU150
+ 622 0066 0121     		movs	r1, #1
+ 623 0068 8DF80C10 		strb	r1, [sp, #12]
+ 240:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(&cfg[1], 1, &s_dev);
+ 624              		.loc 1 240 5 is_stmt 1 view .LVU151
+ 240:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(&cfg[1], 1, &s_dev);
+ 625              		.loc 1 240 17 is_stmt 0 view .LVU152
+ 626 006c 8DF83C10 		strb	r1, [sp, #60]
+ 241:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 627              		.loc 1 241 5 is_stmt 1 view .LVU153
+ 241:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 628              		.loc 1 241 12 is_stmt 0 view .LVU154
+ 629 0070 134A     		ldr	r2, .L40+4
+ 630 0072 0FA8     		add	r0, sp, #60
+ 631              	.LVL50:
+ 241:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 632              		.loc 1 241 12 view .LVU155
+ 633 0074 FFF7FEFF 		bl	bmi2_get_sensor_config
+ 634              	.LVL51:
+ 242:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 635              		.loc 1 242 5 is_stmt 1 view .LVU156
+ 242:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 636              		.loc 1 242 8 is_stmt 0 view .LVU157
+ 637 0078 0028     		cmp	r0, #0
+ 638 007a D8D1     		bne	.L37
+ 244:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.range      = BMI270_CurrentGyroRange;
+ 639              		.loc 1 244 5 is_stmt 1 view .LVU158
+ 244:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.range      = BMI270_CurrentGyroRange;
+ 640              		.loc 1 244 31 is_stmt 0 view .LVU159
+ 641 007c 0C23     		movs	r3, #12
+ 642 007e 8DF83E30 		strb	r3, [sp, #62]
+ 245:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.bwp        = BMI2_GYR_NORMAL_MODE;
+ 643              		.loc 1 245 5 is_stmt 1 view .LVU160
+ 245:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.bwp        = BMI2_GYR_NORMAL_MODE;
+ 644              		.loc 1 245 31 is_stmt 0 view .LVU161
+ 645 0082 154B     		ldr	r3, .L40+28
+ 646 0084 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 647 0086 8DF84230 		strb	r3, [sp, #66]
+ 246:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.noise_perf = BMI2_PERF_OPT_MODE;
+ 648              		.loc 1 246 5 is_stmt 1 view .LVU162
+ 246:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.noise_perf = BMI2_PERF_OPT_MODE;
+ 649              		.loc 1 246 31 is_stmt 0 view .LVU163
+ 650 008a 0221     		movs	r1, #2
+ 651 008c 8DF83F10 		strb	r1, [sp, #63]
+ 247:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.filter_perf = BMI2_PERF_OPT_MODE;
+ 652              		.loc 1 247 5 is_stmt 1 view .LVU164
+ 247:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg[1].cfg.gyr.filter_perf = BMI2_PERF_OPT_MODE;
+ 653              		.loc 1 247 31 is_stmt 0 view .LVU165
+ 654 0090 0123     		movs	r3, #1
+ 655 0092 8DF84330 		strb	r3, [sp, #67]
+ 248:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 656              		.loc 1 248 5 is_stmt 1 view .LVU166
+ 248:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 657              		.loc 1 248 32 is_stmt 0 view .LVU167
+ 658 0096 8DF84030 		strb	r3, [sp, #64]
+ 250:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ARM GAS  /tmp/ccadc3FH.s 			page 19
+
+
+ 659              		.loc 1 250 5 is_stmt 1 view .LVU168
+ 250:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 660              		.loc 1 250 12 is_stmt 0 view .LVU169
+ 661 009a 094A     		ldr	r2, .L40+4
+ 662 009c 02A8     		add	r0, sp, #8
+ 663              	.LVL52:
+ 250:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 664              		.loc 1 250 12 view .LVU170
+ 665 009e FFF7FEFF 		bl	bmi2_set_sensor_config
+ 666              	.LVL53:
+ 251:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 667              		.loc 1 251 5 is_stmt 1 view .LVU171
+ 251:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 668              		.loc 1 251 8 is_stmt 0 view .LVU172
+ 669 00a2 0028     		cmp	r0, #0
+ 670 00a4 C3D1     		bne	.L37
+ 254:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_sensor_enable(sens_list, 2, &s_dev);
+ 671              		.loc 1 254 5 is_stmt 1 view .LVU173
+ 254:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_sensor_enable(sens_list, 2, &s_dev);
+ 672              		.loc 1 254 13 is_stmt 0 view .LVU174
+ 673 00a6 4FF48073 		mov	r3, #256
+ 674 00aa ADF80430 		strh	r3, [sp, #4]	@ movhi
+ 255:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 675              		.loc 1 255 5 is_stmt 1 view .LVU175
+ 255:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 676              		.loc 1 255 12 is_stmt 0 view .LVU176
+ 677 00ae 044A     		ldr	r2, .L40+4
+ 678 00b0 0221     		movs	r1, #2
+ 679 00b2 01A8     		add	r0, sp, #4
+ 680              	.LVL54:
+ 255:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 681              		.loc 1 255 12 view .LVU177
+ 682 00b4 FFF7FEFF 		bl	bmi2_sensor_enable
+ 683              	.LVL55:
+ 257:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 684              		.loc 1 257 5 is_stmt 1 view .LVU178
+ 257:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 685              		.loc 1 257 12 is_stmt 0 view .LVU179
+ 686 00b8 B9E7     		b	.L37
+ 687              	.L41:
+ 688 00ba 00BF     		.align	2
+ 689              	.L40:
+ 690 00bc 00000258 		.word	1476526080
+ 691 00c0 00000000 		.word	.LANCHOR1
+ 692 00c4 00000000 		.word	.LANCHOR2
+ 693 00c8 00000000 		.word	bmi270_spi_read
+ 694 00cc 00000000 		.word	bmi270_spi_write
+ 695 00d0 00000000 		.word	bmi270_delay_us
+ 696 00d4 00000000 		.word	.LANCHOR3
+ 697 00d8 00000000 		.word	.LANCHOR4
+ 698              		.cfi_endproc
+ 699              	.LFE154:
+ 701              		.section	.text.BMI270_ReadData,"ax",%progbits
+ 702              		.align	1
+ 703              		.global	BMI270_ReadData
+ 704              		.syntax unified
+ 705              		.thumb
+ARM GAS  /tmp/ccadc3FH.s 			page 20
+
+
+ 706              		.thumb_func
+ 707              		.fpu fpv5-d16
+ 709              	BMI270_ReadData:
+ 710              	.LVL56:
+ 711              	.LFB155:
+ 259:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 260:Core/Inc/bosch_sensor/bmi270_port.c **** int8_t BMI270_ReadData(BMI270_Data_t *out)
+ 261:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 712              		.loc 1 261 1 is_stmt 1 view -0
+ 713              		.cfi_startproc
+ 714              		@ args = 0, pretend = 0, frame = 40
+ 715              		@ frame_needed = 0, uses_anonymous_args = 0
+ 262:Core/Inc/bosch_sensor/bmi270_port.c ****     if (out == NULL) return BMI2_E_NULL_PTR;
+ 716              		.loc 1 262 5 view .LVU181
+ 717              		.loc 1 262 8 is_stmt 0 view .LVU182
+ 718 0000 0028     		cmp	r0, #0
+ 719 0002 7BD0     		beq	.L57
+ 261:Core/Inc/bosch_sensor/bmi270_port.c ****     if (out == NULL) return BMI2_E_NULL_PTR;
+ 720              		.loc 1 261 1 view .LVU183
+ 721 0004 10B5     		push	{r4, lr}
+ 722              	.LCFI16:
+ 723              		.cfi_def_cfa_offset 8
+ 724              		.cfi_offset 4, -8
+ 725              		.cfi_offset 14, -4
+ 726 0006 8AB0     		sub	sp, sp, #40
+ 727              	.LCFI17:
+ 728              		.cfi_def_cfa_offset 48
+ 729 0008 0446     		mov	r4, r0
+ 263:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 264:Core/Inc/bosch_sensor/bmi270_port.c ****     struct bmi2_sens_data data = { { 0 } };
+ 730              		.loc 1 264 5 is_stmt 1 view .LVU184
+ 731              		.loc 1 264 27 is_stmt 0 view .LVU185
+ 732 000a 2822     		movs	r2, #40
+ 733 000c 0021     		movs	r1, #0
+ 734 000e 6846     		mov	r0, sp
+ 735              	.LVL57:
+ 736              		.loc 1 264 27 view .LVU186
+ 737 0010 FFF7FEFF 		bl	memset
+ 738              	.LVL58:
+ 265:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt = bmi2_get_sensor_data(&data, &s_dev);
+ 739              		.loc 1 265 5 is_stmt 1 view .LVU187
+ 740              		.loc 1 265 19 is_stmt 0 view .LVU188
+ 741 0014 3B49     		ldr	r1, .L64
+ 742 0016 6846     		mov	r0, sp
+ 743 0018 FFF7FEFF 		bl	bmi2_get_sensor_data
+ 744              	.LVL59:
+ 266:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 745              		.loc 1 266 5 is_stmt 1 view .LVU189
+ 746              		.loc 1 266 8 is_stmt 0 view .LVU190
+ 747 001c 0028     		cmp	r0, #0
+ 748 001e 5CD1     		bne	.L43
+ 267:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 268:Core/Inc/bosch_sensor/bmi270_port.c ****     /*
+ 269:Core/Inc/bosch_sensor/bmi270_port.c ****      * Convert raw LSB → physical units using dynamic sensitivity based on
+ 270:Core/Inc/bosch_sensor/bmi270_port.c ****      * current range settings.
+ 271:Core/Inc/bosch_sensor/bmi270_port.c ****      *
+ 272:Core/Inc/bosch_sensor/bmi270_port.c ****      * Accel sensitivity (lsb/g):
+ARM GAS  /tmp/ccadc3FH.s 			page 21
+
+
+ 273:Core/Inc/bosch_sensor/bmi270_port.c ****      *   ±2g  → 16384,  ±4g  → 8192,  ±8g  → 4096,  ±16g → 2048
+ 274:Core/Inc/bosch_sensor/bmi270_port.c ****      *
+ 275:Core/Inc/bosch_sensor/bmi270_port.c ****      * Gyro sensitivity (lsb/°s):
+ 276:Core/Inc/bosch_sensor/bmi270_port.c ****      *   ±125  → 262.4,  ±250  → 131.2,  ±500 → 65.6
+ 277:Core/Inc/bosch_sensor/bmi270_port.c ****      *   ±1000 → 32.8,   ±2000 → 16.4
+ 278:Core/Inc/bosch_sensor/bmi270_port.c ****      */
+ 279:Core/Inc/bosch_sensor/bmi270_port.c ****     
+ 280:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Get current scaling factors based on active ranges */
+ 281:Core/Inc/bosch_sensor/bmi270_port.c ****     float accel_lsb_per_g, gyro_lsb_per_dps;
+ 749              		.loc 1 281 5 is_stmt 1 view .LVU191
+ 282:Core/Inc/bosch_sensor/bmi270_port.c ****     
+ 283:Core/Inc/bosch_sensor/bmi270_port.c ****     switch (BMI270_CurrentAccelRange) {
+ 750              		.loc 1 283 5 view .LVU192
+ 751 0020 394B     		ldr	r3, .L64+4
+ 752 0022 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 753 0024 032B     		cmp	r3, #3
+ 754 0026 14D8     		bhi	.L44
+ 755 0028 DFE803F0 		tbb	[pc, r3]
+ 756              	.L46:
+ 757 002c 02       		.byte	(.L49-.L46)/2
+ 758 002d 16       		.byte	(.L58-.L46)/2
+ 759 002e 0D       		.byte	(.L47-.L46)/2
+ 760 002f 10       		.byte	(.L45-.L46)/2
+ 761              		.p2align 1
+ 762              	.L49:
+ 763 0030 DFED366A 		vldr.32	s13, .L64+8
+ 764              	.L48:
+ 765              	.LVL60:
+ 284:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_2G:  accel_lsb_per_g = 16384.0f; break;
+ 285:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_4G:  accel_lsb_per_g = 8192.0f;  break;
+ 286:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_8G:  accel_lsb_per_g = 4096.0f;  break;
+ 287:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_16G: accel_lsb_per_g = 2048.0f;  break;
+ 288:Core/Inc/bosch_sensor/bmi270_port.c ****         default: accel_lsb_per_g = 2048.0f;  /* fallback */
+ 289:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 290:Core/Inc/bosch_sensor/bmi270_port.c ****     
+ 291:Core/Inc/bosch_sensor/bmi270_port.c ****     switch (BMI270_CurrentGyroRange) {
+ 766              		.loc 1 291 5 view .LVU193
+ 767 0034 364B     		ldr	r3, .L64+12
+ 768 0036 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 769 0038 042B     		cmp	r3, #4
+ 770 003a 59D8     		bhi	.L50
+ 771 003c DFE803F0 		tbb	[pc, r3]
+ 772              	.L52:
+ 773 0040 55       		.byte	(.L56-.L52)/2
+ 774 0041 52       		.byte	(.L55-.L52)/2
+ 775 0042 4F       		.byte	(.L54-.L52)/2
+ 776 0043 5B       		.byte	(.L59-.L52)/2
+ 777 0044 0F       		.byte	(.L51-.L52)/2
+ 778              	.LVL61:
+ 779 0045 00       		.p2align 1
+ 780              	.L47:
+ 286:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_16G: accel_lsb_per_g = 2048.0f;  break;
+ 781              		.loc 1 286 34 view .LVU194
+ 286:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_16G: accel_lsb_per_g = 2048.0f;  break;
+ 782              		.loc 1 286 62 view .LVU195
+ 286:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_16G: accel_lsb_per_g = 2048.0f;  break;
+ 783              		.loc 1 286 50 is_stmt 0 view .LVU196
+ARM GAS  /tmp/ccadc3FH.s 			page 22
+
+
+ 784 0046 DFED336A 		vldr.32	s13, .L64+16
+ 286:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_16G: accel_lsb_per_g = 2048.0f;  break;
+ 785              		.loc 1 286 9 view .LVU197
+ 786 004a F3E7     		b	.L48
+ 787              	.LVL62:
+ 788              	.L45:
+ 287:Core/Inc/bosch_sensor/bmi270_port.c ****         default: accel_lsb_per_g = 2048.0f;  /* fallback */
+ 789              		.loc 1 287 34 is_stmt 1 view .LVU198
+ 287:Core/Inc/bosch_sensor/bmi270_port.c ****         default: accel_lsb_per_g = 2048.0f;  /* fallback */
+ 790              		.loc 1 287 62 view .LVU199
+ 287:Core/Inc/bosch_sensor/bmi270_port.c ****         default: accel_lsb_per_g = 2048.0f;  /* fallback */
+ 791              		.loc 1 287 50 is_stmt 0 view .LVU200
+ 792 004c DFED326A 		vldr.32	s13, .L64+20
+ 287:Core/Inc/bosch_sensor/bmi270_port.c ****         default: accel_lsb_per_g = 2048.0f;  /* fallback */
+ 793              		.loc 1 287 9 view .LVU201
+ 794 0050 F0E7     		b	.L48
+ 795              	.LVL63:
+ 796              	.L44:
+ 288:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 797              		.loc 1 288 18 is_stmt 1 view .LVU202
+ 288:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 798              		.loc 1 288 34 is_stmt 0 view .LVU203
+ 799 0052 DFED316A 		vldr.32	s13, .L64+20
+ 800 0056 EDE7     		b	.L48
+ 801              	.LVL64:
+ 802              	.L58:
+ 285:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_ACC_RANGE_8G:  accel_lsb_per_g = 4096.0f;  break;
+ 803              		.loc 1 285 50 view .LVU204
+ 804 0058 DFED306A 		vldr.32	s13, .L64+24
+ 805 005c EAE7     		b	.L48
+ 806              	.LVL65:
+ 807              	.L51:
+ 808              		.loc 1 291 5 view .LVU205
+ 809 005e 9FED307A 		vldr.32	s14, .L64+28
+ 810              	.L53:
+ 811              	.LVL66:
+ 292:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_125:  gyro_lsb_per_dps = 262.4f;  break;
+ 293:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_250:  gyro_lsb_per_dps = 131.2f;  break;
+ 294:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_500:  gyro_lsb_per_dps = 65.6f;   break;
+ 295:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_1000: gyro_lsb_per_dps = 32.8f;   break;
+ 296:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_2000: gyro_lsb_per_dps = 16.4f;   break;
+ 297:Core/Inc/bosch_sensor/bmi270_port.c ****         default: gyro_lsb_per_dps = 16.4f;  /* fallback */
+ 298:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 299:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 300:Core/Inc/bosch_sensor/bmi270_port.c ****     out->accel_x_g   = (float)data.acc.x / accel_lsb_per_g;
+ 812              		.loc 1 300 5 is_stmt 1 view .LVU206
+ 813              		.loc 1 300 39 is_stmt 0 view .LVU207
+ 814 0062 BDF90030 		ldrsh	r3, [sp]
+ 815 0066 07EE903A 		vmov	s15, r3	@ int
+ 816              		.loc 1 300 24 view .LVU208
+ 817 006a F8EEE77A 		vcvt.f32.s32	s15, s15
+ 818              		.loc 1 300 42 view .LVU209
+ 819 006e 87EEA66A 		vdiv.f32	s12, s15, s13
+ 820              		.loc 1 300 22 view .LVU210
+ 821 0072 84ED006A 		vstr.32	s12, [r4]
+ 301:Core/Inc/bosch_sensor/bmi270_port.c ****     out->accel_y_g   = (float)data.acc.y / accel_lsb_per_g;
+ 822              		.loc 1 301 5 is_stmt 1 view .LVU211
+ARM GAS  /tmp/ccadc3FH.s 			page 23
+
+
+ 823              		.loc 1 301 39 is_stmt 0 view .LVU212
+ 824 0076 BDF90230 		ldrsh	r3, [sp, #2]
+ 825 007a 07EE903A 		vmov	s15, r3	@ int
+ 826              		.loc 1 301 24 view .LVU213
+ 827 007e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 828              		.loc 1 301 42 view .LVU214
+ 829 0082 87EEA66A 		vdiv.f32	s12, s15, s13
+ 830              		.loc 1 301 22 view .LVU215
+ 831 0086 84ED016A 		vstr.32	s12, [r4, #4]
+ 302:Core/Inc/bosch_sensor/bmi270_port.c ****     out->accel_z_g   = (float)data.acc.z / accel_lsb_per_g;
+ 832              		.loc 1 302 5 is_stmt 1 view .LVU216
+ 833              		.loc 1 302 39 is_stmt 0 view .LVU217
+ 834 008a BDF90430 		ldrsh	r3, [sp, #4]
+ 835 008e 07EE903A 		vmov	s15, r3	@ int
+ 836              		.loc 1 302 24 view .LVU218
+ 837 0092 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 838              		.loc 1 302 42 view .LVU219
+ 839 0096 87EEA66A 		vdiv.f32	s12, s15, s13
+ 840              		.loc 1 302 22 view .LVU220
+ 841 009a 84ED026A 		vstr.32	s12, [r4, #8]
+ 303:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 304:Core/Inc/bosch_sensor/bmi270_port.c ****     out->gyro_x_dps  = (float)data.gyr.x / gyro_lsb_per_dps;
+ 842              		.loc 1 304 5 is_stmt 1 view .LVU221
+ 843              		.loc 1 304 39 is_stmt 0 view .LVU222
+ 844 009e BDF90C30 		ldrsh	r3, [sp, #12]
+ 845 00a2 07EE903A 		vmov	s15, r3	@ int
+ 846              		.loc 1 304 24 view .LVU223
+ 847 00a6 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 848              		.loc 1 304 42 view .LVU224
+ 849 00aa C7EE876A 		vdiv.f32	s13, s15, s14
+ 850              	.LVL67:
+ 851              		.loc 1 304 22 view .LVU225
+ 852 00ae C4ED036A 		vstr.32	s13, [r4, #12]
+ 305:Core/Inc/bosch_sensor/bmi270_port.c ****     out->gyro_y_dps  = (float)data.gyr.y / gyro_lsb_per_dps;
+ 853              		.loc 1 305 5 is_stmt 1 view .LVU226
+ 854              		.loc 1 305 39 is_stmt 0 view .LVU227
+ 855 00b2 BDF90E30 		ldrsh	r3, [sp, #14]
+ 856 00b6 07EE903A 		vmov	s15, r3	@ int
+ 857              		.loc 1 305 24 view .LVU228
+ 858 00ba F8EEE77A 		vcvt.f32.s32	s15, s15
+ 859              		.loc 1 305 42 view .LVU229
+ 860 00be C7EE876A 		vdiv.f32	s13, s15, s14
+ 861              		.loc 1 305 22 view .LVU230
+ 862 00c2 C4ED046A 		vstr.32	s13, [r4, #16]
+ 306:Core/Inc/bosch_sensor/bmi270_port.c ****     out->gyro_z_dps  = (float)data.gyr.z / gyro_lsb_per_dps;
+ 863              		.loc 1 306 5 is_stmt 1 view .LVU231
+ 864              		.loc 1 306 39 is_stmt 0 view .LVU232
+ 865 00c6 BDF91030 		ldrsh	r3, [sp, #16]
+ 866 00ca 07EE903A 		vmov	s15, r3	@ int
+ 867              		.loc 1 306 24 view .LVU233
+ 868 00ce F8EEE77A 		vcvt.f32.s32	s15, s15
+ 869              		.loc 1 306 42 view .LVU234
+ 870 00d2 C7EE876A 		vdiv.f32	s13, s15, s14
+ 871              		.loc 1 306 22 view .LVU235
+ 872 00d6 C4ED056A 		vstr.32	s13, [r4, #20]
+ 307:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 308:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ARM GAS  /tmp/ccadc3FH.s 			page 24
+
+
+ 873              		.loc 1 308 5 is_stmt 1 view .LVU236
+ 874              	.LVL68:
+ 875              	.L43:
+ 309:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 876              		.loc 1 309 1 is_stmt 0 view .LVU237
+ 877 00da 0AB0     		add	sp, sp, #40
+ 878              	.LCFI18:
+ 879              		.cfi_remember_state
+ 880              		.cfi_def_cfa_offset 8
+ 881              		@ sp needed
+ 882 00dc 10BD     		pop	{r4, pc}
+ 883              	.LVL69:
+ 884              	.L54:
+ 885              	.LCFI19:
+ 886              		.cfi_restore_state
+ 294:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_1000: gyro_lsb_per_dps = 32.8f;   break;
+ 887              		.loc 1 294 35 is_stmt 1 view .LVU238
+ 294:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_1000: gyro_lsb_per_dps = 32.8f;   break;
+ 888              		.loc 1 294 63 view .LVU239
+ 294:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_1000: gyro_lsb_per_dps = 32.8f;   break;
+ 889              		.loc 1 294 52 is_stmt 0 view .LVU240
+ 890 00de 9FED117A 		vldr.32	s14, .L64+32
+ 294:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_1000: gyro_lsb_per_dps = 32.8f;   break;
+ 891              		.loc 1 294 9 view .LVU241
+ 892 00e2 BEE7     		b	.L53
+ 893              	.LVL70:
+ 894              	.L55:
+ 295:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_2000: gyro_lsb_per_dps = 16.4f;   break;
+ 895              		.loc 1 295 35 is_stmt 1 view .LVU242
+ 295:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_2000: gyro_lsb_per_dps = 16.4f;   break;
+ 896              		.loc 1 295 63 view .LVU243
+ 295:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_2000: gyro_lsb_per_dps = 16.4f;   break;
+ 897              		.loc 1 295 52 is_stmt 0 view .LVU244
+ 898 00e4 9FED107A 		vldr.32	s14, .L64+36
+ 295:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_2000: gyro_lsb_per_dps = 16.4f;   break;
+ 899              		.loc 1 295 9 view .LVU245
+ 900 00e8 BBE7     		b	.L53
+ 901              	.LVL71:
+ 902              	.L56:
+ 296:Core/Inc/bosch_sensor/bmi270_port.c ****         default: gyro_lsb_per_dps = 16.4f;  /* fallback */
+ 903              		.loc 1 296 35 is_stmt 1 view .LVU246
+ 296:Core/Inc/bosch_sensor/bmi270_port.c ****         default: gyro_lsb_per_dps = 16.4f;  /* fallback */
+ 904              		.loc 1 296 63 view .LVU247
+ 296:Core/Inc/bosch_sensor/bmi270_port.c ****         default: gyro_lsb_per_dps = 16.4f;  /* fallback */
+ 905              		.loc 1 296 52 is_stmt 0 view .LVU248
+ 906 00ea 9FED107A 		vldr.32	s14, .L64+40
+ 296:Core/Inc/bosch_sensor/bmi270_port.c ****         default: gyro_lsb_per_dps = 16.4f;  /* fallback */
+ 907              		.loc 1 296 9 view .LVU249
+ 908 00ee B8E7     		b	.L53
+ 909              	.LVL72:
+ 910              	.L50:
+ 297:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 911              		.loc 1 297 18 is_stmt 1 view .LVU250
+ 297:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 912              		.loc 1 297 35 is_stmt 0 view .LVU251
+ 913 00f0 9FED0E7A 		vldr.32	s14, .L64+40
+ 914 00f4 B5E7     		b	.L53
+ARM GAS  /tmp/ccadc3FH.s 			page 25
+
+
+ 915              	.LVL73:
+ 916              	.L59:
+ 293:Core/Inc/bosch_sensor/bmi270_port.c ****         case BMI2_GYR_RANGE_500:  gyro_lsb_per_dps = 65.6f;   break;
+ 917              		.loc 1 293 52 view .LVU252
+ 918 00f6 9FED0E7A 		vldr.32	s14, .L64+44
+ 919 00fa B2E7     		b	.L53
+ 920              	.LVL74:
+ 921              	.L57:
+ 922              	.LCFI20:
+ 923              		.cfi_def_cfa_offset 0
+ 924              		.cfi_restore 4
+ 925              		.cfi_restore 14
+ 262:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 926              		.loc 1 262 29 view .LVU253
+ 927 00fc 4FF0FF30 		mov	r0, #-1
+ 928              	.LVL75:
+ 929              		.loc 1 309 1 view .LVU254
+ 930 0100 7047     		bx	lr
+ 931              	.L65:
+ 932 0102 00BF     		.align	2
+ 933              	.L64:
+ 934 0104 00000000 		.word	.LANCHOR1
+ 935 0108 00000000 		.word	.LANCHOR3
+ 936 010c 00008046 		.word	1182793728
+ 937 0110 00000000 		.word	.LANCHOR4
+ 938 0114 00008045 		.word	1166016512
+ 939 0118 00000045 		.word	1157627904
+ 940 011c 00000046 		.word	1174405120
+ 941 0120 33338343 		.word	1132671795
+ 942 0124 33338342 		.word	1115894579
+ 943 0128 33330342 		.word	1107505971
+ 944 012c 33338341 		.word	1099117363
+ 945 0130 33330343 		.word	1124283187
+ 946              		.cfi_endproc
+ 947              	.LFE155:
+ 949              		.section	.text.BMI270_ReadAccelGyro,"ax",%progbits
+ 950              		.align	1
+ 951              		.global	BMI270_ReadAccelGyro
+ 952              		.syntax unified
+ 953              		.thumb
+ 954              		.thumb_func
+ 955              		.fpu fpv5-d16
+ 957              	BMI270_ReadAccelGyro:
+ 958              	.LVL76:
+ 959              	.LFB156:
+ 310:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 311:Core/Inc/bosch_sensor/bmi270_port.c **** int8_t BMI270_ReadAccelGyro(int16_t *accel, int16_t *gyro)
+ 312:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 960              		.loc 1 312 1 is_stmt 1 view -0
+ 961              		.cfi_startproc
+ 962              		@ args = 0, pretend = 0, frame = 40
+ 963              		@ frame_needed = 0, uses_anonymous_args = 0
+ 964              		.loc 1 312 1 is_stmt 0 view .LVU256
+ 965 0000 30B5     		push	{r4, r5, lr}
+ 966              	.LCFI21:
+ 967              		.cfi_def_cfa_offset 12
+ 968              		.cfi_offset 4, -12
+ARM GAS  /tmp/ccadc3FH.s 			page 26
+
+
+ 969              		.cfi_offset 5, -8
+ 970              		.cfi_offset 14, -4
+ 971 0002 8BB0     		sub	sp, sp, #44
+ 972              	.LCFI22:
+ 973              		.cfi_def_cfa_offset 56
+ 974 0004 0546     		mov	r5, r0
+ 975 0006 0C46     		mov	r4, r1
+ 313:Core/Inc/bosch_sensor/bmi270_port.c ****     struct bmi2_sens_data data = { { 0 } };
+ 976              		.loc 1 313 5 is_stmt 1 view .LVU257
+ 977              		.loc 1 313 27 is_stmt 0 view .LVU258
+ 978 0008 2822     		movs	r2, #40
+ 979 000a 0021     		movs	r1, #0
+ 980              	.LVL77:
+ 981              		.loc 1 313 27 view .LVU259
+ 982 000c 6846     		mov	r0, sp
+ 983              	.LVL78:
+ 984              		.loc 1 313 27 view .LVU260
+ 985 000e FFF7FEFF 		bl	memset
+ 986              	.LVL79:
+ 314:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt = bmi2_get_sensor_data(&data, &s_dev);
+ 987              		.loc 1 314 5 is_stmt 1 view .LVU261
+ 988              		.loc 1 314 19 is_stmt 0 view .LVU262
+ 989 0012 0C49     		ldr	r1, .L69
+ 990 0014 6846     		mov	r0, sp
+ 991 0016 FFF7FEFF 		bl	bmi2_get_sensor_data
+ 992              	.LVL80:
+ 315:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 993              		.loc 1 315 5 is_stmt 1 view .LVU263
+ 994              		.loc 1 315 8 is_stmt 0 view .LVU264
+ 995 001a 88B9     		cbnz	r0, .L67
+ 316:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 317:Core/Inc/bosch_sensor/bmi270_port.c ****     accel[0] = data.acc.x;
+ 996              		.loc 1 317 5 is_stmt 1 view .LVU265
+ 997              		.loc 1 317 24 is_stmt 0 view .LVU266
+ 998 001c BDF90030 		ldrsh	r3, [sp]
+ 999              		.loc 1 317 14 view .LVU267
+ 1000 0020 2B80     		strh	r3, [r5]	@ movhi
+ 318:Core/Inc/bosch_sensor/bmi270_port.c ****     accel[1] = data.acc.y;
+ 1001              		.loc 1 318 5 is_stmt 1 view .LVU268
+ 1002              		.loc 1 318 24 is_stmt 0 view .LVU269
+ 1003 0022 BDF90230 		ldrsh	r3, [sp, #2]
+ 1004              		.loc 1 318 14 view .LVU270
+ 1005 0026 6B80     		strh	r3, [r5, #2]	@ movhi
+ 319:Core/Inc/bosch_sensor/bmi270_port.c ****     accel[2] = data.acc.z;
+ 1006              		.loc 1 319 5 is_stmt 1 view .LVU271
+ 1007              		.loc 1 319 24 is_stmt 0 view .LVU272
+ 1008 0028 BDF90430 		ldrsh	r3, [sp, #4]
+ 1009              		.loc 1 319 14 view .LVU273
+ 1010 002c AB80     		strh	r3, [r5, #4]	@ movhi
+ 320:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 321:Core/Inc/bosch_sensor/bmi270_port.c ****     gyro[0] = data.gyr.x;
+ 1011              		.loc 1 321 5 is_stmt 1 view .LVU274
+ 1012              		.loc 1 321 23 is_stmt 0 view .LVU275
+ 1013 002e BDF90C30 		ldrsh	r3, [sp, #12]
+ 1014              		.loc 1 321 13 view .LVU276
+ 1015 0032 2380     		strh	r3, [r4]	@ movhi
+ 322:Core/Inc/bosch_sensor/bmi270_port.c ****     gyro[1] = data.gyr.y;
+ARM GAS  /tmp/ccadc3FH.s 			page 27
+
+
+ 1016              		.loc 1 322 5 is_stmt 1 view .LVU277
+ 1017              		.loc 1 322 23 is_stmt 0 view .LVU278
+ 1018 0034 BDF90E30 		ldrsh	r3, [sp, #14]
+ 1019              		.loc 1 322 13 view .LVU279
+ 1020 0038 6380     		strh	r3, [r4, #2]	@ movhi
+ 323:Core/Inc/bosch_sensor/bmi270_port.c ****     gyro[2] = data.gyr.z;
+ 1021              		.loc 1 323 5 is_stmt 1 view .LVU280
+ 1022              		.loc 1 323 23 is_stmt 0 view .LVU281
+ 1023 003a BDF91030 		ldrsh	r3, [sp, #16]
+ 1024              		.loc 1 323 13 view .LVU282
+ 1025 003e A380     		strh	r3, [r4, #4]	@ movhi
+ 324:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 325:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 1026              		.loc 1 325 5 is_stmt 1 view .LVU283
+ 1027              	.L67:
+ 326:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 1028              		.loc 1 326 1 is_stmt 0 view .LVU284
+ 1029 0040 0BB0     		add	sp, sp, #44
+ 1030              	.LCFI23:
+ 1031              		.cfi_def_cfa_offset 12
+ 1032              		@ sp needed
+ 1033 0042 30BD     		pop	{r4, r5, pc}
+ 1034              	.LVL81:
+ 1035              	.L70:
+ 1036              		.loc 1 326 1 view .LVU285
+ 1037              		.align	2
+ 1038              	.L69:
+ 1039 0044 00000000 		.word	.LANCHOR1
+ 1040              		.cfi_endproc
+ 1041              	.LFE156:
+ 1043              		.section	.text.BMI270_SetAccelRange,"ax",%progbits
+ 1044              		.align	1
+ 1045              		.global	BMI270_SetAccelRange
+ 1046              		.syntax unified
+ 1047              		.thumb
+ 1048              		.thumb_func
+ 1049              		.fpu fpv5-d16
+ 1051              	BMI270_SetAccelRange:
+ 1052              	.LVL82:
+ 1053              	.LFB157:
+ 327:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 328:Core/Inc/bosch_sensor/bmi270_port.c **** int8_t BMI270_SetAccelRange(uint8_t range)
+ 329:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 1054              		.loc 1 329 1 is_stmt 1 view -0
+ 1055              		.cfi_startproc
+ 1056              		@ args = 0, pretend = 0, frame = 56
+ 1057              		@ frame_needed = 0, uses_anonymous_args = 0
+ 330:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt;
+ 1058              		.loc 1 330 5 view .LVU287
+ 331:Core/Inc/bosch_sensor/bmi270_port.c ****     struct bmi2_sens_config cfg;
+ 1059              		.loc 1 331 5 view .LVU288
+ 332:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 333:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Validate range parameter */
+ 334:Core/Inc/bosch_sensor/bmi270_port.c ****     if (range > BMI2_ACC_RANGE_16G) {
+ 1060              		.loc 1 334 5 view .LVU289
+ 1061              		.loc 1 334 8 is_stmt 0 view .LVU290
+ 1062 0000 0328     		cmp	r0, #3
+ARM GAS  /tmp/ccadc3FH.s 			page 28
+
+
+ 1063 0002 29D8     		bhi	.L73
+ 329:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt;
+ 1064              		.loc 1 329 1 view .LVU291
+ 1065 0004 10B5     		push	{r4, lr}
+ 1066              	.LCFI24:
+ 1067              		.cfi_def_cfa_offset 8
+ 1068              		.cfi_offset 4, -8
+ 1069              		.cfi_offset 14, -4
+ 1070 0006 8EB0     		sub	sp, sp, #56
+ 1071              	.LCFI25:
+ 1072              		.cfi_def_cfa_offset 64
+ 1073 0008 0446     		mov	r4, r0
+ 335:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_INVALID_INPUT;
+ 336:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 337:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 338:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg.type = BMI2_ACCEL;
+ 1074              		.loc 1 338 5 is_stmt 1 view .LVU292
+ 1075              		.loc 1 338 14 is_stmt 0 view .LVU293
+ 1076 000a 0023     		movs	r3, #0
+ 1077 000c 8DF80430 		strb	r3, [sp, #4]
+ 339:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(&cfg, 1, &s_dev);
+ 1078              		.loc 1 339 5 is_stmt 1 view .LVU294
+ 1079              		.loc 1 339 12 is_stmt 0 view .LVU295
+ 1080 0010 164A     		ldr	r2, .L81
+ 1081 0012 0121     		movs	r1, #1
+ 1082 0014 01A8     		add	r0, sp, #4
+ 1083              	.LVL83:
+ 1084              		.loc 1 339 12 view .LVU296
+ 1085 0016 FFF7FEFF 		bl	bmi2_get_sensor_config
+ 1086              	.LVL84:
+ 340:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 1087              		.loc 1 340 5 is_stmt 1 view .LVU297
+ 1088              		.loc 1 340 8 is_stmt 0 view .LVU298
+ 1089 001a 08B1     		cbz	r0, .L80
+ 1090              	.LVL85:
+ 1091              	.L72:
+ 341:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 342:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg.cfg.acc.range = range;
+ 343:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 344:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_sensor_config(&cfg, 1, &s_dev);
+ 345:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 346:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 347:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Hardware register read-back verification (Register 0x41: ACC_RANGE) */
+ 348:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t reg_val = 0;
+ 349:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_ACC_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 350:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x03) != range) {
+ 351:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 352:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 353:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 354:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Update global state */
+ 355:Core/Inc/bosch_sensor/bmi270_port.c ****     BMI270_CurrentAccelRange = range;
+ 356:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 357:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 358:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 1092              		.loc 1 358 1 view .LVU299
+ 1093 001c 0EB0     		add	sp, sp, #56
+ 1094              	.LCFI26:
+ARM GAS  /tmp/ccadc3FH.s 			page 29
+
+
+ 1095              		.cfi_remember_state
+ 1096              		.cfi_def_cfa_offset 8
+ 1097              		@ sp needed
+ 1098 001e 10BD     		pop	{r4, pc}
+ 1099              	.LVL86:
+ 1100              	.L80:
+ 1101              	.LCFI27:
+ 1102              		.cfi_restore_state
+ 342:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 1103              		.loc 1 342 5 is_stmt 1 view .LVU300
+ 342:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 1104              		.loc 1 342 23 is_stmt 0 view .LVU301
+ 1105 0020 8DF80940 		strb	r4, [sp, #9]
+ 344:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 1106              		.loc 1 344 5 is_stmt 1 view .LVU302
+ 344:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 1107              		.loc 1 344 12 is_stmt 0 view .LVU303
+ 1108 0024 114A     		ldr	r2, .L81
+ 1109 0026 0121     		movs	r1, #1
+ 1110 0028 01A8     		add	r0, sp, #4
+ 1111              	.LVL87:
+ 344:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 1112              		.loc 1 344 12 view .LVU304
+ 1113 002a FFF7FEFF 		bl	bmi2_set_sensor_config
+ 1114              	.LVL88:
+ 345:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 1115              		.loc 1 345 5 is_stmt 1 view .LVU305
+ 345:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 1116              		.loc 1 345 8 is_stmt 0 view .LVU306
+ 1117 002e 0028     		cmp	r0, #0
+ 1118 0030 F4D1     		bne	.L72
+ 348:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_ACC_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 1119              		.loc 1 348 5 is_stmt 1 view .LVU307
+ 348:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_ACC_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 1120              		.loc 1 348 13 is_stmt 0 view .LVU308
+ 1121 0032 8DF80300 		strb	r0, [sp, #3]
+ 349:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x03) != range) {
+ 1122              		.loc 1 349 5 is_stmt 1 view .LVU309
+ 349:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x03) != range) {
+ 1123              		.loc 1 349 12 is_stmt 0 view .LVU310
+ 1124 0036 0D4B     		ldr	r3, .L81
+ 1125 0038 0122     		movs	r2, #1
+ 1126 003a 0DF10301 		add	r1, sp, #3
+ 1127 003e 4120     		movs	r0, #65
+ 1128              	.LVL89:
+ 349:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x03) != range) {
+ 1129              		.loc 1 349 12 view .LVU311
+ 1130 0040 FFF7FEFF 		bl	bmi2_get_regs
+ 1131              	.LVL90:
+ 350:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1132              		.loc 1 350 5 is_stmt 1 view .LVU312
+ 350:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1133              		.loc 1 350 8 is_stmt 0 view .LVU313
+ 1134 0044 58B9     		cbnz	r0, .L74
+ 350:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1135              		.loc 1 350 37 discriminator 1 view .LVU314
+ 1136 0046 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ARM GAS  /tmp/ccadc3FH.s 			page 30
+
+
+ 350:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1137              		.loc 1 350 25 discriminator 1 view .LVU315
+ 1138 004a 03F00303 		and	r3, r3, #3
+ 1139 004e 9C42     		cmp	r4, r3
+ 1140 0050 08D1     		bne	.L75
+ 355:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 1141              		.loc 1 355 5 is_stmt 1 view .LVU316
+ 355:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 1142              		.loc 1 355 30 is_stmt 0 view .LVU317
+ 1143 0052 074B     		ldr	r3, .L81+4
+ 1144 0054 1C70     		strb	r4, [r3]
+ 357:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 1145              		.loc 1 357 5 is_stmt 1 view .LVU318
+ 357:Core/Inc/bosch_sensor/bmi270_port.c **** }
+ 1146              		.loc 1 357 12 is_stmt 0 view .LVU319
+ 1147 0056 E1E7     		b	.L72
+ 1148              	.LVL91:
+ 1149              	.L73:
+ 1150              	.LCFI28:
+ 1151              		.cfi_def_cfa_offset 0
+ 1152              		.cfi_restore 4
+ 1153              		.cfi_restore 14
+ 335:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 1154              		.loc 1 335 16 view .LVU320
+ 1155 0058 6FF01300 		mvn	r0, #19
+ 1156              	.LVL92:
+ 1157              		.loc 1 358 1 view .LVU321
+ 1158 005c 7047     		bx	lr
+ 1159              	.LVL93:
+ 1160              	.L74:
+ 1161              	.LCFI29:
+ 1162              		.cfi_def_cfa_offset 64
+ 1163              		.cfi_offset 4, -8
+ 1164              		.cfi_offset 14, -4
+ 351:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 1165              		.loc 1 351 16 view .LVU322
+ 1166 005e 6FF00100 		mvn	r0, #1
+ 1167              	.LVL94:
+ 351:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 1168              		.loc 1 351 16 view .LVU323
+ 1169 0062 DBE7     		b	.L72
+ 1170              	.LVL95:
+ 1171              	.L75:
+ 351:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 1172              		.loc 1 351 16 view .LVU324
+ 1173 0064 6FF00100 		mvn	r0, #1
+ 1174              	.LVL96:
+ 351:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 1175              		.loc 1 351 16 view .LVU325
+ 1176 0068 D8E7     		b	.L72
+ 1177              	.L82:
+ 1178 006a 00BF     		.align	2
+ 1179              	.L81:
+ 1180 006c 00000000 		.word	.LANCHOR1
+ 1181 0070 00000000 		.word	.LANCHOR3
+ 1182              		.cfi_endproc
+ 1183              	.LFE157:
+ARM GAS  /tmp/ccadc3FH.s 			page 31
+
+
+ 1185              		.section	.text.BMI270_SetGyroRange,"ax",%progbits
+ 1186              		.align	1
+ 1187              		.global	BMI270_SetGyroRange
+ 1188              		.syntax unified
+ 1189              		.thumb
+ 1190              		.thumb_func
+ 1191              		.fpu fpv5-d16
+ 1193              	BMI270_SetGyroRange:
+ 1194              	.LVL97:
+ 1195              	.LFB158:
+ 359:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 360:Core/Inc/bosch_sensor/bmi270_port.c **** int8_t BMI270_SetGyroRange(uint8_t range)
+ 361:Core/Inc/bosch_sensor/bmi270_port.c **** {
+ 1196              		.loc 1 361 1 is_stmt 1 view -0
+ 1197              		.cfi_startproc
+ 1198              		@ args = 0, pretend = 0, frame = 56
+ 1199              		@ frame_needed = 0, uses_anonymous_args = 0
+ 362:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt;
+ 1200              		.loc 1 362 5 view .LVU327
+ 363:Core/Inc/bosch_sensor/bmi270_port.c ****     struct bmi2_sens_config cfg;
+ 1201              		.loc 1 363 5 view .LVU328
+ 364:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 365:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Validate range parameter */
+ 366:Core/Inc/bosch_sensor/bmi270_port.c ****     if (range > BMI2_GYR_RANGE_125) {
+ 1202              		.loc 1 366 5 view .LVU329
+ 1203              		.loc 1 366 8 is_stmt 0 view .LVU330
+ 1204 0000 0428     		cmp	r0, #4
+ 1205 0002 28D8     		bhi	.L85
+ 361:Core/Inc/bosch_sensor/bmi270_port.c ****     int8_t rslt;
+ 1206              		.loc 1 361 1 view .LVU331
+ 1207 0004 10B5     		push	{r4, lr}
+ 1208              	.LCFI30:
+ 1209              		.cfi_def_cfa_offset 8
+ 1210              		.cfi_offset 4, -8
+ 1211              		.cfi_offset 14, -4
+ 1212 0006 8EB0     		sub	sp, sp, #56
+ 1213              	.LCFI31:
+ 1214              		.cfi_def_cfa_offset 64
+ 1215 0008 0446     		mov	r4, r0
+ 367:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_INVALID_INPUT;
+ 368:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 369:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 370:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg.type = BMI2_GYRO;
+ 1216              		.loc 1 370 5 is_stmt 1 view .LVU332
+ 1217              		.loc 1 370 14 is_stmt 0 view .LVU333
+ 1218 000a 0121     		movs	r1, #1
+ 1219 000c 8DF80410 		strb	r1, [sp, #4]
+ 371:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_sensor_config(&cfg, 1, &s_dev);
+ 1220              		.loc 1 371 5 is_stmt 1 view .LVU334
+ 1221              		.loc 1 371 12 is_stmt 0 view .LVU335
+ 1222 0010 154A     		ldr	r2, .L93
+ 1223 0012 01A8     		add	r0, sp, #4
+ 1224              	.LVL98:
+ 1225              		.loc 1 371 12 view .LVU336
+ 1226 0014 FFF7FEFF 		bl	bmi2_get_sensor_config
+ 1227              	.LVL99:
+ 372:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ARM GAS  /tmp/ccadc3FH.s 			page 32
+
+
+ 1228              		.loc 1 372 5 is_stmt 1 view .LVU337
+ 1229              		.loc 1 372 8 is_stmt 0 view .LVU338
+ 1230 0018 08B1     		cbz	r0, .L92
+ 1231              	.LVL100:
+ 1232              	.L84:
+ 373:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 374:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg.cfg.gyr.range = range;
+ 375:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 376:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_sensor_config(&cfg, 1, &s_dev);
+ 377:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 378:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 379:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Hardware register read-back verification (Register 0x43: GYR_RANGE) */
+ 380:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t reg_val = 0;
+ 381:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_GYR_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 382:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x07) != range) {
+ 383:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 384:Core/Inc/bosch_sensor/bmi270_port.c ****     }
+ 385:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 386:Core/Inc/bosch_sensor/bmi270_port.c ****     /* Update global state */
+ 387:Core/Inc/bosch_sensor/bmi270_port.c ****     BMI270_CurrentGyroRange = range;
+ 388:Core/Inc/bosch_sensor/bmi270_port.c **** 
+ 389:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 390:Core/Inc/bosch_sensor/bmi270_port.c **** }...
+ 1233              		.loc 1 390 1 view .LVU339
+ 1234 001a 0EB0     		add	sp, sp, #56
+ 1235              	.LCFI32:
+ 1236              		.cfi_remember_state
+ 1237              		.cfi_def_cfa_offset 8
+ 1238              		@ sp needed
+ 1239 001c 10BD     		pop	{r4, pc}
+ 1240              	.LVL101:
+ 1241              	.L92:
+ 1242              	.LCFI33:
+ 1243              		.cfi_restore_state
+ 374:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg.cfg.gyr.range = range;
+ 1244              		.loc 1 374 5 is_stmt 1 view .LVU340
+ 374:Core/Inc/bosch_sensor/bmi270_port.c ****     cfg.cfg.gyr.range = range;
+ 1245              		.loc 1 374 23 is_stmt 0 view .LVU341
+ 1246 001e 8DF80A40 		strb	r4, [sp, #10]
+ 376:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_sensor_config(&cfg, 1, &s_dev);
+ 1247              		.loc 1 376 5 is_stmt 1 view .LVU342
+ 376:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_sensor_config(&cfg, 1, &s_dev);
+ 1248              		.loc 1 376 12 is_stmt 0 view .LVU343
+ 1249 0022 114A     		ldr	r2, .L93
+ 1250 0024 0121     		movs	r1, #1
+ 1251 0026 01A8     		add	r0, sp, #4
+ 1252              	.LVL102:
+ 376:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_set_sensor_config(&cfg, 1, &s_dev);
+ 1253              		.loc 1 376 12 view .LVU344
+ 1254 0028 FFF7FEFF 		bl	bmi2_set_sensor_config
+ 1255              	.LVL103:
+ 377:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 1256              		.loc 1 377 5 is_stmt 1 view .LVU345
+ 377:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK) return rslt;
+ 1257              		.loc 1 377 8 is_stmt 0 view .LVU346
+ 1258 002c 0028     		cmp	r0, #0
+ 1259 002e F4D1     		bne	.L84
+ARM GAS  /tmp/ccadc3FH.s 			page 33
+
+
+ 380:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t reg_val = 0;
+ 1260              		.loc 1 380 5 is_stmt 1 view .LVU347
+ 380:Core/Inc/bosch_sensor/bmi270_port.c ****     uint8_t reg_val = 0;
+ 1261              		.loc 1 380 13 is_stmt 0 view .LVU348
+ 1262 0030 8DF80300 		strb	r0, [sp, #3]
+ 381:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_GYR_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 1263              		.loc 1 381 5 is_stmt 1 view .LVU349
+ 381:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_GYR_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 1264              		.loc 1 381 12 is_stmt 0 view .LVU350
+ 1265 0034 0C4B     		ldr	r3, .L93
+ 1266 0036 0122     		movs	r2, #1
+ 1267 0038 0DF10301 		add	r1, sp, #3
+ 1268 003c 4320     		movs	r0, #67
+ 1269              	.LVL104:
+ 381:Core/Inc/bosch_sensor/bmi270_port.c ****     rslt = bmi2_get_regs(BMI2_GYR_CONF_ADDR + 1, &reg_val, 1, &s_dev);
+ 1270              		.loc 1 381 12 view .LVU351
+ 1271 003e FFF7FEFF 		bl	bmi2_get_regs
+ 1272              	.LVL105:
+ 382:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x07) != range) {
+ 1273              		.loc 1 382 5 is_stmt 1 view .LVU352
+ 382:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x07) != range) {
+ 1274              		.loc 1 382 8 is_stmt 0 view .LVU353
+ 1275 0042 58B9     		cbnz	r0, .L86
+ 382:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x07) != range) {
+ 1276              		.loc 1 382 37 discriminator 1 view .LVU354
+ 1277 0044 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 382:Core/Inc/bosch_sensor/bmi270_port.c ****     if (rslt != BMI2_OK || (reg_val & 0x07) != range) {
+ 1278              		.loc 1 382 25 discriminator 1 view .LVU355
+ 1279 0048 03F00703 		and	r3, r3, #7
+ 1280 004c 9C42     		cmp	r4, r3
+ 1281 004e 08D1     		bne	.L87
+ 387:Core/Inc/bosch_sensor/bmi270_port.c ****     BMI270_CurrentGyroRange = range;
+ 1282              		.loc 1 387 5 is_stmt 1 view .LVU356
+ 387:Core/Inc/bosch_sensor/bmi270_port.c ****     BMI270_CurrentGyroRange = range;
+ 1283              		.loc 1 387 29 is_stmt 0 view .LVU357
+ 1284 0050 064B     		ldr	r3, .L93+4
+ 1285 0052 1C70     		strb	r4, [r3]
+ 389:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 1286              		.loc 1 389 5 is_stmt 1 view .LVU358
+ 389:Core/Inc/bosch_sensor/bmi270_port.c ****     return BMI2_OK;
+ 1287              		.loc 1 389 12 is_stmt 0 view .LVU359
+ 1288 0054 E1E7     		b	.L84
+ 1289              	.LVL106:
+ 1290              	.L85:
+ 1291              	.LCFI34:
+ 1292              		.cfi_def_cfa_offset 0
+ 1293              		.cfi_restore 4
+ 1294              		.cfi_restore 14
+ 367:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_INVALID_INPUT;
+ 1295              		.loc 1 367 16 view .LVU360
+ 1296 0056 6FF01300 		mvn	r0, #19
+ 1297              	.LVL107:
+ 1298              		.loc 1 390 1 view .LVU361
+ 1299 005a 7047     		bx	lr
+ 1300              	.LVL108:
+ 1301              	.L86:
+ 1302              	.LCFI35:
+ARM GAS  /tmp/ccadc3FH.s 			page 34
+
+
+ 1303              		.cfi_def_cfa_offset 64
+ 1304              		.cfi_offset 4, -8
+ 1305              		.cfi_offset 14, -4
+ 383:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1306              		.loc 1 383 16 view .LVU362
+ 1307 005c 6FF00100 		mvn	r0, #1
+ 1308              	.LVL109:
+ 383:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1309              		.loc 1 383 16 view .LVU363
+ 1310 0060 DBE7     		b	.L84
+ 1311              	.LVL110:
+ 1312              	.L87:
+ 383:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1313              		.loc 1 383 16 view .LVU364
+ 1314 0062 6FF00100 		mvn	r0, #1
+ 1315              	.LVL111:
+ 383:Core/Inc/bosch_sensor/bmi270_port.c ****         return BMI2_E_COM_FAIL; /* Verification failed */
+ 1316              		.loc 1 383 16 view .LVU365
+ 1317 0066 D8E7     		b	.L84
+ 1318              	.L94:
+ 1319              		.align	2
+ 1320              	.L93:
+ 1321 0068 00000000 		.word	.LANCHOR1
+ 1322 006c 00000000 		.word	.LANCHOR4
+ 1323              		.cfi_endproc
+ 1324              	.LFE158:
+ 1326              		.global	BMI270_CurrentGyroRange
+ 1327              		.global	BMI270_CurrentAccelRange
+ 1328              		.section	.bss.BMI270_CurrentGyroRange,"aw",%nobits
+ 1329              		.set	.LANCHOR4,. + 0
+ 1332              	BMI270_CurrentGyroRange:
+ 1333 0000 00       		.space	1
+ 1334              		.section	.bss.s_dev,"aw",%nobits
+ 1335              		.align	3
+ 1336              		.set	.LANCHOR1,. + 0
+ 1339              	s_dev:
+ 1340 0000 00000000 		.space	104
+ 1340      00000000 
+ 1340      00000000 
+ 1340      00000000 
+ 1340      00000000 
+ 1341              		.section	.bss.s_dev_addr,"aw",%nobits
+ 1342              		.set	.LANCHOR2,. + 0
+ 1345              	s_dev_addr:
+ 1346 0000 00       		.space	1
+ 1347              		.section	.bss.s_dwt_started,"aw",%nobits
+ 1348              		.set	.LANCHOR0,. + 0
+ 1351              	s_dwt_started:
+ 1352 0000 00       		.space	1
+ 1353              		.section	.data.BMI270_CurrentAccelRange,"aw"
+ 1354              		.set	.LANCHOR3,. + 0
+ 1357              	BMI270_CurrentAccelRange:
+ 1358 0000 02       		.byte	2
+ 1359              		.text
+ 1360              	.Letext0:
+ 1361              		.file 2 "/usr/include/newlib/machine/_default_types.h"
+ 1362              		.file 3 "/usr/include/newlib/sys/_stdint.h"
+ARM GAS  /tmp/ccadc3FH.s 			page 35
+
+
+ 1363              		.file 4 "Core/Inc/bosch_sensor/bmi2_defs.h"
+ 1364              		.file 5 "Drivers/CMSIS/Include/core_cm7.h"
+ 1365              		.file 6 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h7a3xx.h"
+ 1366              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 1367              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_gpio.h"
+ 1368              		.file 9 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 1369              		.file 10 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_spi.h"
+ 1370              		.file 11 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/system_stm32h7xx.h"
+ 1371              		.file 12 "Core/Inc/bosch_sensor/bmi270_port.h"
+ 1372              		.file 13 "Core/Inc/bosch_sensor/bmi2.h"
+ 1373              		.file 14 "Core/Inc/bosch_sensor/bmi270.h"
+ 1374              		.file 15 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h"
+ 1375              		.file 16 "<built-in>"
+ARM GAS  /tmp/ccadc3FH.s 			page 36
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 bmi270_port.c
+     /tmp/ccadc3FH.s:17     .text.dwt_init:0000000000000000 $t
+     /tmp/ccadc3FH.s:24     .text.dwt_init:0000000000000000 dwt_init
+     /tmp/ccadc3FH.s:65     .text.dwt_init:000000000000002c $d
+     /tmp/ccadc3FH.s:72     .text.spi_recover_if_stuck:0000000000000000 $t
+     /tmp/ccadc3FH.s:78     .text.spi_recover_if_stuck:0000000000000000 spi_recover_if_stuck
+     /tmp/ccadc3FH.s:123    .text.spi_recover_if_stuck:0000000000000020 $d
+     /tmp/ccadc3FH.s:129    .text.bmi270_spi_read:0000000000000000 $t
+     /tmp/ccadc3FH.s:136    .text.bmi270_spi_read:0000000000000000 bmi270_spi_read
+     /tmp/ccadc3FH.s:274    .text.bmi270_spi_read:000000000000008c $d
+     /tmp/ccadc3FH.s:280    .text.bmi270_spi_write:0000000000000000 $t
+     /tmp/ccadc3FH.s:287    .text.bmi270_spi_write:0000000000000000 bmi270_spi_write
+     /tmp/ccadc3FH.s:398    .text.bmi270_spi_write:0000000000000060 $d
+     /tmp/ccadc3FH.s:404    .text.bmi270_delay_us:0000000000000000 $t
+     /tmp/ccadc3FH.s:411    .text.bmi270_delay_us:0000000000000000 bmi270_delay_us
+     /tmp/ccadc3FH.s:493    .text.bmi270_delay_us:0000000000000044 $d
+     /tmp/ccadc3FH.s:501    .text.BMI270_Init:0000000000000000 $t
+     /tmp/ccadc3FH.s:508    .text.BMI270_Init:0000000000000000 BMI270_Init
+     /tmp/ccadc3FH.s:690    .text.BMI270_Init:00000000000000bc $d
+     /tmp/ccadc3FH.s:702    .text.BMI270_ReadData:0000000000000000 $t
+     /tmp/ccadc3FH.s:709    .text.BMI270_ReadData:0000000000000000 BMI270_ReadData
+     /tmp/ccadc3FH.s:757    .text.BMI270_ReadData:000000000000002c $d
+     /tmp/ccadc3FH.s:761    .text.BMI270_ReadData:0000000000000030 $t
+     /tmp/ccadc3FH.s:773    .text.BMI270_ReadData:0000000000000040 $d
+     /tmp/ccadc3FH.s:934    .text.BMI270_ReadData:0000000000000104 $d
+     /tmp/ccadc3FH.s:950    .text.BMI270_ReadAccelGyro:0000000000000000 $t
+     /tmp/ccadc3FH.s:957    .text.BMI270_ReadAccelGyro:0000000000000000 BMI270_ReadAccelGyro
+     /tmp/ccadc3FH.s:1039   .text.BMI270_ReadAccelGyro:0000000000000044 $d
+     /tmp/ccadc3FH.s:1044   .text.BMI270_SetAccelRange:0000000000000000 $t
+     /tmp/ccadc3FH.s:1051   .text.BMI270_SetAccelRange:0000000000000000 BMI270_SetAccelRange
+     /tmp/ccadc3FH.s:1180   .text.BMI270_SetAccelRange:000000000000006c $d
+     /tmp/ccadc3FH.s:1186   .text.BMI270_SetGyroRange:0000000000000000 $t
+     /tmp/ccadc3FH.s:1193   .text.BMI270_SetGyroRange:0000000000000000 BMI270_SetGyroRange
+     /tmp/ccadc3FH.s:1321   .text.BMI270_SetGyroRange:0000000000000068 $d
+     /tmp/ccadc3FH.s:1332   .bss.BMI270_CurrentGyroRange:0000000000000000 BMI270_CurrentGyroRange
+     /tmp/ccadc3FH.s:1357   .data.BMI270_CurrentAccelRange:0000000000000000 BMI270_CurrentAccelRange
+     /tmp/ccadc3FH.s:1333   .bss.BMI270_CurrentGyroRange:0000000000000000 $d
+     /tmp/ccadc3FH.s:1335   .bss.s_dev:0000000000000000 $d
+     /tmp/ccadc3FH.s:1339   .bss.s_dev:0000000000000000 s_dev
+     /tmp/ccadc3FH.s:1345   .bss.s_dev_addr:0000000000000000 s_dev_addr
+     /tmp/ccadc3FH.s:1346   .bss.s_dev_addr:0000000000000000 $d
+     /tmp/ccadc3FH.s:1351   .bss.s_dwt_started:0000000000000000 s_dwt_started
+     /tmp/ccadc3FH.s:1352   .bss.s_dwt_started:0000000000000000 $d
+     /tmp/ccadc3FH.s:779    .text.BMI270_ReadData:0000000000000045 $d
+     /tmp/ccadc3FH.s:779    .text.BMI270_ReadData:0000000000000046 $t
+
+UNDEFINED SYMBOLS
+HAL_SPI_GetState
+HAL_SPI_Abort
+HAL_GPIO_WritePin
+hspi1
+memset
+HAL_SPI_TransmitReceive
+memcpy
+HAL_SPI_Transmit
+HAL_Delay
+ARM GAS  /tmp/ccadc3FH.s 			page 37
+
+
+SystemCoreClock
+bmi270_init
+bmi2_set_adv_power_save
+bmi2_get_sensor_config
+bmi2_set_sensor_config
+bmi2_sensor_enable
+bmi2_get_sensor_data
+bmi2_get_regs

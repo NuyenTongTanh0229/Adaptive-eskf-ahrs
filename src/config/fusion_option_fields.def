@@ -1,0 +1,30 @@
+/* OPTION_FLOAT(member path, default, minimum inclusive, maximum inclusive).
+ * OPTION_NAMED_FLOAT(config key, member path, default, min, max) maps public
+ * ekf.* keys onto the existing internal modules without changing their API. */
+OPTION_FLOAT(adaptive.bias_sigma_rest, 0.03f*0.017453292519943295f, 1e-30f, 1e12f)
+OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+
+
+/* Runtime sensor-noise and magnetic norm/dip gate thresholds. */
+OPTION_NAMED_FLOAT(bias.sigma_init, bias.sigma_init, 0.009f, 1e-9f, 1.0f)
+OPTION_NAMED_FLOAT(adaptive.mag_norm_threshold, adaptive.mag_norm_threshold, 0.1f, 1e-6f, 1.0f)
+OPTION_NAMED_FLOAT(adaptive.mag_dip_threshold, adaptive.mag_dip_threshold, 0.2f, 1e-6f, 3.141592653589793f)
+
+/* Runtime timing controls, seconds. */
+OPTION_NAMED_FLOAT(adaptive.mag_ref_tau, adaptive.mag_ref_tau, 10.0f, 1e-6f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.sensor_tau, adaptive.sensor_tau, 0.1f, 1e-6f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.rest_min_time, adaptive.rest_min_time, 1.5f, 0.0f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.bias_forgetting_time, adaptive.bias_forgetting_time, 100.0f, 1e-6f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.rest_window_duration, adaptive.rest_window_duration, 2.0f, 1e-6f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.mag_new_time, adaptive.mag_new_time, 10.0f, 0.0f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.mag_max_reject_time, adaptive.mag_max_reject_time, 60.0f, 0.0f, 1e6f)
+OPTION_NAMED_FLOAT(adaptive.mag_clean_time, adaptive.mag_clean_time, 1.0f, 0.0f, 1e6f)
+OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 2.0f, 0.0f, 1e6f)
+OPTION_NAMED_FLOAT(bias.stable_duration, bias.stable_duration, 2.0f, 0.0f, 1e6f)

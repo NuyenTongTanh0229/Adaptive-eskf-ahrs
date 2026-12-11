@@ -1,0 +1,26 @@
+/**:
+  ros__parameters:
+    port: '/dev/serial/by-id/usb-Lord_Microstrain_Lord_Inertial_Sensor_0000_6286.243639-if00'
+    baudrate: 921600
+    save_settings: false
+    # True = ENU; False = NED.
+    use_enu_frame: true
+    frame_id: 'cv7_link'
+    publish_mount_to_frame_id_transform: false
+    filter_enable_gnss_pos_vel_aiding: false
+    filter_enable_gnss_heading_aiding: false
+    # Enable magnetic heading reference for AHRS operation.
+    filter_enable_magnetometer_aiding: true
+    filter_enable_external_heading_aiding: false
+    filter_pps_source: 0
+    filter_declination_source: 1
+    filter_adaptive_level: 2
+    filter_adaptive_time_limit_ms: 15000
+    filter_reset_after_config: true
+    filter_use_compensated_accel: true
+    timestamp_source: 2
+    imu_data_raw_rate: 0
+    imu_data_rate: 0
+    imu_mag_data_rate: 50
+    filter_human_readable_status_data_rate: 1
+    filter_imu_data_rate: 1000

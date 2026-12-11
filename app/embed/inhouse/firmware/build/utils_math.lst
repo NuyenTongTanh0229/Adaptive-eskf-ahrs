@@ -1,0 +1,2615 @@
+ARM GAS  /tmp/cczX3azs.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"utils_math.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.zeros,"ax",%progbits
+  17              		.align	1
+  18              		.global	zeros
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	zeros:
+  26              	.LVL0:
+  27              	.LFB0:
+  28              		.file 1 "../../../../src/math/utils_math.c"
+   1:../../../../src/math/utils_math.c **** #include "utils_math.h"
+   2:../../../../src/math/utils_math.c **** 
+   3:../../../../src/math/utils_math.c **** // MATRIX
+   4:../../../../src/math/utils_math.c **** void zeros(float *out, size_t size) {
+  29              		.loc 1 4 37 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 4 37 is_stmt 0 view .LVU1
+  34 0000 08B5     		push	{r3, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 8
+  37              		.cfi_offset 3, -8
+  38              		.cfi_offset 14, -4
+   5:../../../../src/math/utils_math.c ****     memset(out, 0, size * sizeof(float));
+  39              		.loc 1 5 5 is_stmt 1 view .LVU2
+  40 0002 8A00     		lsls	r2, r1, #2
+  41 0004 0021     		movs	r1, #0
+  42              	.LVL1:
+  43              		.loc 1 5 5 is_stmt 0 view .LVU3
+  44 0006 FFF7FEFF 		bl	memset
+  45              	.LVL2:
+   6:../../../../src/math/utils_math.c **** }
+  46              		.loc 1 6 1 view .LVU4
+  47 000a 08BD     		pop	{r3, pc}
+  48              		.cfi_endproc
+  49              	.LFE0:
+  51              		.section	.text.ones,"ax",%progbits
+  52              		.align	1
+  53              		.global	ones
+ARM GAS  /tmp/cczX3azs.s 			page 2
+
+
+  54              		.syntax unified
+  55              		.thumb
+  56              		.thumb_func
+  57              		.fpu fpv5-d16
+  59              	ones:
+  60              	.LVL3:
+  61              	.LFB1:
+   7:../../../../src/math/utils_math.c **** 
+   8:../../../../src/math/utils_math.c **** void ones(float *out, size_t size) {
+  62              		.loc 1 8 36 is_stmt 1 view -0
+  63              		.cfi_startproc
+  64              		@ args = 0, pretend = 0, frame = 0
+  65              		@ frame_needed = 0, uses_anonymous_args = 0
+  66              		@ link register save eliminated.
+   9:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < size; i++) {
+  67              		.loc 1 9 5 view .LVU6
+  68              	.LBB2:
+  69              		.loc 1 9 10 view .LVU7
+  70              		.loc 1 9 17 is_stmt 0 view .LVU8
+  71 0000 0023     		movs	r3, #0
+  72              		.loc 1 9 5 view .LVU9
+  73 0002 06E0     		b	.L4
+  74              	.LVL4:
+  75              	.L5:
+  10:../../../../src/math/utils_math.c ****         out[i] = 1.0;
+  76              		.loc 1 10 9 is_stmt 1 discriminator 3 view .LVU10
+  77              		.loc 1 10 12 is_stmt 0 discriminator 3 view .LVU11
+  78 0004 00EB8302 		add	r2, r0, r3, lsl #2
+  79              		.loc 1 10 16 discriminator 3 view .LVU12
+  80 0008 4FF07E5C 		mov	ip, #1065353216
+  81 000c C2F800C0 		str	ip, [r2]	@ float
+   9:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < size; i++) {
+  82              		.loc 1 9 34 is_stmt 1 discriminator 3 view .LVU13
+   9:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < size; i++) {
+  83              		.loc 1 9 35 is_stmt 0 discriminator 3 view .LVU14
+  84 0010 0133     		adds	r3, r3, #1
+  85              	.LVL5:
+  86              	.L4:
+   9:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < size; i++) {
+  87              		.loc 1 9 24 is_stmt 1 discriminator 1 view .LVU15
+   9:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < size; i++) {
+  88              		.loc 1 9 5 is_stmt 0 discriminator 1 view .LVU16
+  89 0012 8B42     		cmp	r3, r1
+  90 0014 F6D3     		bcc	.L5
+  91              	.LBE2:
+  11:../../../../src/math/utils_math.c ****     }
+  12:../../../../src/math/utils_math.c **** }
+  92              		.loc 1 12 1 view .LVU17
+  93 0016 7047     		bx	lr
+  94              		.cfi_endproc
+  95              	.LFE1:
+  97              		.section	.text.eye,"ax",%progbits
+  98              		.align	1
+  99              		.global	eye
+ 100              		.syntax unified
+ 101              		.thumb
+ 102              		.thumb_func
+ARM GAS  /tmp/cczX3azs.s 			page 3
+
+
+ 103              		.fpu fpv5-d16
+ 105              	eye:
+ 106              	.LVL6:
+ 107              	.LFB2:
+  13:../../../../src/math/utils_math.c **** 
+  14:../../../../src/math/utils_math.c **** void eye(float *out, size_t dim) {
+ 108              		.loc 1 14 34 is_stmt 1 view -0
+ 109              		.cfi_startproc
+ 110              		@ args = 0, pretend = 0, frame = 0
+ 111              		@ frame_needed = 0, uses_anonymous_args = 0
+ 112              		@ link register save eliminated.
+  15:../../../../src/math/utils_math.c ****     // clear matrix
+  16:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < dim * dim; i++) {
+ 113              		.loc 1 16 5 view .LVU19
+ 114              	.LBB3:
+ 115              		.loc 1 16 10 view .LVU20
+ 116              		.loc 1 16 17 is_stmt 0 view .LVU21
+ 117 0000 0023     		movs	r3, #0
+ 118              		.loc 1 16 5 view .LVU22
+ 119 0002 06E0     		b	.L7
+ 120              	.LVL7:
+ 121              	.L8:
+  17:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 122              		.loc 1 17 9 is_stmt 1 discriminator 3 view .LVU23
+ 123              		.loc 1 17 12 is_stmt 0 discriminator 3 view .LVU24
+ 124 0004 00EB8302 		add	r2, r0, r3, lsl #2
+ 125              		.loc 1 17 16 discriminator 3 view .LVU25
+ 126 0008 4FF0000C 		mov	ip, #0
+ 127 000c C2F800C0 		str	ip, [r2]	@ float
+  16:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 128              		.loc 1 16 39 is_stmt 1 discriminator 3 view .LVU26
+  16:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 129              		.loc 1 16 40 is_stmt 0 discriminator 3 view .LVU27
+ 130 0010 0133     		adds	r3, r3, #1
+ 131              	.LVL8:
+ 132              	.L7:
+  16:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 133              		.loc 1 16 24 is_stmt 1 discriminator 1 view .LVU28
+  16:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 134              		.loc 1 16 32 is_stmt 0 discriminator 1 view .LVU29
+ 135 0012 01FB01F2 		mul	r2, r1, r1
+  16:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 136              		.loc 1 16 5 discriminator 1 view .LVU30
+ 137 0016 9A42     		cmp	r2, r3
+ 138 0018 F4D8     		bhi	.L8
+ 139              	.LBE3:
+ 140              	.LBB4:
+  18:../../../../src/math/utils_math.c ****     }
+  19:../../../../src/math/utils_math.c **** 
+  20:../../../../src/math/utils_math.c ****     // set diagonal
+  21:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < dim; i++) {
+ 141              		.loc 1 21 17 view .LVU31
+ 142 001a 0023     		movs	r3, #0
+ 143              	.LVL9:
+ 144              		.loc 1 21 17 view .LVU32
+ 145 001c 08E0     		b	.L9
+ 146              	.LVL10:
+ARM GAS  /tmp/cczX3azs.s 			page 4
+
+
+ 147              	.L10:
+  22:../../../../src/math/utils_math.c ****         out[i * dim + i] = 1.0;
+ 148              		.loc 1 22 9 is_stmt 1 discriminator 3 view .LVU33
+ 149              		.loc 1 22 21 is_stmt 0 discriminator 3 view .LVU34
+ 150 001e 01FB0332 		mla	r2, r1, r3, r3
+ 151              		.loc 1 22 12 discriminator 3 view .LVU35
+ 152 0022 00EB8202 		add	r2, r0, r2, lsl #2
+ 153              		.loc 1 22 26 discriminator 3 view .LVU36
+ 154 0026 4FF07E5C 		mov	ip, #1065353216
+ 155 002a C2F800C0 		str	ip, [r2]	@ float
+  21:../../../../src/math/utils_math.c ****         out[i * dim + i] = 1.0;
+ 156              		.loc 1 21 33 is_stmt 1 discriminator 3 view .LVU37
+  21:../../../../src/math/utils_math.c ****         out[i * dim + i] = 1.0;
+ 157              		.loc 1 21 34 is_stmt 0 discriminator 3 view .LVU38
+ 158 002e 0133     		adds	r3, r3, #1
+ 159              	.LVL11:
+ 160              	.L9:
+  21:../../../../src/math/utils_math.c ****         out[i * dim + i] = 1.0;
+ 161              		.loc 1 21 24 is_stmt 1 discriminator 1 view .LVU39
+  21:../../../../src/math/utils_math.c ****         out[i * dim + i] = 1.0;
+ 162              		.loc 1 21 5 is_stmt 0 discriminator 1 view .LVU40
+ 163 0030 8B42     		cmp	r3, r1
+ 164 0032 F4D3     		bcc	.L10
+ 165              	.LBE4:
+  23:../../../../src/math/utils_math.c ****     }
+  24:../../../../src/math/utils_math.c **** }
+ 166              		.loc 1 24 1 view .LVU41
+ 167 0034 7047     		bx	lr
+ 168              		.cfi_endproc
+ 169              	.LFE2:
+ 171              		.section	.text.matrix_cpy,"ax",%progbits
+ 172              		.align	1
+ 173              		.global	matrix_cpy
+ 174              		.syntax unified
+ 175              		.thumb
+ 176              		.thumb_func
+ 177              		.fpu fpv5-d16
+ 179              	matrix_cpy:
+ 180              	.LVL12:
+ 181              	.LFB3:
+  25:../../../../src/math/utils_math.c **** 
+  26:../../../../src/math/utils_math.c **** void matrix_cpy(float *a,const float *b, int size){
+ 182              		.loc 1 26 51 is_stmt 1 view -0
+ 183              		.cfi_startproc
+ 184              		@ args = 0, pretend = 0, frame = 0
+ 185              		@ frame_needed = 0, uses_anonymous_args = 0
+  27:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++){
+ 186              		.loc 1 27 5 view .LVU43
+ 187              	.LBB5:
+ 188              		.loc 1 27 10 view .LVU44
+ 189              		.loc 1 27 14 is_stmt 0 view .LVU45
+ 190 0000 0023     		movs	r3, #0
+ 191              	.LVL13:
+ 192              		.loc 1 27 21 is_stmt 1 view .LVU46
+ 193              		.loc 1 27 5 is_stmt 0 view .LVU47
+ 194 0002 9342     		cmp	r3, r2
+ 195 0004 0DDA     		bge	.L17
+ARM GAS  /tmp/cczX3azs.s 			page 5
+
+
+ 196              	.LBE5:
+  26:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++){
+ 197              		.loc 1 26 51 view .LVU48
+ 198 0006 00B5     		push	{lr}
+ 199              	.LCFI1:
+ 200              		.cfi_def_cfa_offset 4
+ 201              		.cfi_offset 14, -4
+ 202              	.L13:
+ 203              	.LBB6:
+  28:../../../../src/math/utils_math.c ****         a[i] = b[i];
+ 204              		.loc 1 28 9 is_stmt 1 discriminator 3 view .LVU49
+ 205              		.loc 1 28 10 is_stmt 0 discriminator 3 view .LVU50
+ 206 0008 00EB830C 		add	ip, r0, r3, lsl #2
+ 207              		.loc 1 28 17 discriminator 3 view .LVU51
+ 208 000c 01EB830E 		add	lr, r1, r3, lsl #2
+ 209 0010 DEF800E0 		ldr	lr, [lr]	@ float
+ 210              		.loc 1 28 14 discriminator 3 view .LVU52
+ 211 0014 CCF800E0 		str	lr, [ip]	@ float
+  27:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++){
+ 212              		.loc 1 27 31 is_stmt 1 discriminator 3 view .LVU53
+  27:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++){
+ 213              		.loc 1 27 32 is_stmt 0 discriminator 3 view .LVU54
+ 214 0018 0133     		adds	r3, r3, #1
+ 215              	.LVL14:
+  27:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++){
+ 216              		.loc 1 27 21 is_stmt 1 discriminator 3 view .LVU55
+  27:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++){
+ 217              		.loc 1 27 5 is_stmt 0 discriminator 3 view .LVU56
+ 218 001a 9342     		cmp	r3, r2
+ 219 001c F4DB     		blt	.L13
+ 220              	.LBE6:
+  29:../../../../src/math/utils_math.c ****     }
+  30:../../../../src/math/utils_math.c **** }
+ 221              		.loc 1 30 1 view .LVU57
+ 222 001e 5DF804FB 		ldr	pc, [sp], #4
+ 223              	.L17:
+ 224              	.LCFI2:
+ 225              		.cfi_def_cfa_offset 0
+ 226              		.cfi_restore 14
+ 227              		.loc 1 30 1 view .LVU58
+ 228 0022 7047     		bx	lr
+ 229              		.cfi_endproc
+ 230              	.LFE3:
+ 232              		.section	.text.matrix_add,"ax",%progbits
+ 233              		.align	1
+ 234              		.global	matrix_add
+ 235              		.syntax unified
+ 236              		.thumb
+ 237              		.thumb_func
+ 238              		.fpu fpv5-d16
+ 240              	matrix_add:
+ 241              	.LVL15:
+ 242              	.LFB4:
+  31:../../../../src/math/utils_math.c **** 
+  32:../../../../src/math/utils_math.c **** void matrix_add(float *a, float *b, float *result,
+  33:../../../../src/math/utils_math.c ****                       uint16_t rows, uint16_t cols)
+  34:../../../../src/math/utils_math.c **** {
+ARM GAS  /tmp/cczX3azs.s 			page 6
+
+
+ 243              		.loc 1 34 1 is_stmt 1 view -0
+ 244              		.cfi_startproc
+ 245              		@ args = 4, pretend = 0, frame = 0
+ 246              		@ frame_needed = 0, uses_anonymous_args = 0
+ 247              		.loc 1 34 1 is_stmt 0 view .LVU60
+ 248 0000 00B5     		push	{lr}
+ 249              	.LCFI3:
+ 250              		.cfi_def_cfa_offset 4
+ 251              		.cfi_offset 14, -4
+  35:../../../../src/math/utils_math.c ****     size_t count = (size_t)rows * cols;
+ 252              		.loc 1 35 5 is_stmt 1 view .LVU61
+ 253              		.loc 1 35 12 is_stmt 0 view .LVU62
+ 254 0002 BDF804C0 		ldrh	ip, [sp, #4]
+ 255 0006 0CFB03F3 		mul	r3, ip, r3
+ 256              	.LVL16:
+  36:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < count; i++) {
+ 257              		.loc 1 36 5 is_stmt 1 view .LVU63
+ 258              	.LBB7:
+ 259              		.loc 1 36 10 view .LVU64
+ 260              		.loc 1 36 17 is_stmt 0 view .LVU65
+ 261 000a 4FF0000C 		mov	ip, #0
+ 262              		.loc 1 36 5 view .LVU66
+ 263 000e 0FE0     		b	.L19
+ 264              	.LVL17:
+ 265              	.L20:
+  37:../../../../src/math/utils_math.c ****         result[i] = a[i] + b[i];
+ 266              		.loc 1 37 9 is_stmt 1 discriminator 3 view .LVU67
+ 267              		.loc 1 37 22 is_stmt 0 discriminator 3 view .LVU68
+ 268 0010 00EB8C0E 		add	lr, r0, ip, lsl #2
+ 269 0014 DEED007A 		vldr.32	s15, [lr]
+ 270              		.loc 1 37 29 discriminator 3 view .LVU69
+ 271 0018 01EB8C0E 		add	lr, r1, ip, lsl #2
+ 272 001c 9EED007A 		vldr.32	s14, [lr]
+ 273              		.loc 1 37 15 discriminator 3 view .LVU70
+ 274 0020 02EB8C0E 		add	lr, r2, ip, lsl #2
+ 275              		.loc 1 37 26 discriminator 3 view .LVU71
+ 276 0024 77EE877A 		vadd.f32	s15, s15, s14
+ 277              		.loc 1 37 19 discriminator 3 view .LVU72
+ 278 0028 CEED007A 		vstr.32	s15, [lr]
+  36:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < count; i++) {
+ 279              		.loc 1 36 35 is_stmt 1 discriminator 3 view .LVU73
+  36:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < count; i++) {
+ 280              		.loc 1 36 36 is_stmt 0 discriminator 3 view .LVU74
+ 281 002c 0CF1010C 		add	ip, ip, #1
+ 282              	.LVL18:
+ 283              	.L19:
+  36:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < count; i++) {
+ 284              		.loc 1 36 24 is_stmt 1 discriminator 1 view .LVU75
+  36:../../../../src/math/utils_math.c ****     for (size_t i = 0; i < count; i++) {
+ 285              		.loc 1 36 5 is_stmt 0 discriminator 1 view .LVU76
+ 286 0030 9C45     		cmp	ip, r3
+ 287 0032 EDD3     		bcc	.L20
+ 288              	.LBE7:
+  38:../../../../src/math/utils_math.c ****     }
+  39:../../../../src/math/utils_math.c **** }
+ 289              		.loc 1 39 1 view .LVU77
+ 290 0034 5DF804FB 		ldr	pc, [sp], #4
+ARM GAS  /tmp/cczX3azs.s 			page 7
+
+
+ 291              		.loc 1 39 1 view .LVU78
+ 292              		.cfi_endproc
+ 293              	.LFE4:
+ 295              		.section	.text.matrix_factor,"ax",%progbits
+ 296              		.align	1
+ 297              		.global	matrix_factor
+ 298              		.syntax unified
+ 299              		.thumb
+ 300              		.thumb_func
+ 301              		.fpu fpv5-d16
+ 303              	matrix_factor:
+ 304              	.LVL19:
+ 305              	.LFB5:
+  40:../../../../src/math/utils_math.c **** 
+  41:../../../../src/math/utils_math.c **** void matrix_factor(float* matrix,float* matrix_out, int rows, int cols, float factor) {
+ 306              		.loc 1 41 87 is_stmt 1 view -0
+ 307              		.cfi_startproc
+ 308              		@ args = 0, pretend = 0, frame = 0
+ 309              		@ frame_needed = 0, uses_anonymous_args = 0
+ 310              		.loc 1 41 87 is_stmt 0 view .LVU80
+ 311 0000 00B5     		push	{lr}
+ 312              	.LCFI4:
+ 313              		.cfi_def_cfa_offset 4
+ 314              		.cfi_offset 14, -4
+  42:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 315              		.loc 1 42 5 is_stmt 1 view .LVU81
+ 316              	.LBB8:
+ 317              		.loc 1 42 10 view .LVU82
+ 318              	.LVL20:
+ 319              		.loc 1 42 14 is_stmt 0 view .LVU83
+ 320 0002 4FF0000C 		mov	ip, #0
+ 321              		.loc 1 42 5 view .LVU84
+ 322 0006 0BE0     		b	.L23
+ 323              	.LVL21:
+ 324              	.L24:
+  43:../../../../src/math/utils_math.c ****         matrix_out[i] = matrix[i]*factor;
+ 325              		.loc 1 43 9 is_stmt 1 discriminator 3 view .LVU85
+ 326              		.loc 1 43 31 is_stmt 0 discriminator 3 view .LVU86
+ 327 0008 00EB8C0E 		add	lr, r0, ip, lsl #2
+ 328 000c DEED007A 		vldr.32	s15, [lr]
+ 329              		.loc 1 43 19 discriminator 3 view .LVU87
+ 330 0010 01EB8C0E 		add	lr, r1, ip, lsl #2
+ 331              		.loc 1 43 34 discriminator 3 view .LVU88
+ 332 0014 67EE807A 		vmul.f32	s15, s15, s0
+ 333              		.loc 1 43 23 discriminator 3 view .LVU89
+ 334 0018 CEED007A 		vstr.32	s15, [lr]
+  42:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 335              		.loc 1 42 38 is_stmt 1 discriminator 3 view .LVU90
+  42:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 336              		.loc 1 42 39 is_stmt 0 discriminator 3 view .LVU91
+ 337 001c 0CF1010C 		add	ip, ip, #1
+ 338              	.LVL22:
+ 339              	.L23:
+  42:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 340              		.loc 1 42 21 is_stmt 1 discriminator 1 view .LVU92
+  42:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 341              		.loc 1 42 30 is_stmt 0 discriminator 1 view .LVU93
+ARM GAS  /tmp/cczX3azs.s 			page 8
+
+
+ 342 0020 03FB02FE 		mul	lr, r3, r2
+  42:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 343              		.loc 1 42 5 discriminator 1 view .LVU94
+ 344 0024 E645     		cmp	lr, ip
+ 345 0026 EFDC     		bgt	.L24
+ 346              	.LBE8:
+  44:../../../../src/math/utils_math.c ****     }
+  45:../../../../src/math/utils_math.c **** }
+ 347              		.loc 1 45 1 view .LVU95
+ 348 0028 5DF804FB 		ldr	pc, [sp], #4
+ 349              		.cfi_endproc
+ 350              	.LFE5:
+ 352              		.section	.text.matrix_factor_plus,"ax",%progbits
+ 353              		.align	1
+ 354              		.global	matrix_factor_plus
+ 355              		.syntax unified
+ 356              		.thumb
+ 357              		.thumb_func
+ 358              		.fpu fpv5-d16
+ 360              	matrix_factor_plus:
+ 361              	.LVL23:
+ 362              	.LFB6:
+  46:../../../../src/math/utils_math.c **** 
+  47:../../../../src/math/utils_math.c **** void matrix_factor_plus(float* matrix, int rows, int cols, float factor) {
+ 363              		.loc 1 47 74 is_stmt 1 view -0
+ 364              		.cfi_startproc
+ 365              		@ args = 0, pretend = 0, frame = 0
+ 366              		@ frame_needed = 0, uses_anonymous_args = 0
+ 367              		@ link register save eliminated.
+  48:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 368              		.loc 1 48 5 view .LVU97
+ 369              	.LBB9:
+ 370              		.loc 1 48 10 view .LVU98
+ 371              		.loc 1 48 14 is_stmt 0 view .LVU99
+ 372 0000 0023     		movs	r3, #0
+ 373              		.loc 1 48 5 view .LVU100
+ 374 0002 08E0     		b	.L27
+ 375              	.LVL24:
+ 376              	.L28:
+  49:../../../../src/math/utils_math.c ****         matrix[i] +=  factor;
+ 377              		.loc 1 49 9 is_stmt 1 discriminator 3 view .LVU101
+ 378              		.loc 1 49 19 is_stmt 0 discriminator 3 view .LVU102
+ 379 0004 00EB830C 		add	ip, r0, r3, lsl #2
+ 380 0008 DCED007A 		vldr.32	s15, [ip]
+ 381 000c 77EE807A 		vadd.f32	s15, s15, s0
+ 382 0010 CCED007A 		vstr.32	s15, [ip]
+  48:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 383              		.loc 1 48 38 is_stmt 1 discriminator 3 view .LVU103
+  48:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 384              		.loc 1 48 39 is_stmt 0 discriminator 3 view .LVU104
+ 385 0014 0133     		adds	r3, r3, #1
+ 386              	.LVL25:
+ 387              	.L27:
+  48:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 388              		.loc 1 48 21 is_stmt 1 discriminator 1 view .LVU105
+  48:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 389              		.loc 1 48 30 is_stmt 0 discriminator 1 view .LVU106
+ARM GAS  /tmp/cczX3azs.s 			page 9
+
+
+ 390 0016 02FB01FC 		mul	ip, r2, r1
+  48:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows * cols; i++) {
+ 391              		.loc 1 48 5 discriminator 1 view .LVU107
+ 392 001a 9C45     		cmp	ip, r3
+ 393 001c F2DC     		bgt	.L28
+ 394              	.LBE9:
+  50:../../../../src/math/utils_math.c ****     }
+  51:../../../../src/math/utils_math.c **** }
+ 395              		.loc 1 51 1 view .LVU108
+ 396 001e 7047     		bx	lr
+ 397              		.cfi_endproc
+ 398              	.LFE6:
+ 400              		.section	.text.matrix_multiply,"ax",%progbits
+ 401              		.align	1
+ 402              		.global	matrix_multiply
+ 403              		.syntax unified
+ 404              		.thumb
+ 405              		.thumb_func
+ 406              		.fpu fpv5-d16
+ 408              	matrix_multiply:
+ 409              	.LVL26:
+ 410              	.LFB7:
+  52:../../../../src/math/utils_math.c **** 
+  53:../../../../src/math/utils_math.c **** 
+  54:../../../../src/math/utils_math.c **** void matrix_multiply(const float *a, const float *b, float *result,
+  55:../../../../src/math/utils_math.c ****                      uint16_t rows_a, uint16_t cols_a, uint16_t cols_b)
+  56:../../../../src/math/utils_math.c **** {
+ 411              		.loc 1 56 1 is_stmt 1 view -0
+ 412              		.cfi_startproc
+ 413              		@ args = 8, pretend = 0, frame = 0
+ 414              		@ frame_needed = 0, uses_anonymous_args = 0
+ 415              		.loc 1 56 1 is_stmt 0 view .LVU110
+ 416 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 417              	.LCFI5:
+ 418              		.cfi_def_cfa_offset 20
+ 419              		.cfi_offset 4, -20
+ 420              		.cfi_offset 5, -16
+ 421              		.cfi_offset 6, -12
+ 422              		.cfi_offset 7, -8
+ 423              		.cfi_offset 14, -4
+ 424 0002 0546     		mov	r5, r0
+ 425 0004 0C46     		mov	r4, r1
+ 426 0006 1646     		mov	r6, r2
+ 427 0008 1F46     		mov	r7, r3
+ 428 000a BDF81410 		ldrh	r1, [sp, #20]
+ 429              	.LVL27:
+ 430              		.loc 1 56 1 view .LVU111
+ 431 000e BDF818C0 		ldrh	ip, [sp, #24]
+  57:../../../../src/math/utils_math.c ****     for (size_t row = 0; row < rows_a; row++) {
+ 432              		.loc 1 57 5 is_stmt 1 view .LVU112
+ 433              	.LBB10:
+ 434              		.loc 1 57 10 view .LVU113
+ 435              	.LVL28:
+ 436              		.loc 1 57 17 is_stmt 0 view .LVU114
+ 437 0012 4FF0000E 		mov	lr, #0
+ 438              		.loc 1 57 5 view .LVU115
+ 439 0016 21E0     		b	.L30
+ARM GAS  /tmp/cczX3azs.s 			page 10
+
+
+ 440              	.LVL29:
+ 441              	.L31:
+ 442              	.LBB11:
+ 443              	.LBB12:
+ 444              	.LBB13:
+  58:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_b; col++) {
+  59:../../../../src/math/utils_math.c ****             float sum = 0.0f;
+  60:../../../../src/math/utils_math.c ****             for (size_t k = 0; k < cols_a; k++) {
+  61:../../../../src/math/utils_math.c ****                 sum += a[row * cols_a + k] * b[k * cols_b + col];
+ 445              		.loc 1 61 17 is_stmt 1 discriminator 3 view .LVU116
+ 446              		.loc 1 61 39 is_stmt 0 discriminator 3 view .LVU117
+ 447 0018 0EFB0132 		mla	r2, lr, r1, r3
+ 448              		.loc 1 61 25 discriminator 3 view .LVU118
+ 449 001c 05EB8202 		add	r2, r5, r2, lsl #2
+ 450 0020 D2ED007A 		vldr.32	s15, [r2]
+ 451              		.loc 1 61 59 discriminator 3 view .LVU119
+ 452 0024 03FB0C02 		mla	r2, r3, ip, r0
+ 453              		.loc 1 61 47 discriminator 3 view .LVU120
+ 454 0028 04EB8202 		add	r2, r4, r2, lsl #2
+ 455 002c D2ED006A 		vldr.32	s13, [r2]
+ 456              		.loc 1 61 44 discriminator 3 view .LVU121
+ 457 0030 67EEA67A 		vmul.f32	s15, s15, s13
+ 458              		.loc 1 61 21 discriminator 3 view .LVU122
+ 459 0034 37EE277A 		vadd.f32	s14, s14, s15
+ 460              	.LVL30:
+  60:../../../../src/math/utils_math.c ****                 sum += a[row * cols_a + k] * b[k * cols_b + col];
+ 461              		.loc 1 60 44 is_stmt 1 discriminator 3 view .LVU123
+  60:../../../../src/math/utils_math.c ****                 sum += a[row * cols_a + k] * b[k * cols_b + col];
+ 462              		.loc 1 60 45 is_stmt 0 discriminator 3 view .LVU124
+ 463 0038 0133     		adds	r3, r3, #1
+ 464              	.LVL31:
+ 465              	.L32:
+  60:../../../../src/math/utils_math.c ****                 sum += a[row * cols_a + k] * b[k * cols_b + col];
+ 466              		.loc 1 60 32 is_stmt 1 discriminator 1 view .LVU125
+  60:../../../../src/math/utils_math.c ****                 sum += a[row * cols_a + k] * b[k * cols_b + col];
+ 467              		.loc 1 60 13 is_stmt 0 discriminator 1 view .LVU126
+ 468 003a 9942     		cmp	r1, r3
+ 469 003c ECD8     		bhi	.L31
+ 470              	.LBE13:
+  62:../../../../src/math/utils_math.c ****             }
+  63:../../../../src/math/utils_math.c ****             result[row * cols_b + col] = sum;
+ 471              		.loc 1 63 13 is_stmt 1 discriminator 2 view .LVU127
+ 472              		.loc 1 63 33 is_stmt 0 discriminator 2 view .LVU128
+ 473 003e 0EFB0C03 		mla	r3, lr, ip, r0
+ 474              	.LVL32:
+ 475              		.loc 1 63 19 discriminator 2 view .LVU129
+ 476 0042 06EB8303 		add	r3, r6, r3, lsl #2
+ 477              		.loc 1 63 40 discriminator 2 view .LVU130
+ 478 0046 83ED007A 		vstr.32	s14, [r3]
+ 479              	.LBE12:
+  58:../../../../src/math/utils_math.c ****             float sum = 0.0f;
+ 480              		.loc 1 58 44 is_stmt 1 discriminator 2 view .LVU131
+  58:../../../../src/math/utils_math.c ****             float sum = 0.0f;
+ 481              		.loc 1 58 47 is_stmt 0 discriminator 2 view .LVU132
+ 482 004a 0130     		adds	r0, r0, #1
+ 483              	.LVL33:
+ 484              	.L33:
+ARM GAS  /tmp/cczX3azs.s 			page 11
+
+
+  58:../../../../src/math/utils_math.c ****             float sum = 0.0f;
+ 485              		.loc 1 58 30 is_stmt 1 discriminator 1 view .LVU133
+  58:../../../../src/math/utils_math.c ****             float sum = 0.0f;
+ 486              		.loc 1 58 9 is_stmt 0 discriminator 1 view .LVU134
+ 487 004c 8445     		cmp	ip, r0
+ 488 004e 03D9     		bls	.L37
+ 489              	.LBB15:
+ 490              	.LBB14:
+  60:../../../../src/math/utils_math.c ****                 sum += a[row * cols_a + k] * b[k * cols_b + col];
+ 491              		.loc 1 60 25 view .LVU135
+ 492 0050 0023     		movs	r3, #0
+ 493              	.LBE14:
+  59:../../../../src/math/utils_math.c ****             for (size_t k = 0; k < cols_a; k++) {
+ 494              		.loc 1 59 19 view .LVU136
+ 495 0052 9FED057A 		vldr.32	s14, .L39
+ 496 0056 F0E7     		b	.L32
+ 497              	.L37:
+ 498              	.LBE15:
+ 499              	.LBE11:
+  57:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_b; col++) {
+ 500              		.loc 1 57 40 is_stmt 1 discriminator 2 view .LVU137
+  57:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_b; col++) {
+ 501              		.loc 1 57 43 is_stmt 0 discriminator 2 view .LVU138
+ 502 0058 0EF1010E 		add	lr, lr, #1
+ 503              	.LVL34:
+ 504              	.L30:
+  57:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_b; col++) {
+ 505              		.loc 1 57 26 is_stmt 1 discriminator 1 view .LVU139
+  57:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_b; col++) {
+ 506              		.loc 1 57 5 is_stmt 0 discriminator 1 view .LVU140
+ 507 005c 7745     		cmp	r7, lr
+ 508 005e 01D9     		bls	.L38
+ 509              	.LBB16:
+  58:../../../../src/math/utils_math.c ****             float sum = 0.0f;
+ 510              		.loc 1 58 21 view .LVU141
+ 511 0060 0020     		movs	r0, #0
+ 512 0062 F3E7     		b	.L33
+ 513              	.L38:
+ 514              	.LBE16:
+ 515              	.LBE10:
+  64:../../../../src/math/utils_math.c ****         }
+  65:../../../../src/math/utils_math.c ****     }
+  66:../../../../src/math/utils_math.c **** }
+ 516              		.loc 1 66 1 view .LVU142
+ 517 0064 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 518              	.LVL35:
+ 519              	.L40:
+ 520              		.loc 1 66 1 view .LVU143
+ 521 0066 00BF     		.align	2
+ 522              	.L39:
+ 523 0068 00000000 		.word	0
+ 524              		.cfi_endproc
+ 525              	.LFE7:
+ 527              		.section	.text.matrix_transpose,"ax",%progbits
+ 528              		.align	1
+ 529              		.global	matrix_transpose
+ 530              		.syntax unified
+ARM GAS  /tmp/cczX3azs.s 			page 12
+
+
+ 531              		.thumb
+ 532              		.thumb_func
+ 533              		.fpu fpv5-d16
+ 535              	matrix_transpose:
+ 536              	.LVL36:
+ 537              	.LFB8:
+  67:../../../../src/math/utils_math.c **** 
+  68:../../../../src/math/utils_math.c **** 
+  69:../../../../src/math/utils_math.c **** 
+  70:../../../../src/math/utils_math.c **** void matrix_transpose(float *input, float *output,
+  71:../../../../src/math/utils_math.c ****                             uint16_t rows_input, uint16_t cols_input)
+  72:../../../../src/math/utils_math.c **** {
+ 538              		.loc 1 72 1 is_stmt 1 view -0
+ 539              		.cfi_startproc
+ 540              		@ args = 0, pretend = 0, frame = 0
+ 541              		@ frame_needed = 0, uses_anonymous_args = 0
+ 542              		.loc 1 72 1 is_stmt 0 view .LVU145
+ 543 0000 30B5     		push	{r4, r5, lr}
+ 544              	.LCFI6:
+ 545              		.cfi_def_cfa_offset 12
+ 546              		.cfi_offset 4, -12
+ 547              		.cfi_offset 5, -8
+ 548              		.cfi_offset 14, -4
+ 549 0002 0446     		mov	r4, r0
+ 550 0004 0D46     		mov	r5, r1
+ 551 0006 1046     		mov	r0, r2
+ 552              	.LVL37:
+ 553              		.loc 1 72 1 view .LVU146
+ 554 0008 1946     		mov	r1, r3
+ 555              	.LVL38:
+  73:../../../../src/math/utils_math.c ****     for (size_t row = 0; row < rows_input; row++) {
+ 556              		.loc 1 73 5 is_stmt 1 view .LVU147
+ 557              	.LBB17:
+ 558              		.loc 1 73 10 view .LVU148
+ 559              		.loc 1 73 17 is_stmt 0 view .LVU149
+ 560 000a 0022     		movs	r2, #0
+ 561              	.LVL39:
+ 562              		.loc 1 73 5 view .LVU150
+ 563 000c 0FE0     		b	.L42
+ 564              	.LVL40:
+ 565              	.L43:
+ 566              	.LBB18:
+  74:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_input; col++) {
+  75:../../../../src/math/utils_math.c ****             output[col * rows_input + row] = input[row * cols_input + col];
+ 567              		.loc 1 75 13 is_stmt 1 discriminator 3 view .LVU151
+ 568              		.loc 1 75 69 is_stmt 0 discriminator 3 view .LVU152
+ 569 000e 02FB01C3 		mla	r3, r2, r1, ip
+ 570              		.loc 1 75 37 discriminator 3 view .LVU153
+ 571 0012 0CFB002E 		mla	lr, ip, r0, r2
+ 572              		.loc 1 75 19 discriminator 3 view .LVU154
+ 573 0016 05EB8E0E 		add	lr, r5, lr, lsl #2
+ 574              		.loc 1 75 51 discriminator 3 view .LVU155
+ 575 001a 04EB8303 		add	r3, r4, r3, lsl #2
+ 576 001e 1B68     		ldr	r3, [r3]	@ float
+ 577              		.loc 1 75 44 discriminator 3 view .LVU156
+ 578 0020 CEF80030 		str	r3, [lr]	@ float
+  74:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_input; col++) {
+ARM GAS  /tmp/cczX3azs.s 			page 13
+
+
+ 579              		.loc 1 74 48 is_stmt 1 discriminator 3 view .LVU157
+  74:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_input; col++) {
+ 580              		.loc 1 74 51 is_stmt 0 discriminator 3 view .LVU158
+ 581 0024 0CF1010C 		add	ip, ip, #1
+ 582              	.LVL41:
+ 583              	.L44:
+  74:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_input; col++) {
+ 584              		.loc 1 74 30 is_stmt 1 discriminator 1 view .LVU159
+  74:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_input; col++) {
+ 585              		.loc 1 74 9 is_stmt 0 discriminator 1 view .LVU160
+ 586 0028 6145     		cmp	r1, ip
+ 587 002a F0D8     		bhi	.L43
+ 588              	.LBE18:
+  73:../../../../src/math/utils_math.c ****     for (size_t row = 0; row < rows_input; row++) {
+ 589              		.loc 1 73 44 is_stmt 1 discriminator 2 view .LVU161
+  73:../../../../src/math/utils_math.c ****     for (size_t row = 0; row < rows_input; row++) {
+ 590              		.loc 1 73 47 is_stmt 0 discriminator 2 view .LVU162
+ 591 002c 0132     		adds	r2, r2, #1
+ 592              	.LVL42:
+ 593              	.L42:
+  73:../../../../src/math/utils_math.c ****     for (size_t row = 0; row < rows_input; row++) {
+ 594              		.loc 1 73 26 is_stmt 1 discriminator 1 view .LVU163
+  73:../../../../src/math/utils_math.c ****     for (size_t row = 0; row < rows_input; row++) {
+ 595              		.loc 1 73 5 is_stmt 0 discriminator 1 view .LVU164
+ 596 002e 9042     		cmp	r0, r2
+ 597 0030 02D9     		bls	.L47
+ 598              	.LBB19:
+  74:../../../../src/math/utils_math.c ****         for (size_t col = 0; col < cols_input; col++) {
+ 599              		.loc 1 74 21 view .LVU165
+ 600 0032 4FF0000C 		mov	ip, #0
+ 601 0036 F7E7     		b	.L44
+ 602              	.L47:
+ 603              	.LBE19:
+ 604              	.LBE17:
+  76:../../../../src/math/utils_math.c ****         }
+  77:../../../../src/math/utils_math.c ****     }
+  78:../../../../src/math/utils_math.c **** }
+ 605              		.loc 1 78 1 view .LVU166
+ 606 0038 30BD     		pop	{r4, r5, pc}
+ 607              		.loc 1 78 1 view .LVU167
+ 608              		.cfi_endproc
+ 609              	.LFE8:
+ 611              		.section	.text.difference_term_to_term,"ax",%progbits
+ 612              		.align	1
+ 613              		.global	difference_term_to_term
+ 614              		.syntax unified
+ 615              		.thumb
+ 616              		.thumb_func
+ 617              		.fpu fpv5-d16
+ 619              	difference_term_to_term:
+ 620              	.LVL43:
+ 621              	.LFB9:
+  79:../../../../src/math/utils_math.c **** 
+  80:../../../../src/math/utils_math.c **** void difference_term_to_term(float *a, float *b, float *result, int size) {
+ 622              		.loc 1 80 75 is_stmt 1 view -0
+ 623              		.cfi_startproc
+ 624              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  /tmp/cczX3azs.s 			page 14
+
+
+ 625              		@ frame_needed = 0, uses_anonymous_args = 0
+  81:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 626              		.loc 1 81 5 view .LVU169
+ 627              	.LBB20:
+ 628              		.loc 1 81 10 view .LVU170
+ 629              		.loc 1 81 14 is_stmt 0 view .LVU171
+ 630 0000 4FF0000C 		mov	ip, #0
+ 631              	.LVL44:
+ 632              		.loc 1 81 21 is_stmt 1 view .LVU172
+ 633              		.loc 1 81 5 is_stmt 0 view .LVU173
+ 634 0004 9C45     		cmp	ip, r3
+ 635 0006 14DA     		bge	.L54
+ 636              	.LBE20:
+  80:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 637              		.loc 1 80 75 view .LVU174
+ 638 0008 00B5     		push	{lr}
+ 639              	.LCFI7:
+ 640              		.cfi_def_cfa_offset 4
+ 641              		.cfi_offset 14, -4
+ 642              	.L50:
+ 643              	.LBB21:
+  82:../../../../src/math/utils_math.c ****         result[i] = a[i] - b[i];
+ 644              		.loc 1 82 9 is_stmt 1 discriminator 3 view .LVU175
+ 645              		.loc 1 82 22 is_stmt 0 discriminator 3 view .LVU176
+ 646 000a 00EB8C0E 		add	lr, r0, ip, lsl #2
+ 647 000e DEED007A 		vldr.32	s15, [lr]
+ 648              		.loc 1 82 29 discriminator 3 view .LVU177
+ 649 0012 01EB8C0E 		add	lr, r1, ip, lsl #2
+ 650 0016 9EED007A 		vldr.32	s14, [lr]
+ 651              		.loc 1 82 15 discriminator 3 view .LVU178
+ 652 001a 02EB8C0E 		add	lr, r2, ip, lsl #2
+ 653              		.loc 1 82 26 discriminator 3 view .LVU179
+ 654 001e 77EEC77A 		vsub.f32	s15, s15, s14
+ 655              		.loc 1 82 19 discriminator 3 view .LVU180
+ 656 0022 CEED007A 		vstr.32	s15, [lr]
+  81:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 657              		.loc 1 81 31 is_stmt 1 discriminator 3 view .LVU181
+  81:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 658              		.loc 1 81 32 is_stmt 0 discriminator 3 view .LVU182
+ 659 0026 0CF1010C 		add	ip, ip, #1
+ 660              	.LVL45:
+  81:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 661              		.loc 1 81 21 is_stmt 1 discriminator 3 view .LVU183
+  81:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 662              		.loc 1 81 5 is_stmt 0 discriminator 3 view .LVU184
+ 663 002a 9C45     		cmp	ip, r3
+ 664 002c EDDB     		blt	.L50
+ 665              	.LBE21:
+  83:../../../../src/math/utils_math.c ****     }
+  84:../../../../src/math/utils_math.c **** }
+ 666              		.loc 1 84 1 view .LVU185
+ 667 002e 5DF804FB 		ldr	pc, [sp], #4
+ 668              	.L54:
+ 669              	.LCFI8:
+ 670              		.cfi_def_cfa_offset 0
+ 671              		.cfi_restore 14
+ 672              		.loc 1 84 1 view .LVU186
+ARM GAS  /tmp/cczX3azs.s 			page 15
+
+
+ 673 0032 7047     		bx	lr
+ 674              		.cfi_endproc
+ 675              	.LFE9:
+ 677              		.section	.text.swap_rows,"ax",%progbits
+ 678              		.align	1
+ 679              		.global	swap_rows
+ 680              		.syntax unified
+ 681              		.thumb
+ 682              		.thumb_func
+ 683              		.fpu fpv5-d16
+ 685              	swap_rows:
+ 686              	.LVL46:
+ 687              	.LFB10:
+  85:../../../../src/math/utils_math.c **** 
+  86:../../../../src/math/utils_math.c **** void swap_rows(float *A, int row1, int row2, int n) {
+ 688              		.loc 1 86 53 is_stmt 1 view -0
+ 689              		.cfi_startproc
+ 690              		@ args = 0, pretend = 0, frame = 0
+ 691              		@ frame_needed = 0, uses_anonymous_args = 0
+  87:../../../../src/math/utils_math.c ****     for (int j = 0; j < n; j++) {
+ 692              		.loc 1 87 5 view .LVU188
+ 693              	.LBB22:
+ 694              		.loc 1 87 10 view .LVU189
+ 695              		.loc 1 87 14 is_stmt 0 view .LVU190
+ 696 0000 4FF0000C 		mov	ip, #0
+ 697              	.LVL47:
+ 698              		.loc 1 87 21 is_stmt 1 view .LVU191
+ 699              		.loc 1 87 5 is_stmt 0 view .LVU192
+ 700 0004 9C45     		cmp	ip, r3
+ 701 0006 15DA     		bge	.L61
+ 702              	.LBE22:
+  86:../../../../src/math/utils_math.c ****     for (int j = 0; j < n; j++) {
+ 703              		.loc 1 86 53 view .LVU193
+ 704 0008 10B5     		push	{r4, lr}
+ 705              	.LCFI9:
+ 706              		.cfi_def_cfa_offset 8
+ 707              		.cfi_offset 4, -8
+ 708              		.cfi_offset 14, -4
+ 709              	.L57:
+ 710              	.LBB24:
+ 711              	.LBB23:
+  88:../../../../src/math/utils_math.c ****         float tmp = A[row1 * n + j];
+ 712              		.loc 1 88 9 is_stmt 1 discriminator 3 view .LVU194
+ 713              		.loc 1 88 32 is_stmt 0 discriminator 3 view .LVU195
+ 714 000a 01FB03C4 		mla	r4, r1, r3, ip
+ 715              		.loc 1 88 22 discriminator 3 view .LVU196
+ 716 000e 00EB8404 		add	r4, r0, r4, lsl #2
+ 717              		.loc 1 88 15 discriminator 3 view .LVU197
+ 718 0012 D4ED007A 		vldr.32	s15, [r4]
+ 719              	.LVL48:
+  89:../../../../src/math/utils_math.c ****         A[row1 * n + j] = A[row2 * n + j];
+ 720              		.loc 1 89 9 is_stmt 1 discriminator 3 view .LVU198
+ 721              		.loc 1 89 38 is_stmt 0 discriminator 3 view .LVU199
+ 722 0016 02FB03CE 		mla	lr, r2, r3, ip
+ 723              		.loc 1 89 28 discriminator 3 view .LVU200
+ 724 001a 00EB8E0E 		add	lr, r0, lr, lsl #2
+ 725 001e 9EED007A 		vldr.32	s14, [lr]
+ARM GAS  /tmp/cczX3azs.s 			page 16
+
+
+ 726              		.loc 1 89 25 discriminator 3 view .LVU201
+ 727 0022 84ED007A 		vstr.32	s14, [r4]
+  90:../../../../src/math/utils_math.c ****         A[row2 * n + j] = tmp;
+ 728              		.loc 1 90 9 is_stmt 1 discriminator 3 view .LVU202
+ 729              		.loc 1 90 25 is_stmt 0 discriminator 3 view .LVU203
+ 730 0026 CEED007A 		vstr.32	s15, [lr]
+ 731              	.LBE23:
+  87:../../../../src/math/utils_math.c ****         float tmp = A[row1 * n + j];
+ 732              		.loc 1 87 28 is_stmt 1 discriminator 3 view .LVU204
+  87:../../../../src/math/utils_math.c ****         float tmp = A[row1 * n + j];
+ 733              		.loc 1 87 29 is_stmt 0 discriminator 3 view .LVU205
+ 734 002a 0CF1010C 		add	ip, ip, #1
+ 735              	.LVL49:
+  87:../../../../src/math/utils_math.c ****         float tmp = A[row1 * n + j];
+ 736              		.loc 1 87 21 is_stmt 1 discriminator 3 view .LVU206
+  87:../../../../src/math/utils_math.c ****         float tmp = A[row1 * n + j];
+ 737              		.loc 1 87 5 is_stmt 0 discriminator 3 view .LVU207
+ 738 002e 9C45     		cmp	ip, r3
+ 739 0030 EBDB     		blt	.L57
+ 740              	.LBE24:
+  91:../../../../src/math/utils_math.c ****     }
+  92:../../../../src/math/utils_math.c **** }
+ 741              		.loc 1 92 1 view .LVU208
+ 742 0032 10BD     		pop	{r4, pc}
+ 743              	.LVL50:
+ 744              	.L61:
+ 745              	.LCFI10:
+ 746              		.cfi_def_cfa_offset 0
+ 747              		.cfi_restore 4
+ 748              		.cfi_restore 14
+ 749              		.loc 1 92 1 view .LVU209
+ 750 0034 7047     		bx	lr
+ 751              		.cfi_endproc
+ 752              	.LFE10:
+ 754              		.section	.text.forward_substitution,"ax",%progbits
+ 755              		.align	1
+ 756              		.global	forward_substitution
+ 757              		.syntax unified
+ 758              		.thumb
+ 759              		.thumb_func
+ 760              		.fpu fpv5-d16
+ 762              	forward_substitution:
+ 763              	.LVL51:
+ 764              	.LFB11:
+  93:../../../../src/math/utils_math.c **** void forward_substitution(float *LU, float *b, float *y, int n) {
+ 765              		.loc 1 93 65 is_stmt 1 view -0
+ 766              		.cfi_startproc
+ 767              		@ args = 0, pretend = 0, frame = 0
+ 768              		@ frame_needed = 0, uses_anonymous_args = 0
+ 769              		.loc 1 93 65 is_stmt 0 view .LVU211
+ 770 0000 30B5     		push	{r4, r5, lr}
+ 771              	.LCFI11:
+ 772              		.cfi_def_cfa_offset 12
+ 773              		.cfi_offset 4, -12
+ 774              		.cfi_offset 5, -8
+ 775              		.cfi_offset 14, -4
+ 776 0002 0446     		mov	r4, r0
+ARM GAS  /tmp/cczX3azs.s 			page 17
+
+
+ 777 0004 0D46     		mov	r5, r1
+ 778 0006 1046     		mov	r0, r2
+ 779              	.LVL52:
+ 780              		.loc 1 93 65 view .LVU212
+ 781 0008 1946     		mov	r1, r3
+ 782              	.LVL53:
+  94:../../../../src/math/utils_math.c ****     for (int i = 0; i < n; i++) {
+ 783              		.loc 1 94 5 is_stmt 1 view .LVU213
+ 784              	.LBB25:
+ 785              		.loc 1 94 10 view .LVU214
+ 786              		.loc 1 94 14 is_stmt 0 view .LVU215
+ 787 000a 0023     		movs	r3, #0
+ 788              	.LVL54:
+ 789              		.loc 1 94 5 view .LVU216
+ 790 000c 16E0     		b	.L63
+ 791              	.LVL55:
+ 792              	.L65:
+ 793              	.LBB26:
+  95:../../../../src/math/utils_math.c ****         y[i] = b[i];
+  96:../../../../src/math/utils_math.c ****         for (int j = 0; j < i; j++) {
+  97:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 794              		.loc 1 97 13 is_stmt 1 discriminator 3 view .LVU217
+ 795              		.loc 1 97 30 is_stmt 0 discriminator 3 view .LVU218
+ 796 000e 01FB03CE 		mla	lr, r1, r3, ip
+ 797              		.loc 1 97 23 discriminator 3 view .LVU219
+ 798 0012 04EB8E0E 		add	lr, r4, lr, lsl #2
+ 799 0016 DEED007A 		vldr.32	s15, [lr]
+ 800              		.loc 1 97 38 discriminator 3 view .LVU220
+ 801 001a 00EB8C0E 		add	lr, r0, ip, lsl #2
+ 802 001e 9EED007A 		vldr.32	s14, [lr]
+ 803              		.loc 1 97 35 discriminator 3 view .LVU221
+ 804 0022 27EE877A 		vmul.f32	s14, s15, s14
+ 805              		.loc 1 97 18 discriminator 3 view .LVU222
+ 806 0026 D2ED007A 		vldr.32	s15, [r2]
+ 807 002a 77EEC77A 		vsub.f32	s15, s15, s14
+ 808 002e C2ED007A 		vstr.32	s15, [r2]
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 809              		.loc 1 96 32 is_stmt 1 discriminator 3 view .LVU223
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 810              		.loc 1 96 33 is_stmt 0 discriminator 3 view .LVU224
+ 811 0032 0CF1010C 		add	ip, ip, #1
+ 812              	.LVL56:
+ 813              	.L64:
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 814              		.loc 1 96 25 is_stmt 1 discriminator 1 view .LVU225
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 815              		.loc 1 96 9 is_stmt 0 discriminator 1 view .LVU226
+ 816 0036 6345     		cmp	r3, ip
+ 817 0038 E9DC     		bgt	.L65
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 818              		.loc 1 96 9 discriminator 1 view .LVU227
+ 819              	.LBE26:
+  94:../../../../src/math/utils_math.c ****     for (int i = 0; i < n; i++) {
+ 820              		.loc 1 94 28 is_stmt 1 discriminator 2 view .LVU228
+  94:../../../../src/math/utils_math.c ****     for (int i = 0; i < n; i++) {
+ 821              		.loc 1 94 29 is_stmt 0 discriminator 2 view .LVU229
+ 822 003a 0133     		adds	r3, r3, #1
+ARM GAS  /tmp/cczX3azs.s 			page 18
+
+
+ 823              	.LVL57:
+ 824              	.L63:
+  94:../../../../src/math/utils_math.c ****     for (int i = 0; i < n; i++) {
+ 825              		.loc 1 94 21 is_stmt 1 discriminator 1 view .LVU230
+  94:../../../../src/math/utils_math.c ****     for (int i = 0; i < n; i++) {
+ 826              		.loc 1 94 5 is_stmt 0 discriminator 1 view .LVU231
+ 827 003c 8B42     		cmp	r3, r1
+ 828 003e 0ADA     		bge	.L68
+  95:../../../../src/math/utils_math.c ****         y[i] = b[i];
+ 829              		.loc 1 95 9 is_stmt 1 view .LVU232
+  95:../../../../src/math/utils_math.c ****         y[i] = b[i];
+ 830              		.loc 1 95 10 is_stmt 0 view .LVU233
+ 831 0040 00EB8302 		add	r2, r0, r3, lsl #2
+  95:../../../../src/math/utils_math.c ****         y[i] = b[i];
+ 832              		.loc 1 95 17 view .LVU234
+ 833 0044 05EB830C 		add	ip, r5, r3, lsl #2
+ 834 0048 DCF800C0 		ldr	ip, [ip]	@ float
+  95:../../../../src/math/utils_math.c ****         y[i] = b[i];
+ 835              		.loc 1 95 14 view .LVU235
+ 836 004c C2F800C0 		str	ip, [r2]	@ float
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 837              		.loc 1 96 9 is_stmt 1 view .LVU236
+ 838              	.LBB27:
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 839              		.loc 1 96 14 view .LVU237
+ 840              	.LVL58:
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 841              		.loc 1 96 18 is_stmt 0 view .LVU238
+ 842 0050 4FF0000C 		mov	ip, #0
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 843              		.loc 1 96 9 view .LVU239
+ 844 0054 EFE7     		b	.L64
+ 845              	.LVL59:
+ 846              	.L68:
+  96:../../../../src/math/utils_math.c ****             y[i] -= LU[i * n + j] * y[j];
+ 847              		.loc 1 96 9 view .LVU240
+ 848              	.LBE27:
+ 849              	.LBE25:
+  98:../../../../src/math/utils_math.c ****         }
+  99:../../../../src/math/utils_math.c ****     }
+ 100:../../../../src/math/utils_math.c **** }
+ 850              		.loc 1 100 1 view .LVU241
+ 851 0056 30BD     		pop	{r4, r5, pc}
+ 852              		.loc 1 100 1 view .LVU242
+ 853              		.cfi_endproc
+ 854              	.LFE11:
+ 856              		.section	.text.backward_substitution,"ax",%progbits
+ 857              		.align	1
+ 858              		.global	backward_substitution
+ 859              		.syntax unified
+ 860              		.thumb
+ 861              		.thumb_func
+ 862              		.fpu fpv5-d16
+ 864              	backward_substitution:
+ 865              	.LVL60:
+ 866              	.LFB12:
+ 101:../../../../src/math/utils_math.c **** void backward_substitution(float *LU, float *y, float *x, int n) {
+ARM GAS  /tmp/cczX3azs.s 			page 19
+
+
+ 867              		.loc 1 101 66 is_stmt 1 view -0
+ 868              		.cfi_startproc
+ 869              		@ args = 0, pretend = 0, frame = 0
+ 870              		@ frame_needed = 0, uses_anonymous_args = 0
+ 871              		.loc 1 101 66 is_stmt 0 view .LVU244
+ 872 0000 30B5     		push	{r4, r5, lr}
+ 873              	.LCFI12:
+ 874              		.cfi_def_cfa_offset 12
+ 875              		.cfi_offset 4, -12
+ 876              		.cfi_offset 5, -8
+ 877              		.cfi_offset 14, -4
+ 878 0002 0446     		mov	r4, r0
+ 879 0004 0D46     		mov	r5, r1
+ 880 0006 1046     		mov	r0, r2
+ 881              	.LVL61:
+ 882              		.loc 1 101 66 view .LVU245
+ 883 0008 1A46     		mov	r2, r3
+ 884              	.LVL62:
+ 102:../../../../src/math/utils_math.c ****     for (int i = n - 1; i >= 0; i--) {
+ 885              		.loc 1 102 5 is_stmt 1 view .LVU246
+ 886              	.LBB28:
+ 887              		.loc 1 102 10 view .LVU247
+ 888              		.loc 1 102 14 is_stmt 0 view .LVU248
+ 889 000a 591E     		subs	r1, r3, #1
+ 890              	.LVL63:
+ 891              		.loc 1 102 5 view .LVU249
+ 892 000c 22E0     		b	.L70
+ 893              	.LVL64:
+ 894              	.L72:
+ 895              	.LBB29:
+ 103:../../../../src/math/utils_math.c ****         x[i] = y[i];
+ 104:../../../../src/math/utils_math.c ****         for (int j = i + 1; j < n; j++) {
+ 105:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 896              		.loc 1 105 13 is_stmt 1 discriminator 3 view .LVU250
+ 897              		.loc 1 105 30 is_stmt 0 discriminator 3 view .LVU251
+ 898 000e 02FB01CE 		mla	lr, r2, r1, ip
+ 899              		.loc 1 105 23 discriminator 3 view .LVU252
+ 900 0012 04EB8E0E 		add	lr, r4, lr, lsl #2
+ 901 0016 DEED007A 		vldr.32	s15, [lr]
+ 902              		.loc 1 105 38 discriminator 3 view .LVU253
+ 903 001a 00EB8C0E 		add	lr, r0, ip, lsl #2
+ 904 001e 9EED007A 		vldr.32	s14, [lr]
+ 905              		.loc 1 105 35 discriminator 3 view .LVU254
+ 906 0022 27EE877A 		vmul.f32	s14, s15, s14
+ 907              		.loc 1 105 18 discriminator 3 view .LVU255
+ 908 0026 D3ED007A 		vldr.32	s15, [r3]
+ 909 002a 77EEC77A 		vsub.f32	s15, s15, s14
+ 910 002e C3ED007A 		vstr.32	s15, [r3]
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 911              		.loc 1 104 36 is_stmt 1 discriminator 3 view .LVU256
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 912              		.loc 1 104 37 is_stmt 0 discriminator 3 view .LVU257
+ 913 0032 0CF1010C 		add	ip, ip, #1
+ 914              	.LVL65:
+ 915              	.L71:
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 916              		.loc 1 104 29 is_stmt 1 discriminator 1 view .LVU258
+ARM GAS  /tmp/cczX3azs.s 			page 20
+
+
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 917              		.loc 1 104 9 is_stmt 0 discriminator 1 view .LVU259
+ 918 0036 9445     		cmp	ip, r2
+ 919 0038 E9DB     		blt	.L72
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 920              		.loc 1 104 9 discriminator 1 view .LVU260
+ 921              	.LBE29:
+ 106:../../../../src/math/utils_math.c ****         }
+ 107:../../../../src/math/utils_math.c ****         x[i] /= LU[i * n + i];
+ 922              		.loc 1 107 9 is_stmt 1 discriminator 2 view .LVU261
+ 923              		.loc 1 107 26 is_stmt 0 discriminator 2 view .LVU262
+ 924 003a 02FB011C 		mla	ip, r2, r1, r1
+ 925              	.LVL66:
+ 926              		.loc 1 107 19 discriminator 2 view .LVU263
+ 927 003e 04EB8C0C 		add	ip, r4, ip, lsl #2
+ 928 0042 9CED007A 		vldr.32	s14, [ip]
+ 929              		.loc 1 107 14 discriminator 2 view .LVU264
+ 930 0046 D3ED006A 		vldr.32	s13, [r3]
+ 931 004a C6EE877A 		vdiv.f32	s15, s13, s14
+ 932 004e C3ED007A 		vstr.32	s15, [r3]
+ 102:../../../../src/math/utils_math.c ****         x[i] = y[i];
+ 933              		.loc 1 102 33 is_stmt 1 discriminator 2 view .LVU265
+ 102:../../../../src/math/utils_math.c ****         x[i] = y[i];
+ 934              		.loc 1 102 34 is_stmt 0 discriminator 2 view .LVU266
+ 935 0052 0139     		subs	r1, r1, #1
+ 936              	.LVL67:
+ 937              	.L70:
+ 102:../../../../src/math/utils_math.c ****         x[i] = y[i];
+ 938              		.loc 1 102 25 is_stmt 1 discriminator 1 view .LVU267
+ 102:../../../../src/math/utils_math.c ****         x[i] = y[i];
+ 939              		.loc 1 102 5 is_stmt 0 discriminator 1 view .LVU268
+ 940 0054 0029     		cmp	r1, #0
+ 941 0056 0ADB     		blt	.L75
+ 103:../../../../src/math/utils_math.c ****         for (int j = i + 1; j < n; j++) {
+ 942              		.loc 1 103 9 is_stmt 1 view .LVU269
+ 103:../../../../src/math/utils_math.c ****         for (int j = i + 1; j < n; j++) {
+ 943              		.loc 1 103 10 is_stmt 0 view .LVU270
+ 944 0058 00EB8103 		add	r3, r0, r1, lsl #2
+ 103:../../../../src/math/utils_math.c ****         for (int j = i + 1; j < n; j++) {
+ 945              		.loc 1 103 17 view .LVU271
+ 946 005c 05EB810C 		add	ip, r5, r1, lsl #2
+ 947 0060 DCF800C0 		ldr	ip, [ip]	@ float
+ 103:../../../../src/math/utils_math.c ****         for (int j = i + 1; j < n; j++) {
+ 948              		.loc 1 103 14 view .LVU272
+ 949 0064 C3F800C0 		str	ip, [r3]	@ float
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 950              		.loc 1 104 9 is_stmt 1 view .LVU273
+ 951              	.LBB30:
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 952              		.loc 1 104 14 view .LVU274
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 953              		.loc 1 104 18 is_stmt 0 view .LVU275
+ 954 0068 01F1010C 		add	ip, r1, #1
+ 955              	.LVL68:
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 956              		.loc 1 104 9 view .LVU276
+ 957 006c E3E7     		b	.L71
+ARM GAS  /tmp/cczX3azs.s 			page 21
+
+
+ 958              	.LVL69:
+ 959              	.L75:
+ 104:../../../../src/math/utils_math.c ****             x[i] -= LU[i * n + j] * x[j];
+ 960              		.loc 1 104 9 view .LVU277
+ 961              	.LBE30:
+ 962              	.LBE28:
+ 108:../../../../src/math/utils_math.c ****     }
+ 109:../../../../src/math/utils_math.c **** }
+ 963              		.loc 1 109 1 view .LVU278
+ 964 006e 30BD     		pop	{r4, r5, pc}
+ 965              		.loc 1 109 1 view .LVU279
+ 966              		.cfi_endproc
+ 967              	.LFE12:
+ 969              		.section	.text.matrix_inverse,"ax",%progbits
+ 970              		.align	1
+ 971              		.global	matrix_inverse
+ 972              		.syntax unified
+ 973              		.thumb
+ 974              		.thumb_func
+ 975              		.fpu fpv5-d16
+ 977              	matrix_inverse:
+ 978              	.LVL70:
+ 979              	.LFB13:
+ 110:../../../../src/math/utils_math.c **** int matrix_inverse(float *A, float *A_inv, int n)
+ 111:../../../../src/math/utils_math.c **** {
+ 980              		.loc 1 111 1 is_stmt 1 view -0
+ 981              		.cfi_startproc
+ 982              		@ args = 0, pretend = 0, frame = 240
+ 983              		@ frame_needed = 0, uses_anonymous_args = 0
+ 984              		.loc 1 111 1 is_stmt 0 view .LVU281
+ 985 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 986              	.LCFI13:
+ 987              		.cfi_def_cfa_offset 24
+ 988              		.cfi_offset 4, -24
+ 989              		.cfi_offset 5, -20
+ 990              		.cfi_offset 6, -16
+ 991              		.cfi_offset 7, -12
+ 992              		.cfi_offset 8, -8
+ 993              		.cfi_offset 14, -4
+ 994 0004 BCB0     		sub	sp, sp, #240
+ 995              	.LCFI14:
+ 996              		.cfi_def_cfa_offset 264
+ 997 0006 0446     		mov	r4, r0
+ 998 0008 8E46     		mov	lr, r1
+ 999 000a 1046     		mov	r0, r2
+ 1000              	.LVL71:
+ 112:../../../../src/math/utils_math.c ****     // NOTE:
+ 113:../../../../src/math/utils_math.c ****     // optimized for small matrices (<= 6x6)
+ 114:../../../../src/math/utils_math.c ****     // no dynamic allocation
+ 115:../../../../src/math/utils_math.c ****     // suitable for STM32 realtime
+ 116:../../../../src/math/utils_math.c **** 
+ 117:../../../../src/math/utils_math.c ****     float LU[36];
+ 1001              		.loc 1 117 5 is_stmt 1 view .LVU282
+ 118:../../../../src/math/utils_math.c ****     int P[6];
+ 1002              		.loc 1 118 5 view .LVU283
+ 119:../../../../src/math/utils_math.c **** 
+ 120:../../../../src/math/utils_math.c ****     float b[6];
+ARM GAS  /tmp/cczX3azs.s 			page 22
+
+
+ 1003              		.loc 1 120 5 view .LVU284
+ 121:../../../../src/math/utils_math.c ****     float y[6];
+ 1004              		.loc 1 121 5 view .LVU285
+ 122:../../../../src/math/utils_math.c ****     float x[6];
+ 1005              		.loc 1 122 5 view .LVU286
+ 123:../../../../src/math/utils_math.c **** 
+ 124:../../../../src/math/utils_math.c ****     // Copy A -> LU
+ 125:../../../../src/math/utils_math.c ****     for (int i = 0; i < n * n; i++) {
+ 1006              		.loc 1 125 5 view .LVU287
+ 1007              	.LBB31:
+ 1008              		.loc 1 125 10 view .LVU288
+ 1009              		.loc 1 125 14 is_stmt 0 view .LVU289
+ 1010 000c 0023     		movs	r3, #0
+ 1011              		.loc 1 125 5 view .LVU290
+ 1012 000e 08E0     		b	.L77
+ 1013              	.LVL72:
+ 1014              	.L78:
+ 126:../../../../src/math/utils_math.c ****         LU[i] = A[i];
+ 1015              		.loc 1 126 9 is_stmt 1 discriminator 3 view .LVU291
+ 1016              		.loc 1 126 18 is_stmt 0 discriminator 3 view .LVU292
+ 1017 0010 04EB8302 		add	r2, r4, r3, lsl #2
+ 1018 0014 1168     		ldr	r1, [r2]	@ float
+ 1019              		.loc 1 126 15 discriminator 3 view .LVU293
+ 1020 0016 3CAA     		add	r2, sp, #240
+ 1021 0018 02EB8302 		add	r2, r2, r3, lsl #2
+ 1022 001c 42F8901C 		str	r1, [r2, #-144]	@ float
+ 125:../../../../src/math/utils_math.c ****         LU[i] = A[i];
+ 1023              		.loc 1 125 32 is_stmt 1 discriminator 3 view .LVU294
+ 125:../../../../src/math/utils_math.c ****         LU[i] = A[i];
+ 1024              		.loc 1 125 33 is_stmt 0 discriminator 3 view .LVU295
+ 1025 0020 0133     		adds	r3, r3, #1
+ 1026              	.LVL73:
+ 1027              	.L77:
+ 125:../../../../src/math/utils_math.c ****         LU[i] = A[i];
+ 1028              		.loc 1 125 21 is_stmt 1 discriminator 1 view .LVU296
+ 125:../../../../src/math/utils_math.c ****         LU[i] = A[i];
+ 1029              		.loc 1 125 27 is_stmt 0 discriminator 1 view .LVU297
+ 1030 0022 00FB00F2 		mul	r2, r0, r0
+ 125:../../../../src/math/utils_math.c ****         LU[i] = A[i];
+ 1031              		.loc 1 125 5 discriminator 1 view .LVU298
+ 1032 0026 9A42     		cmp	r2, r3
+ 1033 0028 F2DC     		bgt	.L78
+ 1034              	.LBE31:
+ 1035              	.LBB32:
+ 127:../../../../src/math/utils_math.c ****     }
+ 128:../../../../src/math/utils_math.c **** 
+ 129:../../../../src/math/utils_math.c ****     // Initialize permutation
+ 130:../../../../src/math/utils_math.c ****     for (int i = 0; i < n; i++) {
+ 1036              		.loc 1 130 14 view .LVU299
+ 1037 002a 0023     		movs	r3, #0
+ 1038              	.LVL74:
+ 1039              		.loc 1 130 14 view .LVU300
+ 1040 002c 05E0     		b	.L79
+ 1041              	.LVL75:
+ 1042              	.L80:
+ 131:../../../../src/math/utils_math.c ****         P[i] = i;
+ 1043              		.loc 1 131 9 is_stmt 1 discriminator 3 view .LVU301
+ARM GAS  /tmp/cczX3azs.s 			page 23
+
+
+ 1044              		.loc 1 131 14 is_stmt 0 discriminator 3 view .LVU302
+ 1045 002e 3CAA     		add	r2, sp, #240
+ 1046 0030 02EB8302 		add	r2, r2, r3, lsl #2
+ 1047 0034 42F8A83C 		str	r3, [r2, #-168]
+ 130:../../../../src/math/utils_math.c ****         P[i] = i;
+ 1048              		.loc 1 130 28 is_stmt 1 discriminator 3 view .LVU303
+ 130:../../../../src/math/utils_math.c ****         P[i] = i;
+ 1049              		.loc 1 130 29 is_stmt 0 discriminator 3 view .LVU304
+ 1050 0038 0133     		adds	r3, r3, #1
+ 1051              	.LVL76:
+ 1052              	.L79:
+ 130:../../../../src/math/utils_math.c ****         P[i] = i;
+ 1053              		.loc 1 130 21 is_stmt 1 discriminator 1 view .LVU305
+ 130:../../../../src/math/utils_math.c ****         P[i] = i;
+ 1054              		.loc 1 130 5 is_stmt 0 discriminator 1 view .LVU306
+ 1055 003a 8342     		cmp	r3, r0
+ 1056 003c F7DB     		blt	.L80
+ 1057              	.LBE32:
+ 1058              	.LBB33:
+ 132:../../../../src/math/utils_math.c ****     }
+ 133:../../../../src/math/utils_math.c **** 
+ 134:../../../../src/math/utils_math.c ****     // LU decomposition with partial pivoting
+ 135:../../../../src/math/utils_math.c ****     for (int k = 0; k < n; k++) {
+ 1059              		.loc 1 135 14 view .LVU307
+ 1060 003e 0025     		movs	r5, #0
+ 1061 0040 79E0     		b	.L81
+ 1062              	.LVL77:
+ 1063              	.L83:
+ 1064              	.LBB34:
+ 1065              	.LBB35:
+ 136:../../../../src/math/utils_math.c **** 
+ 137:../../../../src/math/utils_math.c ****         int pivot = k;
+ 138:../../../../src/math/utils_math.c ****         float max_val = fabsf(LU[k * n + k]);
+ 139:../../../../src/math/utils_math.c **** 
+ 140:../../../../src/math/utils_math.c ****         // Find pivot
+ 141:../../../../src/math/utils_math.c ****         for (int i = k + 1; i < n; i++) {
+ 1066              		.loc 1 141 36 is_stmt 1 discriminator 2 view .LVU308
+ 1067              		.loc 1 141 37 is_stmt 0 discriminator 2 view .LVU309
+ 1068 0042 0133     		adds	r3, r3, #1
+ 1069              	.LVL78:
+ 1070              	.L82:
+ 1071              		.loc 1 141 29 is_stmt 1 discriminator 1 view .LVU310
+ 1072              		.loc 1 141 9 is_stmt 0 discriminator 1 view .LVU311
+ 1073 0044 8342     		cmp	r3, r0
+ 1074 0046 11DA     		bge	.L114
+ 1075              	.LBB36:
+ 142:../../../../src/math/utils_math.c **** 
+ 143:../../../../src/math/utils_math.c ****             float val = fabsf(LU[i * n + k]);
+ 1076              		.loc 1 143 13 is_stmt 1 view .LVU312
+ 1077              		.loc 1 143 40 is_stmt 0 view .LVU313
+ 1078 0048 00FB0352 		mla	r2, r0, r3, r5
+ 1079              		.loc 1 143 33 view .LVU314
+ 1080 004c 3CA9     		add	r1, sp, #240
+ 1081 004e 01EB8202 		add	r2, r1, r2, lsl #2
+ 1082 0052 52ED247A 		vldr.32	s15, [r2, #-144]
+ 1083              		.loc 1 143 19 view .LVU315
+ 1084 0056 F0EEE77A 		vabs.f32	s15, s15
+ARM GAS  /tmp/cczX3azs.s 			page 24
+
+
+ 1085              	.LVL79:
+ 144:../../../../src/math/utils_math.c **** 
+ 145:../../../../src/math/utils_math.c ****             if (val > max_val) {
+ 1086              		.loc 1 145 13 is_stmt 1 view .LVU316
+ 1087              		.loc 1 145 16 is_stmt 0 view .LVU317
+ 1088 005a B4EEE77A 		vcmpe.f32	s14, s15
+ 1089 005e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1090 0062 EED5     		bpl	.L83
+ 146:../../../../src/math/utils_math.c ****                 max_val = val;
+ 1091              		.loc 1 146 25 view .LVU318
+ 1092 0064 B0EE677A 		vmov.f32	s14, s15
+ 1093              	.LVL80:
+ 147:../../../../src/math/utils_math.c ****                 pivot = i;
+ 1094              		.loc 1 147 23 view .LVU319
+ 1095 0068 1F46     		mov	r7, r3
+ 1096              	.LVL81:
+ 1097              		.loc 1 147 23 view .LVU320
+ 1098 006a EAE7     		b	.L83
+ 1099              	.LVL82:
+ 1100              	.L114:
+ 1101              		.loc 1 147 23 view .LVU321
+ 1102              	.LBE36:
+ 1103              	.LBE35:
+ 148:../../../../src/math/utils_math.c ****             }
+ 149:../../../../src/math/utils_math.c ****         }
+ 150:../../../../src/math/utils_math.c **** 
+ 151:../../../../src/math/utils_math.c ****         // Singular check
+ 152:../../../../src/math/utils_math.c ****         if (max_val < EPSILON) {
+ 1104              		.loc 1 152 9 is_stmt 1 view .LVU322
+ 1105              		.loc 1 152 21 is_stmt 0 view .LVU323
+ 1106 006c B7EEC77A 		vcvt.f64.f32	d7, s14
+ 1107              	.LVL83:
+ 1108              		.loc 1 152 12 view .LVU324
+ 1109 0070 9FED796B 		vldr.64	d6, .L123
+ 1110 0074 B4EEC67B 		vcmpe.f64	d7, d6
+ 1111 0078 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1112 007c 00F1E780 		bmi	.L109
+ 153:../../../../src/math/utils_math.c ****             return 0;
+ 154:../../../../src/math/utils_math.c ****         }
+ 155:../../../../src/math/utils_math.c **** 
+ 156:../../../../src/math/utils_math.c ****         // Row swap
+ 157:../../../../src/math/utils_math.c ****         if (pivot != k) {
+ 1113              		.loc 1 157 9 is_stmt 1 view .LVU325
+ 1114              		.loc 1 157 12 is_stmt 0 view .LVU326
+ 1115 0080 BD42     		cmp	r5, r7
+ 1116 0082 2DD1     		bne	.L115
+ 1117              	.LVL84:
+ 1118              	.L87:
+ 158:../../../../src/math/utils_math.c **** 
+ 159:../../../../src/math/utils_math.c ****             for (int j = 0; j < n; j++) {
+ 160:../../../../src/math/utils_math.c **** 
+ 161:../../../../src/math/utils_math.c ****                 float tmp = LU[k * n + j];
+ 162:../../../../src/math/utils_math.c ****                 LU[k * n + j] = LU[pivot * n + j];
+ 163:../../../../src/math/utils_math.c ****                 LU[pivot * n + j] = tmp;
+ 164:../../../../src/math/utils_math.c ****             }
+ 165:../../../../src/math/utils_math.c **** 
+ 166:../../../../src/math/utils_math.c ****             int tmpP = P[k];
+ARM GAS  /tmp/cczX3azs.s 			page 25
+
+
+ 167:../../../../src/math/utils_math.c ****             P[k] = P[pivot];
+ 168:../../../../src/math/utils_math.c ****             P[pivot] = tmpP;
+ 169:../../../../src/math/utils_math.c ****         }
+ 170:../../../../src/math/utils_math.c **** 
+ 171:../../../../src/math/utils_math.c ****         // Elimination
+ 172:../../../../src/math/utils_math.c ****         float pivot_inv = 1.0f / LU[k * n + k];
+ 1119              		.loc 1 172 9 is_stmt 1 view .LVU327
+ 1120              		.loc 1 172 36 is_stmt 0 view .LVU328
+ 1121 0084 3CAB     		add	r3, sp, #240
+ 1122 0086 03EB8C0C 		add	ip, r3, ip, lsl #2
+ 1123 008a 5CED247A 		vldr.32	s15, [ip, #-144]
+ 1124              		.loc 1 172 15 view .LVU329
+ 1125 008e B7EE007A 		vmov.f32	s14, #1.0e+0
+ 1126 0092 87EE276A 		vdiv.f32	s12, s14, s15
+ 1127              	.LVL85:
+ 173:../../../../src/math/utils_math.c **** 
+ 174:../../../../src/math/utils_math.c ****         for (int i = k + 1; i < n; i++) {
+ 1128              		.loc 1 174 9 is_stmt 1 view .LVU330
+ 1129              	.LBB37:
+ 1130              		.loc 1 174 14 view .LVU331
+ 1131              		.loc 1 174 18 is_stmt 0 view .LVU332
+ 1132 0096 3746     		mov	r7, r6
+ 1133              		.loc 1 174 9 view .LVU333
+ 1134 0098 3BE0     		b	.L89
+ 1135              	.LVL86:
+ 1136              	.L88:
+ 1137              		.loc 1 174 9 view .LVU334
+ 1138              	.LBE37:
+ 1139              	.LBB42:
+ 1140              	.LBB43:
+ 1141              	.LBB44:
+ 161:../../../../src/math/utils_math.c ****                 LU[k * n + j] = LU[pivot * n + j];
+ 1142              		.loc 1 161 17 is_stmt 1 discriminator 3 view .LVU335
+ 161:../../../../src/math/utils_math.c ****                 LU[k * n + j] = LU[pivot * n + j];
+ 1143              		.loc 1 161 38 is_stmt 0 discriminator 3 view .LVU336
+ 1144 009a E118     		adds	r1, r4, r3
+ 161:../../../../src/math/utils_math.c ****                 LU[k * n + j] = LU[pivot * n + j];
+ 1145              		.loc 1 161 23 discriminator 3 view .LVU337
+ 1146 009c 3CAA     		add	r2, sp, #240
+ 1147 009e 02EB8101 		add	r1, r2, r1, lsl #2
+ 1148 00a2 51ED247A 		vldr.32	s15, [r1, #-144]
+ 1149              	.LVL87:
+ 162:../../../../src/math/utils_math.c ****                 LU[pivot * n + j] = tmp;
+ 1150              		.loc 1 162 17 is_stmt 1 discriminator 3 view .LVU338
+ 162:../../../../src/math/utils_math.c ****                 LU[pivot * n + j] = tmp;
+ 1151              		.loc 1 162 46 is_stmt 0 discriminator 3 view .LVU339
+ 1152 00a6 00FB0732 		mla	r2, r0, r7, r3
+ 162:../../../../src/math/utils_math.c ****                 LU[pivot * n + j] = tmp;
+ 1153              		.loc 1 162 35 discriminator 3 view .LVU340
+ 1154 00aa 0DF1F008 		add	r8, sp, #240
+ 1155 00ae 08EB8202 		add	r2, r8, r2, lsl #2
+ 1156 00b2 12ED247A 		vldr.32	s14, [r2, #-144]
+ 162:../../../../src/math/utils_math.c ****                 LU[pivot * n + j] = tmp;
+ 1157              		.loc 1 162 31 discriminator 3 view .LVU341
+ 1158 00b6 01ED247A 		vstr.32	s14, [r1, #-144]
+ 163:../../../../src/math/utils_math.c ****             }
+ 1159              		.loc 1 163 17 is_stmt 1 discriminator 3 view .LVU342
+ARM GAS  /tmp/cczX3azs.s 			page 26
+
+
+ 163:../../../../src/math/utils_math.c ****             }
+ 1160              		.loc 1 163 35 is_stmt 0 discriminator 3 view .LVU343
+ 1161 00ba 42ED247A 		vstr.32	s15, [r2, #-144]
+ 1162              	.LBE44:
+ 159:../../../../src/math/utils_math.c **** 
+ 1163              		.loc 1 159 36 is_stmt 1 discriminator 3 view .LVU344
+ 159:../../../../src/math/utils_math.c **** 
+ 1164              		.loc 1 159 37 is_stmt 0 discriminator 3 view .LVU345
+ 1165 00be 0133     		adds	r3, r3, #1
+ 1166              	.LVL88:
+ 1167              	.L86:
+ 159:../../../../src/math/utils_math.c **** 
+ 1168              		.loc 1 159 29 is_stmt 1 discriminator 1 view .LVU346
+ 159:../../../../src/math/utils_math.c **** 
+ 1169              		.loc 1 159 13 is_stmt 0 discriminator 1 view .LVU347
+ 1170 00c0 8342     		cmp	r3, r0
+ 1171 00c2 EADB     		blt	.L88
+ 1172              	.LBE43:
+ 166:../../../../src/math/utils_math.c ****             P[k] = P[pivot];
+ 1173              		.loc 1 166 13 is_stmt 1 view .LVU348
+ 166:../../../../src/math/utils_math.c ****             P[k] = P[pivot];
+ 1174              		.loc 1 166 17 is_stmt 0 view .LVU349
+ 1175 00c4 3CAB     		add	r3, sp, #240
+ 1176              	.LVL89:
+ 166:../../../../src/math/utils_math.c ****             P[k] = P[pivot];
+ 1177              		.loc 1 166 17 view .LVU350
+ 1178 00c6 03EB8502 		add	r2, r3, r5, lsl #2
+ 1179 00ca 52F8A81C 		ldr	r1, [r2, #-168]
+ 1180              	.LVL90:
+ 167:../../../../src/math/utils_math.c ****             P[pivot] = tmpP;
+ 1181              		.loc 1 167 13 is_stmt 1 view .LVU351
+ 167:../../../../src/math/utils_math.c ****             P[pivot] = tmpP;
+ 1182              		.loc 1 167 21 is_stmt 0 view .LVU352
+ 1183 00ce 03EB8707 		add	r7, r3, r7, lsl #2
+ 1184              	.LVL91:
+ 167:../../../../src/math/utils_math.c ****             P[pivot] = tmpP;
+ 1185              		.loc 1 167 21 view .LVU353
+ 1186 00d2 57F8A83C 		ldr	r3, [r7, #-168]
+ 167:../../../../src/math/utils_math.c ****             P[pivot] = tmpP;
+ 1187              		.loc 1 167 18 view .LVU354
+ 1188 00d6 42F8A83C 		str	r3, [r2, #-168]
+ 168:../../../../src/math/utils_math.c ****         }
+ 1189              		.loc 1 168 13 is_stmt 1 view .LVU355
+ 168:../../../../src/math/utils_math.c ****         }
+ 1190              		.loc 1 168 22 is_stmt 0 view .LVU356
+ 1191 00da 47F8A81C 		str	r1, [r7, #-168]
+ 1192 00de D1E7     		b	.L87
+ 1193              	.LVL92:
+ 1194              	.L115:
+ 1195              	.LBB45:
+ 159:../../../../src/math/utils_math.c **** 
+ 1196              		.loc 1 159 22 view .LVU357
+ 1197 00e0 0023     		movs	r3, #0
+ 1198              	.LVL93:
+ 159:../../../../src/math/utils_math.c **** 
+ 1199              		.loc 1 159 22 view .LVU358
+ 1200 00e2 EDE7     		b	.L86
+ARM GAS  /tmp/cczX3azs.s 			page 27
+
+
+ 1201              	.LVL94:
+ 1202              	.L91:
+ 159:../../../../src/math/utils_math.c **** 
+ 1203              		.loc 1 159 22 view .LVU359
+ 1204              	.LBE45:
+ 1205              	.LBE42:
+ 1206              	.LBB46:
+ 1207              	.LBB38:
+ 1208              	.LBB39:
+ 175:../../../../src/math/utils_math.c **** 
+ 176:../../../../src/math/utils_math.c ****             LU[i * n + k] *= pivot_inv;
+ 177:../../../../src/math/utils_math.c **** 
+ 178:../../../../src/math/utils_math.c ****             float lik = LU[i * n + k];
+ 179:../../../../src/math/utils_math.c **** 
+ 180:../../../../src/math/utils_math.c ****             for (int j = k + 1; j < n; j++) {
+ 181:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1209              		.loc 1 181 17 is_stmt 1 discriminator 3 view .LVU360
+ 1210              		.loc 1 181 31 is_stmt 0 discriminator 3 view .LVU361
+ 1211 00e4 0CEB0302 		add	r2, ip, r3
+ 1212              		.loc 1 181 49 discriminator 3 view .LVU362
+ 1213 00e8 E118     		adds	r1, r4, r3
+ 1214              		.loc 1 181 42 discriminator 3 view .LVU363
+ 1215 00ea 0DF1F008 		add	r8, sp, #240
+ 1216 00ee 08EB8101 		add	r1, r8, r1, lsl #2
+ 1217 00f2 51ED247A 		vldr.32	s15, [r1, #-144]
+ 1218              		.loc 1 181 38 discriminator 3 view .LVU364
+ 1219 00f6 26EEA77A 		vmul.f32	s14, s13, s15
+ 1220              		.loc 1 181 31 discriminator 3 view .LVU365
+ 1221 00fa 08EB8202 		add	r2, r8, r2, lsl #2
+ 1222 00fe 52ED247A 		vldr.32	s15, [r2, #-144]
+ 1223 0102 77EEC77A 		vsub.f32	s15, s15, s14
+ 1224 0106 42ED247A 		vstr.32	s15, [r2, #-144]
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1225              		.loc 1 180 40 is_stmt 1 discriminator 3 view .LVU366
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1226              		.loc 1 180 41 is_stmt 0 discriminator 3 view .LVU367
+ 1227 010a 0133     		adds	r3, r3, #1
+ 1228              	.LVL95:
+ 1229              	.L90:
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1230              		.loc 1 180 33 is_stmt 1 discriminator 1 view .LVU368
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1231              		.loc 1 180 13 is_stmt 0 discriminator 1 view .LVU369
+ 1232 010c 8342     		cmp	r3, r0
+ 1233 010e E9DB     		blt	.L91
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1234              		.loc 1 180 13 discriminator 1 view .LVU370
+ 1235              	.LBE39:
+ 1236              	.LBE38:
+ 174:../../../../src/math/utils_math.c **** 
+ 1237              		.loc 1 174 36 is_stmt 1 discriminator 2 view .LVU371
+ 174:../../../../src/math/utils_math.c **** 
+ 1238              		.loc 1 174 37 is_stmt 0 discriminator 2 view .LVU372
+ 1239 0110 0137     		adds	r7, r7, #1
+ 1240              	.LVL96:
+ 1241              	.L89:
+ 174:../../../../src/math/utils_math.c **** 
+ARM GAS  /tmp/cczX3azs.s 			page 28
+
+
+ 1242              		.loc 1 174 29 is_stmt 1 discriminator 1 view .LVU373
+ 174:../../../../src/math/utils_math.c **** 
+ 1243              		.loc 1 174 9 is_stmt 0 discriminator 1 view .LVU374
+ 1244 0112 8742     		cmp	r7, r0
+ 1245 0114 0EDA     		bge	.L116
+ 1246              	.LBB41:
+ 176:../../../../src/math/utils_math.c **** 
+ 1247              		.loc 1 176 13 is_stmt 1 view .LVU375
+ 176:../../../../src/math/utils_math.c **** 
+ 1248              		.loc 1 176 27 is_stmt 0 view .LVU376
+ 1249 0116 00FB07FC 		mul	ip, r0, r7
+ 1250 011a 0CEB0503 		add	r3, ip, r5
+ 1251 011e 3CAA     		add	r2, sp, #240
+ 1252 0120 02EB8303 		add	r3, r2, r3, lsl #2
+ 1253 0124 53ED246A 		vldr.32	s13, [r3, #-144]
+ 1254 0128 66EE266A 		vmul.f32	s13, s12, s13
+ 1255 012c 43ED246A 		vstr.32	s13, [r3, #-144]
+ 178:../../../../src/math/utils_math.c **** 
+ 1256              		.loc 1 178 13 is_stmt 1 view .LVU377
+ 1257              	.LVL97:
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1258              		.loc 1 180 13 view .LVU378
+ 1259              	.LBB40:
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1260              		.loc 1 180 18 view .LVU379
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1261              		.loc 1 180 22 is_stmt 0 view .LVU380
+ 1262 0130 3346     		mov	r3, r6
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1263              		.loc 1 180 13 view .LVU381
+ 1264 0132 EBE7     		b	.L90
+ 1265              	.LVL98:
+ 1266              	.L116:
+ 180:../../../../src/math/utils_math.c ****                 LU[i * n + j] -= lik * LU[k * n + j];
+ 1267              		.loc 1 180 13 view .LVU382
+ 1268              	.LBE40:
+ 1269              	.LBE41:
+ 1270              	.LBE46:
+ 1271              	.LBE34:
+ 135:../../../../src/math/utils_math.c **** 
+ 1272              		.loc 1 135 29 view .LVU383
+ 1273 0134 3546     		mov	r5, r6
+ 1274              	.LVL99:
+ 1275              	.L81:
+ 135:../../../../src/math/utils_math.c **** 
+ 1276              		.loc 1 135 21 is_stmt 1 discriminator 1 view .LVU384
+ 135:../../../../src/math/utils_math.c **** 
+ 1277              		.loc 1 135 5 is_stmt 0 discriminator 1 view .LVU385
+ 1278 0136 8542     		cmp	r5, r0
+ 1279 0138 0EDA     		bge	.L117
+ 1280              	.LBB49:
+ 137:../../../../src/math/utils_math.c ****         float max_val = fabsf(LU[k * n + k]);
+ 1281              		.loc 1 137 9 is_stmt 1 view .LVU386
+ 1282              	.LVL100:
+ 138:../../../../src/math/utils_math.c **** 
+ 1283              		.loc 1 138 9 view .LVU387
+ 138:../../../../src/math/utils_math.c **** 
+ARM GAS  /tmp/cczX3azs.s 			page 29
+
+
+ 1284              		.loc 1 138 36 is_stmt 0 view .LVU388
+ 1285 013a 00FB05F4 		mul	r4, r0, r5
+ 138:../../../../src/math/utils_math.c **** 
+ 1286              		.loc 1 138 40 view .LVU389
+ 1287 013e 04EB050C 		add	ip, r4, r5
+ 138:../../../../src/math/utils_math.c **** 
+ 1288              		.loc 1 138 33 view .LVU390
+ 1289 0142 3CAB     		add	r3, sp, #240
+ 1290 0144 03EB8C03 		add	r3, r3, ip, lsl #2
+ 1291 0148 13ED247A 		vldr.32	s14, [r3, #-144]
+ 138:../../../../src/math/utils_math.c **** 
+ 1292              		.loc 1 138 15 view .LVU391
+ 1293 014c B0EEC77A 		vabs.f32	s14, s14
+ 1294              	.LVL101:
+ 141:../../../../src/math/utils_math.c **** 
+ 1295              		.loc 1 141 9 is_stmt 1 view .LVU392
+ 1296              	.LBB47:
+ 141:../../../../src/math/utils_math.c **** 
+ 1297              		.loc 1 141 14 view .LVU393
+ 141:../../../../src/math/utils_math.c **** 
+ 1298              		.loc 1 141 18 is_stmt 0 view .LVU394
+ 1299 0150 6E1C     		adds	r6, r5, #1
+ 1300              	.LVL102:
+ 141:../../../../src/math/utils_math.c **** 
+ 1301              		.loc 1 141 18 view .LVU395
+ 1302 0152 3346     		mov	r3, r6
+ 1303              	.LBE47:
+ 137:../../../../src/math/utils_math.c ****         float max_val = fabsf(LU[k * n + k]);
+ 1304              		.loc 1 137 13 view .LVU396
+ 1305 0154 2F46     		mov	r7, r5
+ 1306              	.LBB48:
+ 141:../../../../src/math/utils_math.c **** 
+ 1307              		.loc 1 141 9 view .LVU397
+ 1308 0156 75E7     		b	.L82
+ 1309              	.LVL103:
+ 1310              	.L117:
+ 141:../../../../src/math/utils_math.c **** 
+ 1311              		.loc 1 141 9 view .LVU398
+ 1312              	.LBE48:
+ 1313              	.LBE49:
+ 1314              	.LBE33:
+ 1315              	.LBB51:
+ 182:../../../../src/math/utils_math.c ****             }
+ 183:../../../../src/math/utils_math.c ****         }
+ 184:../../../../src/math/utils_math.c ****     }
+ 185:../../../../src/math/utils_math.c **** 
+ 186:../../../../src/math/utils_math.c ****     // Solve each column
+ 187:../../../../src/math/utils_math.c ****     for (int col = 0; col < n; col++) {
+ 1316              		.loc 1 187 14 view .LVU399
+ 1317 0158 0024     		movs	r4, #0
+ 1318 015a 70E0     		b	.L94
+ 1319              	.LVL104:
+ 1320              	.L119:
+ 1321              	.LBB52:
+ 188:../../../../src/math/utils_math.c **** 
+ 189:../../../../src/math/utils_math.c ****         // b = P * e_col
+ 190:../../../../src/math/utils_math.c ****         for (int i = 0; i < n; i++) {
+ARM GAS  /tmp/cczX3azs.s 			page 30
+
+
+ 191:../../../../src/math/utils_math.c ****             b[i] = (P[i] == col) ? 1.0f : 0.0f;
+ 1322              		.loc 1 191 41 view .LVU400
+ 1323 015c 4FF07E51 		mov	r1, #1065353216
+ 1324              	.L95:
+ 1325              		.loc 1 191 18 discriminator 4 view .LVU401
+ 1326 0160 3CAA     		add	r2, sp, #240
+ 1327 0162 02EB8302 		add	r2, r2, r3, lsl #2
+ 1328 0166 42F8C01C 		str	r1, [r2, #-192]	@ float
+ 190:../../../../src/math/utils_math.c ****             b[i] = (P[i] == col) ? 1.0f : 0.0f;
+ 1329              		.loc 1 190 32 is_stmt 1 discriminator 4 view .LVU402
+ 190:../../../../src/math/utils_math.c ****             b[i] = (P[i] == col) ? 1.0f : 0.0f;
+ 1330              		.loc 1 190 33 is_stmt 0 discriminator 4 view .LVU403
+ 1331 016a 0133     		adds	r3, r3, #1
+ 1332              	.LVL105:
+ 1333              	.L107:
+ 190:../../../../src/math/utils_math.c ****             b[i] = (P[i] == col) ? 1.0f : 0.0f;
+ 1334              		.loc 1 190 25 is_stmt 1 discriminator 2 view .LVU404
+ 190:../../../../src/math/utils_math.c ****             b[i] = (P[i] == col) ? 1.0f : 0.0f;
+ 1335              		.loc 1 190 9 is_stmt 0 discriminator 2 view .LVU405
+ 1336 016c 8342     		cmp	r3, r0
+ 1337 016e 08DA     		bge	.L118
+ 1338              		.loc 1 191 13 is_stmt 1 view .LVU406
+ 1339              		.loc 1 191 22 is_stmt 0 view .LVU407
+ 1340 0170 3CAA     		add	r2, sp, #240
+ 1341 0172 02EB8302 		add	r2, r2, r3, lsl #2
+ 1342 0176 52F8A82C 		ldr	r2, [r2, #-168]
+ 1343              		.loc 1 191 41 view .LVU408
+ 1344 017a A242     		cmp	r2, r4
+ 1345 017c EED0     		beq	.L119
+ 1346              		.loc 1 191 41 view .LVU409
+ 1347 017e 0021     		movs	r1, #0
+ 1348 0180 EEE7     		b	.L95
+ 1349              	.L118:
+ 1350              		.loc 1 191 41 view .LVU410
+ 1351              	.LBE52:
+ 1352              	.LBB53:
+ 192:../../../../src/math/utils_math.c ****         }
+ 193:../../../../src/math/utils_math.c **** 
+ 194:../../../../src/math/utils_math.c ****         // Forward substitution
+ 195:../../../../src/math/utils_math.c ****         for (int i = 0; i < n; i++) {
+ 1353              		.loc 1 195 18 view .LVU411
+ 1354 0182 0021     		movs	r1, #0
+ 1355 0184 17E0     		b	.L97
+ 1356              	.LVL106:
+ 1357              	.L99:
+ 1358              	.LBB54:
+ 1359              	.LBB55:
+ 196:../../../../src/math/utils_math.c **** 
+ 197:../../../../src/math/utils_math.c ****             float sum = b[i];
+ 198:../../../../src/math/utils_math.c **** 
+ 199:../../../../src/math/utils_math.c ****             for (int j = 0; j < i; j++) {
+ 200:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1360              		.loc 1 200 17 is_stmt 1 discriminator 3 view .LVU412
+ 1361              		.loc 1 200 33 is_stmt 0 discriminator 3 view .LVU413
+ 1362 0186 00FB0132 		mla	r2, r0, r1, r3
+ 1363              		.loc 1 200 26 discriminator 3 view .LVU414
+ 1364 018a 3CAD     		add	r5, sp, #240
+ARM GAS  /tmp/cczX3azs.s 			page 31
+
+
+ 1365 018c 05EB8202 		add	r2, r5, r2, lsl #2
+ 1366 0190 52ED247A 		vldr.32	s15, [r2, #-144]
+ 1367              		.loc 1 200 41 discriminator 3 view .LVU415
+ 1368 0194 05EB8302 		add	r2, r5, r3, lsl #2
+ 1369 0198 52ED366A 		vldr.32	s13, [r2, #-216]
+ 1370              		.loc 1 200 38 discriminator 3 view .LVU416
+ 1371 019c 67EEA67A 		vmul.f32	s15, s15, s13
+ 1372              		.loc 1 200 21 discriminator 3 view .LVU417
+ 1373 01a0 37EE677A 		vsub.f32	s14, s14, s15
+ 1374              	.LVL107:
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1375              		.loc 1 199 36 is_stmt 1 discriminator 3 view .LVU418
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1376              		.loc 1 199 37 is_stmt 0 discriminator 3 view .LVU419
+ 1377 01a4 0133     		adds	r3, r3, #1
+ 1378              	.LVL108:
+ 1379              	.L98:
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1380              		.loc 1 199 29 is_stmt 1 discriminator 1 view .LVU420
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1381              		.loc 1 199 13 is_stmt 0 discriminator 1 view .LVU421
+ 1382 01a6 9942     		cmp	r1, r3
+ 1383 01a8 EDDC     		bgt	.L99
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1384              		.loc 1 199 13 discriminator 1 view .LVU422
+ 1385              	.LBE55:
+ 201:../../../../src/math/utils_math.c ****             }
+ 202:../../../../src/math/utils_math.c **** 
+ 203:../../../../src/math/utils_math.c ****             y[i] = sum;
+ 1386              		.loc 1 203 13 is_stmt 1 discriminator 2 view .LVU423
+ 1387              		.loc 1 203 18 is_stmt 0 discriminator 2 view .LVU424
+ 1388 01aa 3CAB     		add	r3, sp, #240
+ 1389              	.LVL109:
+ 1390              		.loc 1 203 18 discriminator 2 view .LVU425
+ 1391 01ac 03EB8103 		add	r3, r3, r1, lsl #2
+ 1392 01b0 03ED367A 		vstr.32	s14, [r3, #-216]
+ 1393              	.LBE54:
+ 195:../../../../src/math/utils_math.c **** 
+ 1394              		.loc 1 195 32 is_stmt 1 discriminator 2 view .LVU426
+ 195:../../../../src/math/utils_math.c **** 
+ 1395              		.loc 1 195 33 is_stmt 0 discriminator 2 view .LVU427
+ 1396 01b4 0131     		adds	r1, r1, #1
+ 1397              	.LVL110:
+ 1398              	.L97:
+ 195:../../../../src/math/utils_math.c **** 
+ 1399              		.loc 1 195 25 is_stmt 1 discriminator 1 view .LVU428
+ 195:../../../../src/math/utils_math.c **** 
+ 1400              		.loc 1 195 9 is_stmt 0 discriminator 1 view .LVU429
+ 1401 01b6 8142     		cmp	r1, r0
+ 1402 01b8 06DA     		bge	.L120
+ 1403              	.LBB57:
+ 197:../../../../src/math/utils_math.c **** 
+ 1404              		.loc 1 197 13 is_stmt 1 view .LVU430
+ 197:../../../../src/math/utils_math.c **** 
+ 1405              		.loc 1 197 19 is_stmt 0 view .LVU431
+ 1406 01ba 3CAB     		add	r3, sp, #240
+ 1407 01bc 03EB8103 		add	r3, r3, r1, lsl #2
+ARM GAS  /tmp/cczX3azs.s 			page 32
+
+
+ 1408 01c0 13ED307A 		vldr.32	s14, [r3, #-192]
+ 1409              	.LVL111:
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1410              		.loc 1 199 13 is_stmt 1 view .LVU432
+ 1411              	.LBB56:
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1412              		.loc 1 199 18 view .LVU433
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1413              		.loc 1 199 22 is_stmt 0 view .LVU434
+ 1414 01c4 0023     		movs	r3, #0
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1415              		.loc 1 199 13 view .LVU435
+ 1416 01c6 EEE7     		b	.L98
+ 1417              	.LVL112:
+ 1418              	.L120:
+ 199:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * y[j];
+ 1419              		.loc 1 199 13 view .LVU436
+ 1420              	.LBE56:
+ 1421              	.LBE57:
+ 1422              	.LBE53:
+ 204:../../../../src/math/utils_math.c ****         }
+ 205:../../../../src/math/utils_math.c **** 
+ 206:../../../../src/math/utils_math.c ****         // Backward substitution
+ 207:../../../../src/math/utils_math.c ****         for (int i = n - 1; i >= 0; i--) {
+ 1423              		.loc 1 207 9 is_stmt 1 view .LVU437
+ 1424              	.LBB58:
+ 1425              		.loc 1 207 14 view .LVU438
+ 1426              		.loc 1 207 18 is_stmt 0 view .LVU439
+ 1427 01c8 411E     		subs	r1, r0, #1
+ 1428              	.LVL113:
+ 1429              		.loc 1 207 9 view .LVU440
+ 1430 01ca 1FE0     		b	.L101
+ 1431              	.LVL114:
+ 1432              	.L103:
+ 1433              	.LBB59:
+ 1434              	.LBB60:
+ 208:../../../../src/math/utils_math.c **** 
+ 209:../../../../src/math/utils_math.c ****             float sum = y[i];
+ 210:../../../../src/math/utils_math.c **** 
+ 211:../../../../src/math/utils_math.c ****             for (int j = i + 1; j < n; j++) {
+ 212:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1435              		.loc 1 212 17 is_stmt 1 discriminator 3 view .LVU441
+ 1436              		.loc 1 212 33 is_stmt 0 discriminator 3 view .LVU442
+ 1437 01cc 00FB0132 		mla	r2, r0, r1, r3
+ 1438              		.loc 1 212 26 discriminator 3 view .LVU443
+ 1439 01d0 3CAD     		add	r5, sp, #240
+ 1440 01d2 05EB8202 		add	r2, r5, r2, lsl #2
+ 1441 01d6 52ED247A 		vldr.32	s15, [r2, #-144]
+ 1442              		.loc 1 212 41 discriminator 3 view .LVU444
+ 1443 01da 05EB8302 		add	r2, r5, r3, lsl #2
+ 1444 01de 52ED3C6A 		vldr.32	s13, [r2, #-240]
+ 1445              		.loc 1 212 38 discriminator 3 view .LVU445
+ 1446 01e2 67EEA67A 		vmul.f32	s15, s15, s13
+ 1447              		.loc 1 212 21 discriminator 3 view .LVU446
+ 1448 01e6 37EE677A 		vsub.f32	s14, s14, s15
+ 1449              	.LVL115:
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ARM GAS  /tmp/cczX3azs.s 			page 33
+
+
+ 1450              		.loc 1 211 40 is_stmt 1 discriminator 3 view .LVU447
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1451              		.loc 1 211 41 is_stmt 0 discriminator 3 view .LVU448
+ 1452 01ea 0133     		adds	r3, r3, #1
+ 1453              	.LVL116:
+ 1454              	.L102:
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1455              		.loc 1 211 33 is_stmt 1 discriminator 1 view .LVU449
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1456              		.loc 1 211 13 is_stmt 0 discriminator 1 view .LVU450
+ 1457 01ec 8342     		cmp	r3, r0
+ 1458 01ee EDDB     		blt	.L103
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1459              		.loc 1 211 13 discriminator 1 view .LVU451
+ 1460              	.LBE60:
+ 213:../../../../src/math/utils_math.c ****             }
+ 214:../../../../src/math/utils_math.c **** 
+ 215:../../../../src/math/utils_math.c ****             x[i] = sum / LU[i * n + i];
+ 1461              		.loc 1 215 13 is_stmt 1 discriminator 2 view .LVU452
+ 1462              		.loc 1 215 35 is_stmt 0 discriminator 2 view .LVU453
+ 1463 01f0 00FB0113 		mla	r3, r0, r1, r1
+ 1464              	.LVL117:
+ 1465              		.loc 1 215 28 discriminator 2 view .LVU454
+ 1466 01f4 3CAA     		add	r2, sp, #240
+ 1467 01f6 02EB8303 		add	r3, r2, r3, lsl #2
+ 1468 01fa 53ED246A 		vldr.32	s13, [r3, #-144]
+ 1469              		.loc 1 215 24 discriminator 2 view .LVU455
+ 1470 01fe C7EE267A 		vdiv.f32	s15, s14, s13
+ 1471              		.loc 1 215 18 discriminator 2 view .LVU456
+ 1472 0202 02EB8103 		add	r3, r2, r1, lsl #2
+ 1473 0206 43ED3C7A 		vstr.32	s15, [r3, #-240]
+ 1474              	.LBE59:
+ 207:../../../../src/math/utils_math.c **** 
+ 1475              		.loc 1 207 37 is_stmt 1 discriminator 2 view .LVU457
+ 207:../../../../src/math/utils_math.c **** 
+ 1476              		.loc 1 207 38 is_stmt 0 discriminator 2 view .LVU458
+ 1477 020a 0139     		subs	r1, r1, #1
+ 1478              	.LVL118:
+ 1479              	.L101:
+ 207:../../../../src/math/utils_math.c **** 
+ 1480              		.loc 1 207 29 is_stmt 1 discriminator 1 view .LVU459
+ 207:../../../../src/math/utils_math.c **** 
+ 1481              		.loc 1 207 9 is_stmt 0 discriminator 1 view .LVU460
+ 1482 020c 0029     		cmp	r1, #0
+ 1483 020e 06DB     		blt	.L121
+ 1484              	.LBB62:
+ 209:../../../../src/math/utils_math.c **** 
+ 1485              		.loc 1 209 13 is_stmt 1 view .LVU461
+ 209:../../../../src/math/utils_math.c **** 
+ 1486              		.loc 1 209 19 is_stmt 0 view .LVU462
+ 1487 0210 3CAB     		add	r3, sp, #240
+ 1488 0212 03EB8103 		add	r3, r3, r1, lsl #2
+ 1489 0216 13ED367A 		vldr.32	s14, [r3, #-216]
+ 1490              	.LVL119:
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1491              		.loc 1 211 13 is_stmt 1 view .LVU463
+ 1492              	.LBB61:
+ARM GAS  /tmp/cczX3azs.s 			page 34
+
+
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1493              		.loc 1 211 18 view .LVU464
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1494              		.loc 1 211 22 is_stmt 0 view .LVU465
+ 1495 021a 4B1C     		adds	r3, r1, #1
+ 1496              	.LVL120:
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1497              		.loc 1 211 13 view .LVU466
+ 1498 021c E6E7     		b	.L102
+ 1499              	.LVL121:
+ 1500              	.L121:
+ 211:../../../../src/math/utils_math.c ****                 sum -= LU[i * n + j] * x[j];
+ 1501              		.loc 1 211 13 view .LVU467
+ 1502              	.LBE61:
+ 1503              	.LBE62:
+ 1504              	.LBE58:
+ 1505              	.LBB63:
+ 216:../../../../src/math/utils_math.c ****         }
+ 217:../../../../src/math/utils_math.c **** 
+ 218:../../../../src/math/utils_math.c ****         // Store inverse column
+ 219:../../../../src/math/utils_math.c ****         for (int i = 0; i < n; i++) {
+ 1506              		.loc 1 219 18 view .LVU468
+ 1507 021e 0023     		movs	r3, #0
+ 1508 0220 0AE0     		b	.L105
+ 1509              	.LVL122:
+ 1510              	.L106:
+ 220:../../../../src/math/utils_math.c ****             A_inv[i * n + col] = x[i];
+ 1511              		.loc 1 220 13 is_stmt 1 discriminator 3 view .LVU469
+ 1512              		.loc 1 220 25 is_stmt 0 discriminator 3 view .LVU470
+ 1513 0222 00FB0342 		mla	r2, r0, r3, r4
+ 1514              		.loc 1 220 18 discriminator 3 view .LVU471
+ 1515 0226 0EEB8202 		add	r2, lr, r2, lsl #2
+ 1516              		.loc 1 220 35 discriminator 3 view .LVU472
+ 1517 022a 3CA9     		add	r1, sp, #240
+ 1518 022c 01EB8301 		add	r1, r1, r3, lsl #2
+ 1519 0230 51F8F01C 		ldr	r1, [r1, #-240]	@ float
+ 1520              		.loc 1 220 32 discriminator 3 view .LVU473
+ 1521 0234 1160     		str	r1, [r2]	@ float
+ 219:../../../../src/math/utils_math.c ****             A_inv[i * n + col] = x[i];
+ 1522              		.loc 1 219 32 is_stmt 1 discriminator 3 view .LVU474
+ 219:../../../../src/math/utils_math.c ****             A_inv[i * n + col] = x[i];
+ 1523              		.loc 1 219 33 is_stmt 0 discriminator 3 view .LVU475
+ 1524 0236 0133     		adds	r3, r3, #1
+ 1525              	.LVL123:
+ 1526              	.L105:
+ 219:../../../../src/math/utils_math.c ****             A_inv[i * n + col] = x[i];
+ 1527              		.loc 1 219 25 is_stmt 1 discriminator 1 view .LVU476
+ 219:../../../../src/math/utils_math.c ****             A_inv[i * n + col] = x[i];
+ 1528              		.loc 1 219 9 is_stmt 0 discriminator 1 view .LVU477
+ 1529 0238 8342     		cmp	r3, r0
+ 1530 023a F2DB     		blt	.L106
+ 1531              	.LBE63:
+ 187:../../../../src/math/utils_math.c **** 
+ 1532              		.loc 1 187 32 is_stmt 1 discriminator 2 view .LVU478
+ 187:../../../../src/math/utils_math.c **** 
+ 1533              		.loc 1 187 35 is_stmt 0 discriminator 2 view .LVU479
+ 1534 023c 0134     		adds	r4, r4, #1
+ARM GAS  /tmp/cczX3azs.s 			page 35
+
+
+ 1535              	.LVL124:
+ 1536              	.L94:
+ 187:../../../../src/math/utils_math.c **** 
+ 1537              		.loc 1 187 23 is_stmt 1 discriminator 1 view .LVU480
+ 187:../../../../src/math/utils_math.c **** 
+ 1538              		.loc 1 187 5 is_stmt 0 discriminator 1 view .LVU481
+ 1539 023e 8442     		cmp	r4, r0
+ 1540 0240 01DA     		bge	.L122
+ 1541              	.LBB64:
+ 190:../../../../src/math/utils_math.c ****             b[i] = (P[i] == col) ? 1.0f : 0.0f;
+ 1542              		.loc 1 190 18 view .LVU482
+ 1543 0242 0023     		movs	r3, #0
+ 1544 0244 92E7     		b	.L107
+ 1545              	.L122:
+ 1546              	.LBE64:
+ 1547              	.LBE51:
+ 221:../../../../src/math/utils_math.c ****         }
+ 222:../../../../src/math/utils_math.c ****     }
+ 223:../../../../src/math/utils_math.c **** 
+ 224:../../../../src/math/utils_math.c ****     return 1;
+ 1548              		.loc 1 224 12 view .LVU483
+ 1549 0246 0120     		movs	r0, #1
+ 1550              	.LVL125:
+ 1551              	.L76:
+ 225:../../../../src/math/utils_math.c **** }
+ 1552              		.loc 1 225 1 view .LVU484
+ 1553 0248 3CB0     		add	sp, sp, #240
+ 1554              	.LCFI15:
+ 1555              		.cfi_remember_state
+ 1556              		.cfi_def_cfa_offset 24
+ 1557              		@ sp needed
+ 1558 024a BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1559              	.LVL126:
+ 1560              	.L109:
+ 1561              	.LCFI16:
+ 1562              		.cfi_restore_state
+ 1563              	.LBB65:
+ 1564              	.LBB50:
+ 153:../../../../src/math/utils_math.c ****         }
+ 1565              		.loc 1 153 20 view .LVU485
+ 1566 024e 0020     		movs	r0, #0
+ 1567              	.LVL127:
+ 153:../../../../src/math/utils_math.c ****         }
+ 1568              		.loc 1 153 20 view .LVU486
+ 1569 0250 FAE7     		b	.L76
+ 1570              	.L124:
+ 1571 0252 00BFAFF3 		.align	3
+ 1571      0080
+ 1572              	.L123:
+ 1573 0258 11EA2D81 		.word	-2127697391
+ 1574 025c 9997713D 		.word	1030854553
+ 1575              	.LBE50:
+ 1576              	.LBE65:
+ 1577              		.cfi_endproc
+ 1578              	.LFE13:
+ 1580              		.section	.text.norm,"ax",%progbits
+ 1581              		.align	1
+ARM GAS  /tmp/cczX3azs.s 			page 36
+
+
+ 1582              		.global	norm
+ 1583              		.syntax unified
+ 1584              		.thumb
+ 1585              		.thumb_func
+ 1586              		.fpu fpv5-d16
+ 1588              	norm:
+ 1589              	.LVL128:
+ 1590              	.LFB14:
+ 226:../../../../src/math/utils_math.c **** 
+ 227:../../../../src/math/utils_math.c **** // NORM
+ 228:../../../../src/math/utils_math.c **** float norm(const float *vector, uint32_t size)
+ 229:../../../../src/math/utils_math.c **** {
+ 1591              		.loc 1 229 1 is_stmt 1 view -0
+ 1592              		.cfi_startproc
+ 1593              		@ args = 0, pretend = 0, frame = 0
+ 1594              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1595              		.loc 1 229 1 is_stmt 0 view .LVU488
+ 1596 0000 08B5     		push	{r3, lr}
+ 1597              	.LCFI17:
+ 1598              		.cfi_def_cfa_offset 8
+ 1599              		.cfi_offset 3, -8
+ 1600              		.cfi_offset 14, -4
+ 230:../../../../src/math/utils_math.c ****     float power = 0.0f;
+ 1601              		.loc 1 230 5 is_stmt 1 view .LVU489
+ 1602              	.LVL129:
+ 231:../../../../src/math/utils_math.c ****     for (uint32_t i = 0; i < size; i++) {
+ 1603              		.loc 1 231 5 view .LVU490
+ 1604              	.LBB66:
+ 1605              		.loc 1 231 10 view .LVU491
+ 1606              		.loc 1 231 19 is_stmt 0 view .LVU492
+ 1607 0002 0023     		movs	r3, #0
+ 1608              	.LBE66:
+ 230:../../../../src/math/utils_math.c ****     float power = 0.0f;
+ 1609              		.loc 1 230 11 view .LVU493
+ 1610 0004 9FED080A 		vldr.32	s0, .L129
+ 1611              	.LBB67:
+ 1612              		.loc 1 231 5 view .LVU494
+ 1613 0008 08E0     		b	.L126
+ 1614              	.LVL130:
+ 1615              	.L127:
+ 232:../../../../src/math/utils_math.c ****         power += vector[i] * vector[i];
+ 1616              		.loc 1 232 9 is_stmt 1 discriminator 3 view .LVU495
+ 1617              		.loc 1 232 24 is_stmt 0 discriminator 3 view .LVU496
+ 1618 000a 00EB8302 		add	r2, r0, r3, lsl #2
+ 1619 000e D2ED007A 		vldr.32	s15, [r2]
+ 1620              		.loc 1 232 28 discriminator 3 view .LVU497
+ 1621 0012 67EEA77A 		vmul.f32	s15, s15, s15
+ 1622              		.loc 1 232 15 discriminator 3 view .LVU498
+ 1623 0016 30EE270A 		vadd.f32	s0, s0, s15
+ 1624              	.LVL131:
+ 231:../../../../src/math/utils_math.c ****     for (uint32_t i = 0; i < size; i++) {
+ 1625              		.loc 1 231 36 is_stmt 1 discriminator 3 view .LVU499
+ 231:../../../../src/math/utils_math.c ****     for (uint32_t i = 0; i < size; i++) {
+ 1626              		.loc 1 231 37 is_stmt 0 discriminator 3 view .LVU500
+ 1627 001a 0133     		adds	r3, r3, #1
+ 1628              	.LVL132:
+ 1629              	.L126:
+ARM GAS  /tmp/cczX3azs.s 			page 37
+
+
+ 231:../../../../src/math/utils_math.c ****     for (uint32_t i = 0; i < size; i++) {
+ 1630              		.loc 1 231 26 is_stmt 1 discriminator 1 view .LVU501
+ 231:../../../../src/math/utils_math.c ****     for (uint32_t i = 0; i < size; i++) {
+ 1631              		.loc 1 231 5 is_stmt 0 discriminator 1 view .LVU502
+ 1632 001c 8B42     		cmp	r3, r1
+ 1633 001e F4D3     		bcc	.L127
+ 1634              	.LBE67:
+ 233:../../../../src/math/utils_math.c ****     }
+ 234:../../../../src/math/utils_math.c **** 
+ 235:../../../../src/math/utils_math.c ****     return sqrtf(power);
+ 1635              		.loc 1 235 5 is_stmt 1 view .LVU503
+ 1636              		.loc 1 235 12 is_stmt 0 view .LVU504
+ 1637 0020 FFF7FEFF 		bl	sqrtf
+ 1638              	.LVL133:
+ 236:../../../../src/math/utils_math.c **** }
+ 1639              		.loc 1 236 1 view .LVU505
+ 1640 0024 08BD     		pop	{r3, pc}
+ 1641              	.L130:
+ 1642 0026 00BF     		.align	2
+ 1643              	.L129:
+ 1644 0028 00000000 		.word	0
+ 1645              		.cfi_endproc
+ 1646              	.LFE14:
+ 1648              		.section	.text.matrix_elementwise_mul,"ax",%progbits
+ 1649              		.align	1
+ 1650              		.global	matrix_elementwise_mul
+ 1651              		.syntax unified
+ 1652              		.thumb
+ 1653              		.thumb_func
+ 1654              		.fpu fpv5-d16
+ 1656              	matrix_elementwise_mul:
+ 1657              	.LVL134:
+ 1658              	.LFB15:
+ 237:../../../../src/math/utils_math.c **** 
+ 238:../../../../src/math/utils_math.c **** void matrix_elementwise_mul(float *A, float *B, float *C, int rows, int cols) {
+ 1659              		.loc 1 238 79 is_stmt 1 view -0
+ 1660              		.cfi_startproc
+ 1661              		@ args = 4, pretend = 0, frame = 0
+ 1662              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1663              		.loc 1 238 79 is_stmt 0 view .LVU507
+ 1664 0000 70B5     		push	{r4, r5, r6, lr}
+ 1665              	.LCFI18:
+ 1666              		.cfi_def_cfa_offset 16
+ 1667              		.cfi_offset 4, -16
+ 1668              		.cfi_offset 5, -12
+ 1669              		.cfi_offset 6, -8
+ 1670              		.cfi_offset 14, -4
+ 1671 0002 0546     		mov	r5, r0
+ 1672 0004 0C46     		mov	r4, r1
+ 1673 0006 1046     		mov	r0, r2
+ 1674              	.LVL135:
+ 1675              		.loc 1 238 79 view .LVU508
+ 1676 0008 1E46     		mov	r6, r3
+ 1677 000a 049B     		ldr	r3, [sp, #16]
+ 1678              	.LVL136:
+ 239:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows; i++) {
+ 1679              		.loc 1 239 5 is_stmt 1 view .LVU509
+ARM GAS  /tmp/cczX3azs.s 			page 38
+
+
+ 1680              	.LBB68:
+ 1681              		.loc 1 239 10 view .LVU510
+ 1682              		.loc 1 239 14 is_stmt 0 view .LVU511
+ 1683 000c 0021     		movs	r1, #0
+ 1684              	.LVL137:
+ 1685              		.loc 1 239 5 view .LVU512
+ 1686 000e 14E0     		b	.L132
+ 1687              	.LVL138:
+ 1688              	.L133:
+ 1689              	.LBB69:
+ 240:../../../../src/math/utils_math.c ****         for (int j = 0; j < cols; j++) {
+ 241:../../../../src/math/utils_math.c ****             C[i * cols + j] = A[i * cols + j] * B[i * cols + j];
+ 1690              		.loc 1 241 13 is_stmt 1 discriminator 3 view .LVU513
+ 1691              		.loc 1 241 42 is_stmt 0 discriminator 3 view .LVU514
+ 1692 0010 03FB01EC 		mla	ip, r3, r1, lr
+ 1693              		.loc 1 241 32 discriminator 3 view .LVU515
+ 1694 0014 05EB8C02 		add	r2, r5, ip, lsl #2
+ 1695 0018 D2ED007A 		vldr.32	s15, [r2]
+ 1696              		.loc 1 241 50 discriminator 3 view .LVU516
+ 1697 001c 04EB8C02 		add	r2, r4, ip, lsl #2
+ 1698 0020 92ED007A 		vldr.32	s14, [r2]
+ 1699              		.loc 1 241 14 discriminator 3 view .LVU517
+ 1700 0024 00EB8C0C 		add	ip, r0, ip, lsl #2
+ 1701              		.loc 1 241 47 discriminator 3 view .LVU518
+ 1702 0028 67EE877A 		vmul.f32	s15, s15, s14
+ 1703              		.loc 1 241 29 discriminator 3 view .LVU519
+ 1704 002c CCED007A 		vstr.32	s15, [ip]
+ 240:../../../../src/math/utils_math.c ****         for (int j = 0; j < cols; j++) {
+ 1705              		.loc 1 240 35 is_stmt 1 discriminator 3 view .LVU520
+ 240:../../../../src/math/utils_math.c ****         for (int j = 0; j < cols; j++) {
+ 1706              		.loc 1 240 36 is_stmt 0 discriminator 3 view .LVU521
+ 1707 0030 0EF1010E 		add	lr, lr, #1
+ 1708              	.LVL139:
+ 1709              	.L134:
+ 240:../../../../src/math/utils_math.c ****         for (int j = 0; j < cols; j++) {
+ 1710              		.loc 1 240 25 is_stmt 1 discriminator 1 view .LVU522
+ 240:../../../../src/math/utils_math.c ****         for (int j = 0; j < cols; j++) {
+ 1711              		.loc 1 240 9 is_stmt 0 discriminator 1 view .LVU523
+ 1712 0034 9E45     		cmp	lr, r3
+ 1713 0036 EBDB     		blt	.L133
+ 1714              	.LBE69:
+ 239:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows; i++) {
+ 1715              		.loc 1 239 31 is_stmt 1 discriminator 2 view .LVU524
+ 239:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows; i++) {
+ 1716              		.loc 1 239 32 is_stmt 0 discriminator 2 view .LVU525
+ 1717 0038 0131     		adds	r1, r1, #1
+ 1718              	.LVL140:
+ 1719              	.L132:
+ 239:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows; i++) {
+ 1720              		.loc 1 239 21 is_stmt 1 discriminator 1 view .LVU526
+ 239:../../../../src/math/utils_math.c ****     for (int i = 0; i < rows; i++) {
+ 1721              		.loc 1 239 5 is_stmt 0 discriminator 1 view .LVU527
+ 1722 003a B142     		cmp	r1, r6
+ 1723 003c 02DA     		bge	.L137
+ 1724              	.LBB70:
+ 240:../../../../src/math/utils_math.c ****         for (int j = 0; j < cols; j++) {
+ 1725              		.loc 1 240 18 view .LVU528
+ARM GAS  /tmp/cczX3azs.s 			page 39
+
+
+ 1726 003e 4FF0000E 		mov	lr, #0
+ 1727 0042 F7E7     		b	.L134
+ 1728              	.L137:
+ 1729              	.LBE70:
+ 1730              	.LBE68:
+ 242:../../../../src/math/utils_math.c ****         }
+ 243:../../../../src/math/utils_math.c ****     }
+ 244:../../../../src/math/utils_math.c **** }
+ 1731              		.loc 1 244 1 view .LVU529
+ 1732 0044 70BD     		pop	{r4, r5, r6, pc}
+ 1733              		.loc 1 244 1 view .LVU530
+ 1734              		.cfi_endproc
+ 1735              	.LFE15:
+ 1737              		.section	.text.clip,"ax",%progbits
+ 1738              		.align	1
+ 1739              		.global	clip
+ 1740              		.syntax unified
+ 1741              		.thumb
+ 1742              		.thumb_func
+ 1743              		.fpu fpv5-d16
+ 1745              	clip:
+ 1746              	.LVL141:
+ 1747              	.LFB16:
+ 245:../../../../src/math/utils_math.c **** 
+ 246:../../../../src/math/utils_math.c **** void clip(float *arr, int size, float min, float max) {
+ 1748              		.loc 1 246 55 is_stmt 1 view -0
+ 1749              		.cfi_startproc
+ 1750              		@ args = 0, pretend = 0, frame = 0
+ 1751              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1752              		@ link register save eliminated.
+ 247:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1753              		.loc 1 247 5 view .LVU532
+ 1754              	.LBB71:
+ 1755              		.loc 1 247 10 view .LVU533
+ 1756              		.loc 1 247 14 is_stmt 0 view .LVU534
+ 1757 0000 0023     		movs	r3, #0
+ 1758              		.loc 1 247 5 view .LVU535
+ 1759 0002 07E0     		b	.L139
+ 1760              	.LVL142:
+ 1761              	.L147:
+ 248:../../../../src/math/utils_math.c ****         if (arr[i] < min) {
+ 249:../../../../src/math/utils_math.c ****             arr[i] = min;
+ 250:../../../../src/math/utils_math.c ****         } else if (arr[i] > max) {
+ 1762              		.loc 1 250 16 is_stmt 1 view .LVU536
+ 1763              		.loc 1 250 19 is_stmt 0 view .LVU537
+ 1764 0004 F4EEE07A 		vcmpe.f32	s15, s1
+ 1765 0008 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1766 000c 01DD     		ble	.L142
+ 251:../../../../src/math/utils_math.c ****             arr[i] = max;
+ 1767              		.loc 1 251 13 is_stmt 1 view .LVU538
+ 1768              		.loc 1 251 20 is_stmt 0 view .LVU539
+ 1769 000e C2ED000A 		vstr.32	s1, [r2]
+ 1770              	.L142:
+ 247:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1771              		.loc 1 247 31 is_stmt 1 discriminator 2 view .LVU540
+ 247:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1772              		.loc 1 247 32 is_stmt 0 discriminator 2 view .LVU541
+ARM GAS  /tmp/cczX3azs.s 			page 40
+
+
+ 1773 0012 0133     		adds	r3, r3, #1
+ 1774              	.LVL143:
+ 1775              	.L139:
+ 247:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1776              		.loc 1 247 21 is_stmt 1 discriminator 1 view .LVU542
+ 247:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1777              		.loc 1 247 5 is_stmt 0 discriminator 1 view .LVU543
+ 1778 0014 8B42     		cmp	r3, r1
+ 1779 0016 0BDA     		bge	.L148
+ 248:../../../../src/math/utils_math.c ****         if (arr[i] < min) {
+ 1780              		.loc 1 248 9 is_stmt 1 view .LVU544
+ 248:../../../../src/math/utils_math.c ****         if (arr[i] < min) {
+ 1781              		.loc 1 248 16 is_stmt 0 view .LVU545
+ 1782 0018 00EB8302 		add	r2, r0, r3, lsl #2
+ 1783 001c D2ED007A 		vldr.32	s15, [r2]
+ 248:../../../../src/math/utils_math.c ****         if (arr[i] < min) {
+ 1784              		.loc 1 248 12 view .LVU546
+ 1785 0020 F4EEC07A 		vcmpe.f32	s15, s0
+ 1786 0024 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1787 0028 ECD5     		bpl	.L147
+ 249:../../../../src/math/utils_math.c ****         } else if (arr[i] > max) {
+ 1788              		.loc 1 249 13 is_stmt 1 view .LVU547
+ 249:../../../../src/math/utils_math.c ****         } else if (arr[i] > max) {
+ 1789              		.loc 1 249 20 is_stmt 0 view .LVU548
+ 1790 002a 82ED000A 		vstr.32	s0, [r2]
+ 1791 002e F0E7     		b	.L142
+ 1792              	.L148:
+ 249:../../../../src/math/utils_math.c ****         } else if (arr[i] > max) {
+ 1793              		.loc 1 249 20 view .LVU549
+ 1794              	.LBE71:
+ 252:../../../../src/math/utils_math.c ****         }
+ 253:../../../../src/math/utils_math.c ****     }
+ 254:../../../../src/math/utils_math.c **** }
+ 1795              		.loc 1 254 1 view .LVU550
+ 1796 0030 7047     		bx	lr
+ 1797              		.cfi_endproc
+ 1798              	.LFE16:
+ 1800              		.section	.text.get_diagonal,"ax",%progbits
+ 1801              		.align	1
+ 1802              		.global	get_diagonal
+ 1803              		.syntax unified
+ 1804              		.thumb
+ 1805              		.thumb_func
+ 1806              		.fpu fpv5-d16
+ 1808              	get_diagonal:
+ 1809              	.LVL144:
+ 1810              	.LFB17:
+ 255:../../../../src/math/utils_math.c **** 
+ 256:../../../../src/math/utils_math.c **** 
+ 257:../../../../src/math/utils_math.c **** void get_diagonal(float *input, int size, float *out) {
+ 1811              		.loc 1 257 55 is_stmt 1 view -0
+ 1812              		.cfi_startproc
+ 1813              		@ args = 0, pretend = 0, frame = 0
+ 1814              		@ frame_needed = 0, uses_anonymous_args = 0
+ 258:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1815              		.loc 1 258 5 view .LVU552
+ 1816              	.LBB72:
+ARM GAS  /tmp/cczX3azs.s 			page 41
+
+
+ 1817              		.loc 1 258 10 view .LVU553
+ 1818              		.loc 1 258 14 is_stmt 0 view .LVU554
+ 1819 0000 0023     		movs	r3, #0
+ 1820              	.LVL145:
+ 1821              		.loc 1 258 21 is_stmt 1 view .LVU555
+ 1822              		.loc 1 258 5 is_stmt 0 view .LVU556
+ 1823 0002 8B42     		cmp	r3, r1
+ 1824 0004 0FDA     		bge	.L155
+ 1825              	.LBE72:
+ 257:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1826              		.loc 1 257 55 view .LVU557
+ 1827 0006 00B5     		push	{lr}
+ 1828              	.LCFI19:
+ 1829              		.cfi_def_cfa_offset 4
+ 1830              		.cfi_offset 14, -4
+ 1831              	.L151:
+ 1832              	.LBB73:
+ 259:../../../../src/math/utils_math.c ****         out[i] = input[i * size + i];
+ 1833              		.loc 1 259 9 is_stmt 1 discriminator 3 view .LVU558
+ 1834              		.loc 1 259 33 is_stmt 0 discriminator 3 view .LVU559
+ 1835 0008 01FB033C 		mla	ip, r1, r3, r3
+ 1836              		.loc 1 259 12 discriminator 3 view .LVU560
+ 1837 000c 02EB830E 		add	lr, r2, r3, lsl #2
+ 1838              		.loc 1 259 23 discriminator 3 view .LVU561
+ 1839 0010 00EB8C0C 		add	ip, r0, ip, lsl #2
+ 1840 0014 DCF800C0 		ldr	ip, [ip]	@ float
+ 1841              		.loc 1 259 16 discriminator 3 view .LVU562
+ 1842 0018 CEF800C0 		str	ip, [lr]	@ float
+ 258:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1843              		.loc 1 258 31 is_stmt 1 discriminator 3 view .LVU563
+ 258:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1844              		.loc 1 258 32 is_stmt 0 discriminator 3 view .LVU564
+ 1845 001c 0133     		adds	r3, r3, #1
+ 1846              	.LVL146:
+ 258:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1847              		.loc 1 258 21 is_stmt 1 discriminator 3 view .LVU565
+ 258:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1848              		.loc 1 258 5 is_stmt 0 discriminator 3 view .LVU566
+ 1849 001e 8B42     		cmp	r3, r1
+ 1850 0020 F2DB     		blt	.L151
+ 1851              	.LBE73:
+ 260:../../../../src/math/utils_math.c ****     }
+ 261:../../../../src/math/utils_math.c **** }
+ 1852              		.loc 1 261 1 view .LVU567
+ 1853 0022 5DF804FB 		ldr	pc, [sp], #4
+ 1854              	.L155:
+ 1855              	.LCFI20:
+ 1856              		.cfi_def_cfa_offset 0
+ 1857              		.cfi_restore 14
+ 1858              		.loc 1 261 1 view .LVU568
+ 1859 0026 7047     		bx	lr
+ 1860              		.cfi_endproc
+ 1861              	.LFE17:
+ 1863              		.section	.text.create_diagonal_matrix,"ax",%progbits
+ 1864              		.align	1
+ 1865              		.global	create_diagonal_matrix
+ 1866              		.syntax unified
+ARM GAS  /tmp/cczX3azs.s 			page 42
+
+
+ 1867              		.thumb
+ 1868              		.thumb_func
+ 1869              		.fpu fpv5-d16
+ 1871              	create_diagonal_matrix:
+ 1872              	.LVL147:
+ 1873              	.LFB18:
+ 262:../../../../src/math/utils_math.c **** 
+ 263:../../../../src/math/utils_math.c **** void create_diagonal_matrix(float *input, int size, float *out) {
+ 1874              		.loc 1 263 65 is_stmt 1 view -0
+ 1875              		.cfi_startproc
+ 1876              		@ args = 0, pretend = 0, frame = 0
+ 1877              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1878              		.loc 1 263 65 is_stmt 0 view .LVU570
+ 1879 0000 00B5     		push	{lr}
+ 1880              	.LCFI21:
+ 1881              		.cfi_def_cfa_offset 4
+ 1882              		.cfi_offset 14, -4
+ 264:../../../../src/math/utils_math.c ****     for (int i = 0; i < size * size; i++) {
+ 1883              		.loc 1 264 5 is_stmt 1 view .LVU571
+ 1884              	.LBB74:
+ 1885              		.loc 1 264 10 view .LVU572
+ 1886              	.LVL148:
+ 1887              		.loc 1 264 14 is_stmt 0 view .LVU573
+ 1888 0002 0023     		movs	r3, #0
+ 1889              		.loc 1 264 5 view .LVU574
+ 1890 0004 06E0     		b	.L157
+ 1891              	.LVL149:
+ 1892              	.L158:
+ 265:../../../../src/math/utils_math.c ****         out[i] = 0.0;
+ 1893              		.loc 1 265 9 is_stmt 1 discriminator 3 view .LVU575
+ 1894              		.loc 1 265 12 is_stmt 0 discriminator 3 view .LVU576
+ 1895 0006 02EB830C 		add	ip, r2, r3, lsl #2
+ 1896              		.loc 1 265 16 discriminator 3 view .LVU577
+ 1897 000a 4FF0000E 		mov	lr, #0
+ 1898 000e CCF800E0 		str	lr, [ip]	@ float
+ 264:../../../../src/math/utils_math.c ****     for (int i = 0; i < size * size; i++) {
+ 1899              		.loc 1 264 38 is_stmt 1 discriminator 3 view .LVU578
+ 264:../../../../src/math/utils_math.c ****     for (int i = 0; i < size * size; i++) {
+ 1900              		.loc 1 264 39 is_stmt 0 discriminator 3 view .LVU579
+ 1901 0012 0133     		adds	r3, r3, #1
+ 1902              	.LVL150:
+ 1903              	.L157:
+ 264:../../../../src/math/utils_math.c ****     for (int i = 0; i < size * size; i++) {
+ 1904              		.loc 1 264 21 is_stmt 1 discriminator 1 view .LVU580
+ 264:../../../../src/math/utils_math.c ****     for (int i = 0; i < size * size; i++) {
+ 1905              		.loc 1 264 30 is_stmt 0 discriminator 1 view .LVU581
+ 1906 0014 01FB01FC 		mul	ip, r1, r1
+ 264:../../../../src/math/utils_math.c ****     for (int i = 0; i < size * size; i++) {
+ 1907              		.loc 1 264 5 discriminator 1 view .LVU582
+ 1908 0018 9C45     		cmp	ip, r3
+ 1909 001a F4DC     		bgt	.L158
+ 1910              	.LBE74:
+ 1911              	.LBB75:
+ 266:../../../../src/math/utils_math.c ****     }
+ 267:../../../../src/math/utils_math.c ****     for (int i = 0; i < size; i++) {
+ 1912              		.loc 1 267 14 view .LVU583
+ 1913 001c 0023     		movs	r3, #0
+ARM GAS  /tmp/cczX3azs.s 			page 43
+
+
+ 1914              	.LVL151:
+ 1915              		.loc 1 267 14 view .LVU584
+ 1916 001e 0AE0     		b	.L159
+ 1917              	.LVL152:
+ 1918              	.L160:
+ 268:../../../../src/math/utils_math.c ****         out[i * size + i] = input[i];
+ 1919              		.loc 1 268 9 is_stmt 1 discriminator 3 view .LVU585
+ 1920              		.loc 1 268 22 is_stmt 0 discriminator 3 view .LVU586
+ 1921 0020 01FB033C 		mla	ip, r1, r3, r3
+ 1922              		.loc 1 268 12 discriminator 3 view .LVU587
+ 1923 0024 02EB8C0C 		add	ip, r2, ip, lsl #2
+ 1924              		.loc 1 268 34 discriminator 3 view .LVU588
+ 1925 0028 00EB830E 		add	lr, r0, r3, lsl #2
+ 1926 002c DEF800E0 		ldr	lr, [lr]	@ float
+ 1927              		.loc 1 268 27 discriminator 3 view .LVU589
+ 1928 0030 CCF800E0 		str	lr, [ip]	@ float
+ 267:../../../../src/math/utils_math.c ****         out[i * size + i] = input[i];
+ 1929              		.loc 1 267 31 is_stmt 1 discriminator 3 view .LVU590
+ 267:../../../../src/math/utils_math.c ****         out[i * size + i] = input[i];
+ 1930              		.loc 1 267 32 is_stmt 0 discriminator 3 view .LVU591
+ 1931 0034 0133     		adds	r3, r3, #1
+ 1932              	.LVL153:
+ 1933              	.L159:
+ 267:../../../../src/math/utils_math.c ****         out[i * size + i] = input[i];
+ 1934              		.loc 1 267 21 is_stmt 1 discriminator 1 view .LVU592
+ 267:../../../../src/math/utils_math.c ****         out[i * size + i] = input[i];
+ 1935              		.loc 1 267 5 is_stmt 0 discriminator 1 view .LVU593
+ 1936 0036 8B42     		cmp	r3, r1
+ 1937 0038 F2DB     		blt	.L160
+ 1938              	.LBE75:
+ 269:../../../../src/math/utils_math.c ****     }
+ 270:../../../../src/math/utils_math.c **** }
+ 1939              		.loc 1 270 1 view .LVU594
+ 1940 003a 5DF804FB 		ldr	pc, [sp], #4
+ 1941              		.cfi_endproc
+ 1942              	.LFE18:
+ 1944              		.text
+ 1945              	.Letext0:
+ 1946              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stddef.h"
+ 1947              		.file 3 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+ 1948              		.file 4 "/usr/include/newlib/math.h"
+ 1949              		.file 5 "<built-in>"
+ARM GAS  /tmp/cczX3azs.s 			page 44
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 utils_math.c
+     /tmp/cczX3azs.s:17     .text.zeros:0000000000000000 $t
+     /tmp/cczX3azs.s:25     .text.zeros:0000000000000000 zeros
+     /tmp/cczX3azs.s:52     .text.ones:0000000000000000 $t
+     /tmp/cczX3azs.s:59     .text.ones:0000000000000000 ones
+     /tmp/cczX3azs.s:98     .text.eye:0000000000000000 $t
+     /tmp/cczX3azs.s:105    .text.eye:0000000000000000 eye
+     /tmp/cczX3azs.s:172    .text.matrix_cpy:0000000000000000 $t
+     /tmp/cczX3azs.s:179    .text.matrix_cpy:0000000000000000 matrix_cpy
+     /tmp/cczX3azs.s:233    .text.matrix_add:0000000000000000 $t
+     /tmp/cczX3azs.s:240    .text.matrix_add:0000000000000000 matrix_add
+     /tmp/cczX3azs.s:296    .text.matrix_factor:0000000000000000 $t
+     /tmp/cczX3azs.s:303    .text.matrix_factor:0000000000000000 matrix_factor
+     /tmp/cczX3azs.s:353    .text.matrix_factor_plus:0000000000000000 $t
+     /tmp/cczX3azs.s:360    .text.matrix_factor_plus:0000000000000000 matrix_factor_plus
+     /tmp/cczX3azs.s:401    .text.matrix_multiply:0000000000000000 $t
+     /tmp/cczX3azs.s:408    .text.matrix_multiply:0000000000000000 matrix_multiply
+     /tmp/cczX3azs.s:523    .text.matrix_multiply:0000000000000068 $d
+     /tmp/cczX3azs.s:528    .text.matrix_transpose:0000000000000000 $t
+     /tmp/cczX3azs.s:535    .text.matrix_transpose:0000000000000000 matrix_transpose
+     /tmp/cczX3azs.s:612    .text.difference_term_to_term:0000000000000000 $t
+     /tmp/cczX3azs.s:619    .text.difference_term_to_term:0000000000000000 difference_term_to_term
+     /tmp/cczX3azs.s:678    .text.swap_rows:0000000000000000 $t
+     /tmp/cczX3azs.s:685    .text.swap_rows:0000000000000000 swap_rows
+     /tmp/cczX3azs.s:755    .text.forward_substitution:0000000000000000 $t
+     /tmp/cczX3azs.s:762    .text.forward_substitution:0000000000000000 forward_substitution
+     /tmp/cczX3azs.s:857    .text.backward_substitution:0000000000000000 $t
+     /tmp/cczX3azs.s:864    .text.backward_substitution:0000000000000000 backward_substitution
+     /tmp/cczX3azs.s:970    .text.matrix_inverse:0000000000000000 $t
+     /tmp/cczX3azs.s:977    .text.matrix_inverse:0000000000000000 matrix_inverse
+     /tmp/cczX3azs.s:1573   .text.matrix_inverse:0000000000000258 $d
+     /tmp/cczX3azs.s:1581   .text.norm:0000000000000000 $t
+     /tmp/cczX3azs.s:1588   .text.norm:0000000000000000 norm
+     /tmp/cczX3azs.s:1644   .text.norm:0000000000000028 $d
+     /tmp/cczX3azs.s:1649   .text.matrix_elementwise_mul:0000000000000000 $t
+     /tmp/cczX3azs.s:1656   .text.matrix_elementwise_mul:0000000000000000 matrix_elementwise_mul
+     /tmp/cczX3azs.s:1738   .text.clip:0000000000000000 $t
+     /tmp/cczX3azs.s:1745   .text.clip:0000000000000000 clip
+     /tmp/cczX3azs.s:1801   .text.get_diagonal:0000000000000000 $t
+     /tmp/cczX3azs.s:1808   .text.get_diagonal:0000000000000000 get_diagonal
+     /tmp/cczX3azs.s:1864   .text.create_diagonal_matrix:0000000000000000 $t
+     /tmp/cczX3azs.s:1871   .text.create_diagonal_matrix:0000000000000000 create_diagonal_matrix
+
+UNDEFINED SYMBOLS
+memset
+sqrtf

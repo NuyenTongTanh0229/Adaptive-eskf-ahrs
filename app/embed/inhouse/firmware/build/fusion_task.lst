@@ -1,0 +1,290 @@
+ARM GAS  /tmp/ccmdHghy.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"fusion_task.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.fusion_task_init,"ax",%progbits
+  17              		.align	1
+  18              		.global	fusion_task_init
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	fusion_task_init:
+  26              	.LVL0:
+  27              	.LFB0:
+  28              		.file 1 "../../fusion_task.c"
+   1:../../fusion_task.c **** #include "fusion_task.h"
+   2:../../fusion_task.c **** int fusion_task_init(fusion_task_t *task, const fusion_options_t *options,
+   3:../../fusion_task.c ****                      fusion_read_sample_fn read_sample,
+   4:../../fusion_task.c ****                      fusion_publish_fn publish, void *user) {
+  29              		.loc 1 4 61 view -0
+  30              		.cfi_startproc
+  31              		@ args = 4, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+   5:../../fusion_task.c ****     if (!task || !read_sample) return -1;
+  33              		.loc 1 5 5 view .LVU1
+  34              		.loc 1 5 8 is_stmt 0 view .LVU2
+  35 0000 002A     		cmp	r2, #0
+  36 0002 18BF     		it	ne
+  37 0004 0028     		cmpne	r0, #0
+  38 0006 0ED0     		beq	.L3
+   4:../../fusion_task.c ****     if (!task || !read_sample) return -1;
+  39              		.loc 1 4 61 view .LVU3
+  40 0008 70B5     		push	{r4, r5, r6, lr}
+  41              	.LCFI0:
+  42              		.cfi_def_cfa_offset 16
+  43              		.cfi_offset 4, -16
+  44              		.cfi_offset 5, -12
+  45              		.cfi_offset 6, -8
+  46              		.cfi_offset 14, -4
+  47 000a 1D46     		mov	r5, r3
+  48 000c 0446     		mov	r4, r0
+  49 000e 1646     		mov	r6, r2
+   6:../../fusion_task.c ****     if (fusion_context_init(&task->context,options)) return -1;
+  50              		.loc 1 6 5 is_stmt 1 view .LVU4
+  51              		.loc 1 6 9 is_stmt 0 view .LVU5
+ARM GAS  /tmp/ccmdHghy.s 			page 2
+
+
+  52 0010 FFF7FEFF 		bl	fusion_context_init
+  53              	.LVL1:
+  54              		.loc 1 6 8 view .LVU6
+  55 0014 50B9     		cbnz	r0, .L4
+   7:../../fusion_task.c ****     task->read_sample=read_sample;
+  56              		.loc 1 7 5 is_stmt 1 view .LVU7
+  57              		.loc 1 7 22 is_stmt 0 view .LVU8
+  58 0016 C4F8B867 		str	r6, [r4, #1976]
+   8:../../fusion_task.c ****     task->publish=publish;
+  59              		.loc 1 8 5 is_stmt 1 view .LVU9
+  60              		.loc 1 8 18 is_stmt 0 view .LVU10
+  61 001a C4F8BC57 		str	r5, [r4, #1980]
+   9:../../fusion_task.c ****     task->user=user;
+  62              		.loc 1 9 5 is_stmt 1 view .LVU11
+  63              		.loc 1 9 15 is_stmt 0 view .LVU12
+  64 001e 049B     		ldr	r3, [sp, #16]
+  65 0020 C4F8C037 		str	r3, [r4, #1984]
+  10:../../fusion_task.c ****     return 0;
+  66              		.loc 1 10 5 is_stmt 1 view .LVU13
+  67              	.L1:
+  11:../../fusion_task.c **** }
+  68              		.loc 1 11 1 is_stmt 0 view .LVU14
+  69 0024 70BD     		pop	{r4, r5, r6, pc}
+  70              	.LVL2:
+  71              	.L3:
+  72              	.LCFI1:
+  73              		.cfi_def_cfa_offset 0
+  74              		.cfi_restore 4
+  75              		.cfi_restore 5
+  76              		.cfi_restore 6
+  77              		.cfi_restore 14
+   5:../../fusion_task.c ****     if (fusion_context_init(&task->context,options)) return -1;
+  78              		.loc 1 5 39 view .LVU15
+  79 0026 4FF0FF30 		mov	r0, #-1
+  80              	.LVL3:
+  81              		.loc 1 11 1 view .LVU16
+  82 002a 7047     		bx	lr
+  83              	.LVL4:
+  84              	.L4:
+  85              	.LCFI2:
+  86              		.cfi_def_cfa_offset 16
+  87              		.cfi_offset 4, -16
+  88              		.cfi_offset 5, -12
+  89              		.cfi_offset 6, -8
+  90              		.cfi_offset 14, -4
+   6:../../fusion_task.c ****     task->read_sample=read_sample;
+  91              		.loc 1 6 61 view .LVU17
+  92 002c 4FF0FF30 		mov	r0, #-1
+  93 0030 F8E7     		b	.L1
+  94              		.cfi_endproc
+  95              	.LFE0:
+  97              		.section	.text.fusion_task_poll,"ax",%progbits
+  98              		.align	1
+  99              		.global	fusion_task_poll
+ 100              		.syntax unified
+ 101              		.thumb
+ 102              		.thumb_func
+ARM GAS  /tmp/ccmdHghy.s 			page 3
+
+
+ 103              		.fpu fpv5-d16
+ 105              	fusion_task_poll:
+ 106              	.LVL5:
+ 107              	.LFB1:
+  12:../../fusion_task.c **** fusion_task_status_t fusion_task_poll(fusion_task_t *task) {
+ 108              		.loc 1 12 60 is_stmt 1 view -0
+ 109              		.cfi_startproc
+ 110              		@ args = 0, pretend = 0, frame = 80
+ 111              		@ frame_needed = 0, uses_anonymous_args = 0
+  13:../../fusion_task.c ****     if (!task || !task->read_sample) return FUSION_TASK_ERROR;
+ 112              		.loc 1 13 5 view .LVU19
+ 113              		.loc 1 13 8 is_stmt 0 view .LVU20
+ 114 0000 08B3     		cbz	r0, .L11
+  12:../../fusion_task.c **** fusion_task_status_t fusion_task_poll(fusion_task_t *task) {
+ 115              		.loc 1 12 60 discriminator 2 view .LVU21
+ 116 0002 30B5     		push	{r4, r5, lr}
+ 117              	.LCFI3:
+ 118              		.cfi_def_cfa_offset 12
+ 119              		.cfi_offset 4, -12
+ 120              		.cfi_offset 5, -8
+ 121              		.cfi_offset 14, -4
+ 122 0004 95B0     		sub	sp, sp, #84
+ 123              	.LCFI4:
+ 124              		.cfi_def_cfa_offset 96
+ 125 0006 0446     		mov	r4, r0
+ 126              		.loc 1 13 23 discriminator 2 view .LVU22
+ 127 0008 D0F8B857 		ldr	r5, [r0, #1976]
+ 128              		.loc 1 13 15 discriminator 2 view .LVU23
+ 129 000c F5B1     		cbz	r5, .L12
+  14:../../fusion_task.c ****     fusion_sample_t sample={0};
+ 130              		.loc 1 14 5 is_stmt 1 view .LVU24
+ 131              		.loc 1 14 21 is_stmt 0 view .LVU25
+ 132 000e 2C22     		movs	r2, #44
+ 133 0010 0021     		movs	r1, #0
+ 134 0012 09A8     		add	r0, sp, #36
+ 135              	.LVL6:
+ 136              		.loc 1 14 21 view .LVU26
+ 137 0014 FFF7FEFF 		bl	memset
+ 138              	.LVL7:
+  15:../../fusion_task.c ****     if (!task->read_sample(task->user,&sample)) return FUSION_TASK_IDLE;
+ 139              		.loc 1 15 5 is_stmt 1 view .LVU27
+ 140              		.loc 1 15 10 is_stmt 0 view .LVU28
+ 141 0018 09A9     		add	r1, sp, #36
+ 142 001a D4F8C007 		ldr	r0, [r4, #1984]
+ 143 001e A847     		blx	r5
+ 144              	.LVL8:
+ 145              		.loc 1 15 8 view .LVU29
+ 146 0020 10B9     		cbnz	r0, .L20
+ 147              		.loc 1 15 56 view .LVU30
+ 148 0022 0020     		movs	r0, #0
+ 149              	.L10:
+  16:../../fusion_task.c ****     fusion_result_t result;
+  17:../../fusion_task.c ****     if (!fusion_process(&task->context,&sample,&result)) return FUSION_TASK_ERROR;
+  18:../../fusion_task.c ****     if (task->publish) task->publish(task->user,&result);
+  19:../../fusion_task.c ****     return FUSION_TASK_UPDATED;
+  20:../../fusion_task.c **** }
+ 150              		.loc 1 20 1 view .LVU31
+ARM GAS  /tmp/ccmdHghy.s 			page 4
+
+
+ 151 0024 15B0     		add	sp, sp, #84
+ 152              	.LCFI5:
+ 153              		.cfi_remember_state
+ 154              		.cfi_def_cfa_offset 12
+ 155              		@ sp needed
+ 156 0026 30BD     		pop	{r4, r5, pc}
+ 157              	.LVL9:
+ 158              	.L20:
+ 159              	.LCFI6:
+ 160              		.cfi_restore_state
+  16:../../fusion_task.c ****     fusion_result_t result;
+ 161              		.loc 1 16 5 is_stmt 1 view .LVU32
+  17:../../fusion_task.c ****     if (task->publish) task->publish(task->user,&result);
+ 162              		.loc 1 17 5 view .LVU33
+  17:../../fusion_task.c ****     if (task->publish) task->publish(task->user,&result);
+ 163              		.loc 1 17 10 is_stmt 0 view .LVU34
+ 164 0028 01AA     		add	r2, sp, #4
+ 165 002a 09A9     		add	r1, sp, #36
+ 166 002c 2046     		mov	r0, r4
+ 167 002e FFF7FEFF 		bl	fusion_process
+ 168              	.LVL10:
+  17:../../fusion_task.c ****     if (task->publish) task->publish(task->user,&result);
+ 169              		.loc 1 17 8 view .LVU35
+ 170 0032 70B1     		cbz	r0, .L14
+  18:../../fusion_task.c ****     return FUSION_TASK_UPDATED;
+ 171              		.loc 1 18 5 is_stmt 1 view .LVU36
+  18:../../fusion_task.c ****     return FUSION_TASK_UPDATED;
+ 172              		.loc 1 18 13 is_stmt 0 view .LVU37
+ 173 0034 D4F8BC37 		ldr	r3, [r4, #1980]
+  18:../../fusion_task.c ****     return FUSION_TASK_UPDATED;
+ 174              		.loc 1 18 8 view .LVU38
+ 175 0038 73B1     		cbz	r3, .L15
+  18:../../fusion_task.c ****     return FUSION_TASK_UPDATED;
+ 176              		.loc 1 18 24 is_stmt 1 discriminator 1 view .LVU39
+ 177 003a 01A9     		add	r1, sp, #4
+ 178 003c D4F8C007 		ldr	r0, [r4, #1984]
+ 179 0040 9847     		blx	r3
+ 180              	.LVL11:
+  19:../../fusion_task.c **** }
+ 181              		.loc 1 19 12 is_stmt 0 discriminator 1 view .LVU40
+ 182 0042 0120     		movs	r0, #1
+ 183 0044 EEE7     		b	.L10
+ 184              	.LVL12:
+ 185              	.L11:
+ 186              	.LCFI7:
+ 187              		.cfi_def_cfa_offset 0
+ 188              		.cfi_restore 4
+ 189              		.cfi_restore 5
+ 190              		.cfi_restore 14
+  13:../../fusion_task.c ****     fusion_sample_t sample={0};
+ 191              		.loc 1 13 45 view .LVU41
+ 192 0046 4FF0FF30 		mov	r0, #-1
+ 193              	.LVL13:
+ 194              		.loc 1 20 1 view .LVU42
+ 195 004a 7047     		bx	lr
+ 196              	.LVL14:
+ 197              	.L12:
+ARM GAS  /tmp/ccmdHghy.s 			page 5
+
+
+ 198              	.LCFI8:
+ 199              		.cfi_def_cfa_offset 96
+ 200              		.cfi_offset 4, -12
+ 201              		.cfi_offset 5, -8
+ 202              		.cfi_offset 14, -4
+  13:../../fusion_task.c ****     fusion_sample_t sample={0};
+ 203              		.loc 1 13 45 view .LVU43
+ 204 004c 4FF0FF30 		mov	r0, #-1
+ 205              	.LVL15:
+  13:../../fusion_task.c ****     fusion_sample_t sample={0};
+ 206              		.loc 1 13 45 view .LVU44
+ 207 0050 E8E7     		b	.L10
+ 208              	.L14:
+  17:../../fusion_task.c ****     if (task->publish) task->publish(task->user,&result);
+ 209              		.loc 1 17 65 view .LVU45
+ 210 0052 4FF0FF30 		mov	r0, #-1
+ 211 0056 E5E7     		b	.L10
+ 212              	.L15:
+  19:../../fusion_task.c **** }
+ 213              		.loc 1 19 12 view .LVU46
+ 214 0058 0120     		movs	r0, #1
+ 215 005a E3E7     		b	.L10
+ 216              		.cfi_endproc
+ 217              	.LFE1:
+ 219              		.text
+ 220              	.Letext0:
+ 221              		.file 2 "../../../../src/config/fusion_options.h"
+ 222              		.file 3 "../../../../src/core/adaptive_noise.h"
+ 223              		.file 4 "../../../../src/core/filter.h"
+ 224              		.file 5 "../../../../src/pipeline/fusion_calibration.h"
+ 225              		.file 6 "../../../../src/pipeline/fusion_pipeline.h"
+ 226              		.file 7 "../../fusion_task.h"
+ 227              		.file 8 "<built-in>"
+ARM GAS  /tmp/ccmdHghy.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 fusion_task.c
+     /tmp/ccmdHghy.s:17     .text.fusion_task_init:0000000000000000 $t
+     /tmp/ccmdHghy.s:25     .text.fusion_task_init:0000000000000000 fusion_task_init
+     /tmp/ccmdHghy.s:98     .text.fusion_task_poll:0000000000000000 $t
+     /tmp/ccmdHghy.s:105    .text.fusion_task_poll:0000000000000000 fusion_task_poll
+
+UNDEFINED SYMBOLS
+fusion_context_init
+memset
+fusion_process

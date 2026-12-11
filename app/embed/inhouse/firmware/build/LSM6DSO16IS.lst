@@ -1,0 +1,730 @@
+ARM GAS  /tmp/ccYsbB1L.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"LSM6DSO16IS.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.LSM6_ReadReg,"ax",%progbits
+  17              		.align	1
+  18              		.global	LSM6_ReadReg
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	LSM6_ReadReg:
+  26              	.LVL0:
+  27              	.LFB147:
+  28              		.file 1 "Core/Inc/st_sensor/LSM6DSO16IS.c"
+   1:Core/Inc/st_sensor/LSM6DSO16IS.c **** /*
+   2:Core/Inc/st_sensor/LSM6DSO16IS.c **** LSM6DSO16IS.c
+   3:Core/Inc/st_sensor/LSM6DSO16IS.c **** phronomorphz
+   4:Core/Inc/st_sensor/LSM6DSO16IS.c **** */
+   5:Core/Inc/st_sensor/LSM6DSO16IS.c **** #include "LSM6DSO16IS.h"
+   6:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+   7:Core/Inc/st_sensor/LSM6DSO16IS.c **** extern SPI_HandleTypeDef hspi2;
+   8:Core/Inc/st_sensor/LSM6DSO16IS.c **** extern SPI_HandleTypeDef hspi3;
+   9:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  10:Core/Inc/st_sensor/LSM6DSO16IS.c **** // SPI Read/Write functions
+  11:Core/Inc/st_sensor/LSM6DSO16IS.c **** uint8_t LSM6_ReadReg(uint8_t reg){
+  29              		.loc 1 11 34 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 8
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 11 34 is_stmt 0 view .LVU1
+  34 0000 10B5     		push	{r4, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 8
+  37              		.cfi_offset 4, -8
+  38              		.cfi_offset 14, -4
+  39 0002 84B0     		sub	sp, sp, #16
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 24
+  12:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t tx[2];
+  42              		.loc 1 12 5 is_stmt 1 view .LVU2
+  13:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t rx[2];
+  43              		.loc 1 13 5 view .LVU3
+  14:Core/Inc/st_sensor/LSM6DSO16IS.c ****     tx[0] = reg | 0x80; // Set MSB=1 for read
+  44              		.loc 1 14 5 view .LVU4
+ARM GAS  /tmp/ccYsbB1L.s 			page 2
+
+
+  45              		.loc 1 14 11 is_stmt 0 view .LVU5
+  46 0004 60F07F00 		orn	r0, r0, #127
+  47              	.LVL1:
+  48              		.loc 1 14 11 view .LVU6
+  49 0008 8DF80C00 		strb	r0, [sp, #12]
+  15:Core/Inc/st_sensor/LSM6DSO16IS.c ****     tx[1] = 0x00;
+  50              		.loc 1 15 5 is_stmt 1 view .LVU7
+  51              		.loc 1 15 11 is_stmt 0 view .LVU8
+  52 000c 0022     		movs	r2, #0
+  53 000e 8DF80D20 		strb	r2, [sp, #13]
+  16:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  17:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_CS_LOW();
+  54              		.loc 1 17 5 is_stmt 1 view .LVU9
+  55 0012 0C4C     		ldr	r4, .L3
+  56 0014 4FF48051 		mov	r1, #4096
+  57 0018 2046     		mov	r0, r4
+  58 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+  59              	.LVL2:
+  18:Core/Inc/st_sensor/LSM6DSO16IS.c ****     HAL_SPI_TransmitReceive(&hspi2, tx, rx, 2, HAL_MAX_DELAY);
+  60              		.loc 1 18 5 view .LVU10
+  61 001e 4FF0FF33 		mov	r3, #-1
+  62 0022 0093     		str	r3, [sp]
+  63 0024 0223     		movs	r3, #2
+  64 0026 02AA     		add	r2, sp, #8
+  65 0028 03A9     		add	r1, sp, #12
+  66 002a 0748     		ldr	r0, .L3+4
+  67 002c FFF7FEFF 		bl	HAL_SPI_TransmitReceive
+  68              	.LVL3:
+  19:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_CS_HIGH();
+  69              		.loc 1 19 5 view .LVU11
+  70 0030 0122     		movs	r2, #1
+  71 0032 4FF48051 		mov	r1, #4096
+  72 0036 2046     		mov	r0, r4
+  73 0038 FFF7FEFF 		bl	HAL_GPIO_WritePin
+  74              	.LVL4:
+  20:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  21:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // LSM6_CS_LOW();
+  22:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // HAL_SPI_Transmit(&hspi2, &tx[0], 1, 300);
+  23:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // HAL_SPI_TransmitReceive(&hspi2, &tx[1], rx, 2, 300);
+  24:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // LSM6_CS_HIGH();
+  25:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  26:Core/Inc/st_sensor/LSM6DSO16IS.c ****     return rx[1];
+  75              		.loc 1 26 5 view .LVU12
+  27:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+  76              		.loc 1 27 1 is_stmt 0 view .LVU13
+  77 003c 9DF80900 		ldrb	r0, [sp, #9]	@ zero_extendqisi2
+  78 0040 04B0     		add	sp, sp, #16
+  79              	.LCFI2:
+  80              		.cfi_def_cfa_offset 8
+  81              		@ sp needed
+  82 0042 10BD     		pop	{r4, pc}
+  83              	.L4:
+  84              		.align	2
+  85              	.L3:
+  86 0044 00040258 		.word	1476527104
+  87 0048 00000000 		.word	hspi2
+  88              		.cfi_endproc
+ARM GAS  /tmp/ccYsbB1L.s 			page 3
+
+
+  89              	.LFE147:
+  91              		.section	.text.LSM6_ReadReg2,"ax",%progbits
+  92              		.align	1
+  93              		.global	LSM6_ReadReg2
+  94              		.syntax unified
+  95              		.thumb
+  96              		.thumb_func
+  97              		.fpu fpv5-d16
+  99              	LSM6_ReadReg2:
+ 100              	.LVL5:
+ 101              	.LFB148:
+  28:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  29:Core/Inc/st_sensor/LSM6DSO16IS.c **** uint8_t LSM6_ReadReg2(uint8_t reg){
+ 102              		.loc 1 29 35 is_stmt 1 view -0
+ 103              		.cfi_startproc
+ 104              		@ args = 0, pretend = 0, frame = 8
+ 105              		@ frame_needed = 0, uses_anonymous_args = 0
+ 106              		.loc 1 29 35 is_stmt 0 view .LVU15
+ 107 0000 10B5     		push	{r4, lr}
+ 108              	.LCFI3:
+ 109              		.cfi_def_cfa_offset 8
+ 110              		.cfi_offset 4, -8
+ 111              		.cfi_offset 14, -4
+ 112 0002 84B0     		sub	sp, sp, #16
+ 113              	.LCFI4:
+ 114              		.cfi_def_cfa_offset 24
+  30:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t tx[2];
+ 115              		.loc 1 30 5 is_stmt 1 view .LVU16
+  31:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t rx[2];
+ 116              		.loc 1 31 5 view .LVU17
+  32:Core/Inc/st_sensor/LSM6DSO16IS.c ****     tx[0] = reg | 0x80; // Set MSB=1 for read
+ 117              		.loc 1 32 5 view .LVU18
+ 118              		.loc 1 32 11 is_stmt 0 view .LVU19
+ 119 0004 60F07F00 		orn	r0, r0, #127
+ 120              	.LVL6:
+ 121              		.loc 1 32 11 view .LVU20
+ 122 0008 8DF80C00 		strb	r0, [sp, #12]
+  33:Core/Inc/st_sensor/LSM6DSO16IS.c ****     tx[1] = 0x00;
+ 123              		.loc 1 33 5 is_stmt 1 view .LVU21
+ 124              		.loc 1 33 11 is_stmt 0 view .LVU22
+ 125 000c 0022     		movs	r2, #0
+ 126 000e 8DF80D20 		strb	r2, [sp, #13]
+  34:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  35:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LIS_CS_LOW();
+ 127              		.loc 1 35 5 is_stmt 1 view .LVU23
+ 128 0012 0C4C     		ldr	r4, .L7
+ 129 0014 4FF40041 		mov	r1, #32768
+ 130 0018 2046     		mov	r0, r4
+ 131 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 132              	.LVL7:
+  36:Core/Inc/st_sensor/LSM6DSO16IS.c ****     HAL_SPI_TransmitReceive(&hspi3, tx, rx, 2, HAL_MAX_DELAY);
+ 133              		.loc 1 36 5 view .LVU24
+ 134 001e 4FF0FF33 		mov	r3, #-1
+ 135 0022 0093     		str	r3, [sp]
+ 136 0024 0223     		movs	r3, #2
+ 137 0026 02AA     		add	r2, sp, #8
+ 138 0028 03A9     		add	r1, sp, #12
+ARM GAS  /tmp/ccYsbB1L.s 			page 4
+
+
+ 139 002a 0748     		ldr	r0, .L7+4
+ 140 002c FFF7FEFF 		bl	HAL_SPI_TransmitReceive
+ 141              	.LVL8:
+  37:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LIS_CS_HIGH();
+ 142              		.loc 1 37 5 view .LVU25
+ 143 0030 0122     		movs	r2, #1
+ 144 0032 4FF40041 		mov	r1, #32768
+ 145 0036 2046     		mov	r0, r4
+ 146 0038 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 147              	.LVL9:
+  38:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  39:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // LIS_CS_LOW();
+  40:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // HAL_SPI_Transmit(&hspi3, &tx[0], 1, 300);
+  41:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // HAL_SPI_TransmitReceive(&hspi3, &tx[1], rx, 2, 300);
+  42:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // LIS_CS_HIGH();
+  43:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  44:Core/Inc/st_sensor/LSM6DSO16IS.c ****     return rx[1];
+ 148              		.loc 1 44 5 view .LVU26
+  45:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 149              		.loc 1 45 1 is_stmt 0 view .LVU27
+ 150 003c 9DF80900 		ldrb	r0, [sp, #9]	@ zero_extendqisi2
+ 151 0040 04B0     		add	sp, sp, #16
+ 152              	.LCFI5:
+ 153              		.cfi_def_cfa_offset 8
+ 154              		@ sp needed
+ 155 0042 10BD     		pop	{r4, pc}
+ 156              	.L8:
+ 157              		.align	2
+ 158              	.L7:
+ 159 0044 00000258 		.word	1476526080
+ 160 0048 00000000 		.word	hspi3
+ 161              		.cfi_endproc
+ 162              	.LFE148:
+ 164              		.section	.text.LSM6_ReadRegs,"ax",%progbits
+ 165              		.align	1
+ 166              		.global	LSM6_ReadRegs
+ 167              		.syntax unified
+ 168              		.thumb
+ 169              		.thumb_func
+ 170              		.fpu fpv5-d16
+ 172              	LSM6_ReadRegs:
+ 173              	.LVL10:
+ 174              	.LFB149:
+  46:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  47:Core/Inc/st_sensor/LSM6DSO16IS.c **** void LSM6_ReadRegs(uint8_t reg, uint8_t *data, uint16_t len){
+ 175              		.loc 1 47 61 is_stmt 1 view -0
+ 176              		.cfi_startproc
+ 177              		@ args = 0, pretend = 0, frame = 8
+ 178              		@ frame_needed = 0, uses_anonymous_args = 0
+ 179              		.loc 1 47 61 is_stmt 0 view .LVU29
+ 180 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 181              	.LCFI6:
+ 182              		.cfi_def_cfa_offset 20
+ 183              		.cfi_offset 4, -20
+ 184              		.cfi_offset 5, -16
+ 185              		.cfi_offset 6, -12
+ 186              		.cfi_offset 7, -8
+ARM GAS  /tmp/ccYsbB1L.s 			page 5
+
+
+ 187              		.cfi_offset 14, -4
+ 188 0002 83B0     		sub	sp, sp, #12
+ 189              	.LCFI7:
+ 190              		.cfi_def_cfa_offset 32
+ 191 0004 0C46     		mov	r4, r1
+ 192 0006 1546     		mov	r5, r2
+  48:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t tx = reg | 0x80; // read mode
+ 193              		.loc 1 48 5 is_stmt 1 view .LVU30
+ 194              		.loc 1 48 13 is_stmt 0 view .LVU31
+ 195 0008 60F07F00 		orn	r0, r0, #127
+ 196              	.LVL11:
+ 197              		.loc 1 48 13 view .LVU32
+ 198 000c 8DF80700 		strb	r0, [sp, #7]
+  49:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_CS_LOW();
+ 199              		.loc 1 49 5 is_stmt 1 view .LVU33
+ 200 0010 0F4E     		ldr	r6, .L11
+ 201 0012 0022     		movs	r2, #0
+ 202              	.LVL12:
+ 203              		.loc 1 49 5 is_stmt 0 view .LVU34
+ 204 0014 4FF48051 		mov	r1, #4096
+ 205              	.LVL13:
+ 206              		.loc 1 49 5 view .LVU35
+ 207 0018 3046     		mov	r0, r6
+ 208 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 209              	.LVL14:
+  50:Core/Inc/st_sensor/LSM6DSO16IS.c ****     HAL_SPI_Transmit(&hspi2, &tx, 1, HAL_MAX_DELAY);
+ 210              		.loc 1 50 5 is_stmt 1 view .LVU36
+ 211 001e 0D4F     		ldr	r7, .L11+4
+ 212 0020 4FF0FF33 		mov	r3, #-1
+ 213 0024 0122     		movs	r2, #1
+ 214 0026 0DF10701 		add	r1, sp, #7
+ 215 002a 3846     		mov	r0, r7
+ 216 002c FFF7FEFF 		bl	HAL_SPI_Transmit
+ 217              	.LVL15:
+  51:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // HAL_Delay(1);
+  52:Core/Inc/st_sensor/LSM6DSO16IS.c ****     HAL_SPI_Receive(&hspi2, data, len, HAL_MAX_DELAY);
+ 218              		.loc 1 52 5 view .LVU37
+ 219 0030 4FF0FF33 		mov	r3, #-1
+ 220 0034 2A46     		mov	r2, r5
+ 221 0036 2146     		mov	r1, r4
+ 222 0038 3846     		mov	r0, r7
+ 223 003a FFF7FEFF 		bl	HAL_SPI_Receive
+ 224              	.LVL16:
+  53:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_CS_HIGH();
+ 225              		.loc 1 53 5 view .LVU38
+ 226 003e 0122     		movs	r2, #1
+ 227 0040 4FF48051 		mov	r1, #4096
+ 228 0044 3046     		mov	r0, r6
+ 229 0046 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 230              	.LVL17:
+  54:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 231              		.loc 1 54 1 is_stmt 0 view .LVU39
+ 232 004a 03B0     		add	sp, sp, #12
+ 233              	.LCFI8:
+ 234              		.cfi_def_cfa_offset 20
+ 235              		@ sp needed
+ 236 004c F0BD     		pop	{r4, r5, r6, r7, pc}
+ARM GAS  /tmp/ccYsbB1L.s 			page 6
+
+
+ 237              	.LVL18:
+ 238              	.L12:
+ 239              		.loc 1 54 1 view .LVU40
+ 240 004e 00BF     		.align	2
+ 241              	.L11:
+ 242 0050 00040258 		.word	1476527104
+ 243 0054 00000000 		.word	hspi2
+ 244              		.cfi_endproc
+ 245              	.LFE149:
+ 247              		.section	.text.LSM6_WriteReg,"ax",%progbits
+ 248              		.align	1
+ 249              		.global	LSM6_WriteReg
+ 250              		.syntax unified
+ 251              		.thumb
+ 252              		.thumb_func
+ 253              		.fpu fpv5-d16
+ 255              	LSM6_WriteReg:
+ 256              	.LVL19:
+ 257              	.LFB150:
+  55:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  56:Core/Inc/st_sensor/LSM6DSO16IS.c **** void LSM6_WriteReg(uint8_t reg, uint8_t value){
+ 258              		.loc 1 56 47 is_stmt 1 view -0
+ 259              		.cfi_startproc
+ 260              		@ args = 0, pretend = 0, frame = 8
+ 261              		@ frame_needed = 0, uses_anonymous_args = 0
+ 262              		.loc 1 56 47 is_stmt 0 view .LVU42
+ 263 0000 10B5     		push	{r4, lr}
+ 264              	.LCFI9:
+ 265              		.cfi_def_cfa_offset 8
+ 266              		.cfi_offset 4, -8
+ 267              		.cfi_offset 14, -4
+ 268 0002 82B0     		sub	sp, sp, #8
+ 269              	.LCFI10:
+ 270              		.cfi_def_cfa_offset 16
+  57:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t tx[2];
+ 271              		.loc 1 57 5 is_stmt 1 view .LVU43
+  58:Core/Inc/st_sensor/LSM6DSO16IS.c ****     tx[0] = reg & 0x7F; // Write mode
+ 272              		.loc 1 58 5 view .LVU44
+ 273              		.loc 1 58 17 is_stmt 0 view .LVU45
+ 274 0004 00F07F00 		and	r0, r0, #127
+ 275              	.LVL20:
+ 276              		.loc 1 58 11 view .LVU46
+ 277 0008 8DF80400 		strb	r0, [sp, #4]
+  59:Core/Inc/st_sensor/LSM6DSO16IS.c ****     tx[1] = value;
+ 278              		.loc 1 59 5 is_stmt 1 view .LVU47
+ 279              		.loc 1 59 11 is_stmt 0 view .LVU48
+ 280 000c 8DF80510 		strb	r1, [sp, #5]
+  60:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  61:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_CS_LOW();
+ 281              		.loc 1 61 5 is_stmt 1 view .LVU49
+ 282 0010 0A4C     		ldr	r4, .L15
+ 283 0012 0022     		movs	r2, #0
+ 284 0014 4FF48051 		mov	r1, #4096
+ 285              	.LVL21:
+ 286              		.loc 1 61 5 is_stmt 0 view .LVU50
+ 287 0018 2046     		mov	r0, r4
+ 288 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ARM GAS  /tmp/ccYsbB1L.s 			page 7
+
+
+ 289              	.LVL22:
+  62:Core/Inc/st_sensor/LSM6DSO16IS.c ****     HAL_SPI_Transmit(&hspi2, tx, 2, HAL_MAX_DELAY);
+ 290              		.loc 1 62 5 is_stmt 1 view .LVU51
+ 291 001e 4FF0FF33 		mov	r3, #-1
+ 292 0022 0222     		movs	r2, #2
+ 293 0024 01A9     		add	r1, sp, #4
+ 294 0026 0648     		ldr	r0, .L15+4
+ 295 0028 FFF7FEFF 		bl	HAL_SPI_Transmit
+ 296              	.LVL23:
+  63:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_CS_HIGH();
+ 297              		.loc 1 63 5 view .LVU52
+ 298 002c 0122     		movs	r2, #1
+ 299 002e 4FF48051 		mov	r1, #4096
+ 300 0032 2046     		mov	r0, r4
+ 301 0034 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 302              	.LVL24:
+  64:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 303              		.loc 1 64 1 is_stmt 0 view .LVU53
+ 304 0038 02B0     		add	sp, sp, #8
+ 305              	.LCFI11:
+ 306              		.cfi_def_cfa_offset 8
+ 307              		@ sp needed
+ 308 003a 10BD     		pop	{r4, pc}
+ 309              	.L16:
+ 310              		.align	2
+ 311              	.L15:
+ 312 003c 00040258 		.word	1476527104
+ 313 0040 00000000 		.word	hspi2
+ 314              		.cfi_endproc
+ 315              	.LFE150:
+ 317              		.section	.rodata.LSM6_Init.str1.4,"aMS",%progbits,1
+ 318              		.align	2
+ 319              	.LC0:
+ 320 0000 496E6974 		.ascii	"Initializing LSM6DSO16IS...\015\000"
+ 320      69616C69 
+ 320      7A696E67 
+ 320      204C534D 
+ 320      3644534F 
+ 321 001d 000000   		.align	2
+ 322              	.LC1:
+ 323 0020 4C534D36 		.ascii	"LSM6DSO16IS WHO_AM_I: 0x%02X\015\012\000"
+ 323      44534F31 
+ 323      36495320 
+ 323      57484F5F 
+ 323      414D5F49 
+ 324 003f 00       		.align	2
+ 325              	.LC2:
+ 326 0040 446F206E 		.ascii	"Do not regconize device\015\000"
+ 326      6F742072 
+ 326      6567636F 
+ 326      6E697A65 
+ 326      20646576 
+ 327 0059 000000   		.align	2
+ 328              	.LC3:
+ 329 005c 4C534D36 		.ascii	"LSM6DSO16IS initialized %d\015\012\000"
+ 329      44534F31 
+ 329      36495320 
+ARM GAS  /tmp/ccYsbB1L.s 			page 8
+
+
+ 329      696E6974 
+ 329      69616C69 
+ 330              		.section	.text.LSM6_Init,"ax",%progbits
+ 331              		.align	1
+ 332              		.global	LSM6_Init
+ 333              		.syntax unified
+ 334              		.thumb
+ 335              		.thumb_func
+ 336              		.fpu fpv5-d16
+ 338              	LSM6_Init:
+ 339              	.LFB151:
+  65:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  66:Core/Inc/st_sensor/LSM6DSO16IS.c **** // Initialization
+  67:Core/Inc/st_sensor/LSM6DSO16IS.c **** uint8_t LSM6_Init(void){
+ 340              		.loc 1 67 24 is_stmt 1 view -0
+ 341              		.cfi_startproc
+ 342              		@ args = 0, pretend = 0, frame = 0
+ 343              		@ frame_needed = 0, uses_anonymous_args = 0
+ 344 0000 10B5     		push	{r4, lr}
+ 345              	.LCFI12:
+ 346              		.cfi_def_cfa_offset 8
+ 347              		.cfi_offset 4, -8
+ 348              		.cfi_offset 14, -4
+  68:Core/Inc/st_sensor/LSM6DSO16IS.c ****     printf("Initializing LSM6DSO16IS...\r\n");
+ 349              		.loc 1 68 5 view .LVU55
+ 350 0002 1248     		ldr	r0, .L21
+ 351 0004 FFF7FEFF 		bl	puts
+ 352              	.LVL25:
+  69:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t whoami = LSM6_ReadReg(LSM6_WHO_AM_I_REG);
+ 353              		.loc 1 69 5 view .LVU56
+ 354              		.loc 1 69 22 is_stmt 0 view .LVU57
+ 355 0008 0F20     		movs	r0, #15
+ 356 000a FFF7FEFF 		bl	LSM6_ReadReg
+ 357              	.LVL26:
+ 358 000e 0446     		mov	r4, r0
+ 359              	.LVL27:
+  70:Core/Inc/st_sensor/LSM6DSO16IS.c ****     printf("LSM6DSO16IS WHO_AM_I: 0x%02X\r\n", whoami);
+ 360              		.loc 1 70 5 is_stmt 1 view .LVU58
+ 361 0010 0146     		mov	r1, r0
+ 362 0012 0F48     		ldr	r0, .L21+4
+ 363              	.LVL28:
+ 364              		.loc 1 70 5 is_stmt 0 view .LVU59
+ 365 0014 FFF7FEFF 		bl	printf
+ 366              	.LVL29:
+  71:Core/Inc/st_sensor/LSM6DSO16IS.c ****     if (whoami != LSM6_WHO_AM_I_VALUE) {
+ 367              		.loc 1 71 5 is_stmt 1 view .LVU60
+ 368              		.loc 1 71 8 is_stmt 0 view .LVU61
+ 369 0018 222C     		cmp	r4, #34
+ 370 001a 04D0     		beq	.L18
+  72:Core/Inc/st_sensor/LSM6DSO16IS.c ****         printf("Do not regconize device\r\n");
+ 371              		.loc 1 72 9 is_stmt 1 view .LVU62
+ 372 001c 0D48     		ldr	r0, .L21+8
+ 373 001e FFF7FEFF 		bl	puts
+ 374              	.LVL30:
+  73:Core/Inc/st_sensor/LSM6DSO16IS.c ****         return 0; // Wrong device
+ 375              		.loc 1 73 9 view .LVU63
+ 376              		.loc 1 73 16 is_stmt 0 view .LVU64
+ARM GAS  /tmp/ccYsbB1L.s 			page 9
+
+
+ 377 0022 0020     		movs	r0, #0
+ 378              	.L19:
+  74:Core/Inc/st_sensor/LSM6DSO16IS.c ****     }
+  75:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  76:Core/Inc/st_sensor/LSM6DSO16IS.c ****     /* BDU keeps each low/high byte pair coherent during asynchronous reads. */
+  77:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_WriteReg(LSM6_CTRL3_C, 0x44);
+  78:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // Configure accelerometer: ±16g, 1667Hz
+  79:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_WriteReg(LSM6_CTRL1_XL, 0x84); // ODR=1667Hz, FS=±16g
+  80:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // Configure gyroscope: ±1000 dps, 1667Hz (matches conversion in main_app).
+  81:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_WriteReg(LSM6_CTRL2_G,  0x88);
+  82:Core/Inc/st_sensor/LSM6DSO16IS.c ****     printf("LSM6DSO16IS initialized %d\r\n", 13);
+  83:Core/Inc/st_sensor/LSM6DSO16IS.c ****     return 1;
+  84:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 379              		.loc 1 84 1 view .LVU65
+ 380 0024 10BD     		pop	{r4, pc}
+ 381              	.L18:
+  77:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // Configure accelerometer: ±16g, 1667Hz
+ 382              		.loc 1 77 5 is_stmt 1 view .LVU66
+ 383 0026 4421     		movs	r1, #68
+ 384 0028 1220     		movs	r0, #18
+ 385 002a FFF7FEFF 		bl	LSM6_WriteReg
+ 386              	.LVL31:
+  79:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // Configure gyroscope: ±1000 dps, 1667Hz (matches conversion in main_app).
+ 387              		.loc 1 79 5 view .LVU67
+ 388 002e 8421     		movs	r1, #132
+ 389 0030 1020     		movs	r0, #16
+ 390 0032 FFF7FEFF 		bl	LSM6_WriteReg
+ 391              	.LVL32:
+  81:Core/Inc/st_sensor/LSM6DSO16IS.c ****     printf("LSM6DSO16IS initialized %d\r\n", 13);
+ 392              		.loc 1 81 5 view .LVU68
+ 393 0036 8821     		movs	r1, #136
+ 394 0038 1120     		movs	r0, #17
+ 395 003a FFF7FEFF 		bl	LSM6_WriteReg
+ 396              	.LVL33:
+  82:Core/Inc/st_sensor/LSM6DSO16IS.c ****     return 1;
+ 397              		.loc 1 82 5 view .LVU69
+ 398 003e 0D21     		movs	r1, #13
+ 399 0040 0548     		ldr	r0, .L21+12
+ 400 0042 FFF7FEFF 		bl	printf
+ 401              	.LVL34:
+  83:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 402              		.loc 1 83 5 view .LVU70
+  83:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 403              		.loc 1 83 12 is_stmt 0 view .LVU71
+ 404 0046 0120     		movs	r0, #1
+ 405 0048 ECE7     		b	.L19
+ 406              	.L22:
+ 407 004a 00BF     		.align	2
+ 408              	.L21:
+ 409 004c 00000000 		.word	.LC0
+ 410 0050 20000000 		.word	.LC1
+ 411 0054 40000000 		.word	.LC2
+ 412 0058 5C000000 		.word	.LC3
+ 413              		.cfi_endproc
+ 414              	.LFE151:
+ 416              		.section	.text.LSM6_ReadAccelGyro,"ax",%progbits
+ 417              		.align	1
+ARM GAS  /tmp/ccYsbB1L.s 			page 10
+
+
+ 418              		.global	LSM6_ReadAccelGyro
+ 419              		.syntax unified
+ 420              		.thumb
+ 421              		.thumb_func
+ 422              		.fpu fpv5-d16
+ 424              	LSM6_ReadAccelGyro:
+ 425              	.LVL35:
+ 426              	.LFB152:
+  85:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  86:Core/Inc/st_sensor/LSM6DSO16IS.c **** // Read accelerometer and gyro data
+  87:Core/Inc/st_sensor/LSM6DSO16IS.c **** void LSM6_ReadAccelGyro(int16_t *accel, int16_t *gyro){
+ 427              		.loc 1 87 55 is_stmt 1 view -0
+ 428              		.cfi_startproc
+ 429              		@ args = 0, pretend = 0, frame = 16
+ 430              		@ frame_needed = 0, uses_anonymous_args = 0
+ 431              		.loc 1 87 55 is_stmt 0 view .LVU73
+ 432 0000 30B5     		push	{r4, r5, lr}
+ 433              	.LCFI13:
+ 434              		.cfi_def_cfa_offset 12
+ 435              		.cfi_offset 4, -12
+ 436              		.cfi_offset 5, -8
+ 437              		.cfi_offset 14, -4
+ 438 0002 85B0     		sub	sp, sp, #20
+ 439              	.LCFI14:
+ 440              		.cfi_def_cfa_offset 32
+ 441 0004 0446     		mov	r4, r0
+ 442 0006 0D46     		mov	r5, r1
+  88:Core/Inc/st_sensor/LSM6DSO16IS.c ****     uint8_t raw[12];
+ 443              		.loc 1 88 5 is_stmt 1 view .LVU74
+  89:Core/Inc/st_sensor/LSM6DSO16IS.c ****     float acc_f[3], gyro_f[3];
+ 444              		.loc 1 89 5 view .LVU75
+  90:Core/Inc/st_sensor/LSM6DSO16IS.c ****     int32_t acc_i32[3], gyro_i32[3];
+ 445              		.loc 1 90 5 view .LVU76
+  91:Core/Inc/st_sensor/LSM6DSO16IS.c ****     LSM6_ReadRegs(LSM6_OUTX_L_G, raw, 12);
+ 446              		.loc 1 91 5 view .LVU77
+ 447 0008 0C22     		movs	r2, #12
+ 448 000a 01A9     		add	r1, sp, #4
+ 449              	.LVL36:
+ 450              		.loc 1 91 5 is_stmt 0 view .LVU78
+ 451 000c 2220     		movs	r0, #34
+ 452              	.LVL37:
+ 453              		.loc 1 91 5 view .LVU79
+ 454 000e FFF7FEFF 		bl	LSM6_ReadRegs
+ 455              	.LVL38:
+  92:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  93:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // Gyro
+  94:Core/Inc/st_sensor/LSM6DSO16IS.c ****     gyro[0] = (int16_t)(raw[1] << 8 | raw[0]);
+ 456              		.loc 1 94 5 is_stmt 1 view .LVU80
+ 457              		.loc 1 94 28 is_stmt 0 view .LVU81
+ 458 0012 9DF80520 		ldrb	r2, [sp, #5]	@ zero_extendqisi2
+ 459              		.loc 1 94 42 view .LVU82
+ 460 0016 9DF80430 		ldrb	r3, [sp, #4]	@ zero_extendqisi2
+ 461              		.loc 1 94 15 view .LVU83
+ 462 001a 43EA0223 		orr	r3, r3, r2, lsl #8
+ 463              		.loc 1 94 13 view .LVU84
+ 464 001e 2B80     		strh	r3, [r5]	@ movhi
+  95:Core/Inc/st_sensor/LSM6DSO16IS.c ****     gyro[1] = (int16_t)(raw[3] << 8 | raw[2]);
+ARM GAS  /tmp/ccYsbB1L.s 			page 11
+
+
+ 465              		.loc 1 95 5 is_stmt 1 view .LVU85
+ 466              		.loc 1 95 28 is_stmt 0 view .LVU86
+ 467 0020 9DF80720 		ldrb	r2, [sp, #7]	@ zero_extendqisi2
+ 468              		.loc 1 95 42 view .LVU87
+ 469 0024 9DF80630 		ldrb	r3, [sp, #6]	@ zero_extendqisi2
+ 470              		.loc 1 95 15 view .LVU88
+ 471 0028 43EA0223 		orr	r3, r3, r2, lsl #8
+ 472              		.loc 1 95 13 view .LVU89
+ 473 002c 6B80     		strh	r3, [r5, #2]	@ movhi
+  96:Core/Inc/st_sensor/LSM6DSO16IS.c ****     gyro[2] = (int16_t)(raw[5] << 8 | raw[4]);
+ 474              		.loc 1 96 5 is_stmt 1 view .LVU90
+ 475              		.loc 1 96 28 is_stmt 0 view .LVU91
+ 476 002e 9DF80920 		ldrb	r2, [sp, #9]	@ zero_extendqisi2
+ 477              		.loc 1 96 42 view .LVU92
+ 478 0032 9DF80830 		ldrb	r3, [sp, #8]	@ zero_extendqisi2
+ 479              		.loc 1 96 15 view .LVU93
+ 480 0036 43EA0223 		orr	r3, r3, r2, lsl #8
+ 481              		.loc 1 96 13 view .LVU94
+ 482 003a AB80     		strh	r3, [r5, #4]	@ movhi
+  97:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+  98:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // Accel
+  99:Core/Inc/st_sensor/LSM6DSO16IS.c ****     accel[0] = (int16_t)(raw[7] << 8 | raw[6]);
+ 483              		.loc 1 99 5 is_stmt 1 view .LVU95
+ 484              		.loc 1 99 29 is_stmt 0 view .LVU96
+ 485 003c 9DF80B20 		ldrb	r2, [sp, #11]	@ zero_extendqisi2
+ 486              		.loc 1 99 43 view .LVU97
+ 487 0040 9DF80A30 		ldrb	r3, [sp, #10]	@ zero_extendqisi2
+ 488              		.loc 1 99 16 view .LVU98
+ 489 0044 43EA0223 		orr	r3, r3, r2, lsl #8
+ 490              		.loc 1 99 14 view .LVU99
+ 491 0048 2380     		strh	r3, [r4]	@ movhi
+ 100:Core/Inc/st_sensor/LSM6DSO16IS.c ****     accel[1] = (int16_t)(raw[9] << 8 | raw[8]);
+ 492              		.loc 1 100 5 is_stmt 1 view .LVU100
+ 493              		.loc 1 100 29 is_stmt 0 view .LVU101
+ 494 004a 9DF80D20 		ldrb	r2, [sp, #13]	@ zero_extendqisi2
+ 495              		.loc 1 100 43 view .LVU102
+ 496 004e 9DF80C30 		ldrb	r3, [sp, #12]	@ zero_extendqisi2
+ 497              		.loc 1 100 16 view .LVU103
+ 498 0052 43EA0223 		orr	r3, r3, r2, lsl #8
+ 499              		.loc 1 100 14 view .LVU104
+ 500 0056 6380     		strh	r3, [r4, #2]	@ movhi
+ 101:Core/Inc/st_sensor/LSM6DSO16IS.c ****     accel[2] = (int16_t)(raw[11] << 8 | raw[10]);
+ 501              		.loc 1 101 5 is_stmt 1 view .LVU105
+ 502              		.loc 1 101 29 is_stmt 0 view .LVU106
+ 503 0058 9DF80F20 		ldrb	r2, [sp, #15]	@ zero_extendqisi2
+ 504              		.loc 1 101 44 view .LVU107
+ 505 005c 9DF80E30 		ldrb	r3, [sp, #14]	@ zero_extendqisi2
+ 506              		.loc 1 101 16 view .LVU108
+ 507 0060 43EA0223 		orr	r3, r3, r2, lsl #8
+ 508              		.loc 1 101 14 view .LVU109
+ 509 0064 A380     		strh	r3, [r4, #4]	@ movhi
+ 102:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+ 103:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // acc_f[0] = accel[0] * LSM6_LSB_16G / 1000.0f; // in g
+ 104:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // acc_f[1] = accel[1] * LSM6_LSB_16G / 1000.0f;
+ 105:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // acc_f[2] = accel[2] * LSM6_LSB_16G / 1000.0f;
+ 106:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+ 107:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // gyro_f[0] = gyro[0] * LSM6_LSB_2000DPS / 1000.0f; // in dps
+ARM GAS  /tmp/ccYsbB1L.s 			page 12
+
+
+ 108:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // gyro_f[1] = gyro[1] * LSM6_LSB_2000DPS / 1000.0f;
+ 109:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // gyro_f[2] = gyro[2] * LSM6_LSB_2000DPS / 1000.0f;
+ 110:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+ 111:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // acc_i32[0] = (int32_t)(acc_f[0] * 1000); // in mg
+ 112:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // acc_i32[1] = (int32_t)(acc_f[1] * 1000);
+ 113:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // acc_i32[2] = (int32_t)(acc_f[2] * 1000);   
+ 114:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+ 115:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // gyro_i32[0] = (int32_t)(gyro_f[0] * 1000); // in mdps
+ 116:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // gyro_i32[1] = (int32_t)(gyro_f[1] * 1000);
+ 117:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // gyro_i32[2] = (int32_t)(gyro_f[2] * 1000);
+ 118:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+ 119:Core/Inc/st_sensor/LSM6DSO16IS.c **** 
+ 120:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // printf("accel value: %d, %d, %d\r\ngyro value: %d, %d, %d\r\n\r\n", accel[0], accel[1], acce
+ 121:Core/Inc/st_sensor/LSM6DSO16IS.c ****     // printf("accel mg: %ld, %ld, %ld\r\ngyro mdps: %ld, %ld, %ld\r\n\r\n", acc_i32[0], acc_i32[1]
+ 122:Core/Inc/st_sensor/LSM6DSO16IS.c **** }
+ 510              		.loc 1 122 1 view .LVU110
+ 511 0066 05B0     		add	sp, sp, #20
+ 512              	.LCFI15:
+ 513              		.cfi_def_cfa_offset 12
+ 514              		@ sp needed
+ 515 0068 30BD     		pop	{r4, r5, pc}
+ 516              		.loc 1 122 1 view .LVU111
+ 517              		.cfi_endproc
+ 518              	.LFE152:
+ 520              		.text
+ 521              	.Letext0:
+ 522              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+ 523              		.file 3 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h7a3xx.h"
+ 524              		.file 4 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 525              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_gpio.h"
+ 526              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 527              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_spi.h"
+ 528              		.file 8 "/usr/include/newlib/stdio.h"
+ 529              		.file 9 "<built-in>"
+ARM GAS  /tmp/ccYsbB1L.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 LSM6DSO16IS.c
+     /tmp/ccYsbB1L.s:17     .text.LSM6_ReadReg:0000000000000000 $t
+     /tmp/ccYsbB1L.s:25     .text.LSM6_ReadReg:0000000000000000 LSM6_ReadReg
+     /tmp/ccYsbB1L.s:86     .text.LSM6_ReadReg:0000000000000044 $d
+     /tmp/ccYsbB1L.s:92     .text.LSM6_ReadReg2:0000000000000000 $t
+     /tmp/ccYsbB1L.s:99     .text.LSM6_ReadReg2:0000000000000000 LSM6_ReadReg2
+     /tmp/ccYsbB1L.s:159    .text.LSM6_ReadReg2:0000000000000044 $d
+     /tmp/ccYsbB1L.s:165    .text.LSM6_ReadRegs:0000000000000000 $t
+     /tmp/ccYsbB1L.s:172    .text.LSM6_ReadRegs:0000000000000000 LSM6_ReadRegs
+     /tmp/ccYsbB1L.s:242    .text.LSM6_ReadRegs:0000000000000050 $d
+     /tmp/ccYsbB1L.s:248    .text.LSM6_WriteReg:0000000000000000 $t
+     /tmp/ccYsbB1L.s:255    .text.LSM6_WriteReg:0000000000000000 LSM6_WriteReg
+     /tmp/ccYsbB1L.s:312    .text.LSM6_WriteReg:000000000000003c $d
+     /tmp/ccYsbB1L.s:318    .rodata.LSM6_Init.str1.4:0000000000000000 $d
+     /tmp/ccYsbB1L.s:331    .text.LSM6_Init:0000000000000000 $t
+     /tmp/ccYsbB1L.s:338    .text.LSM6_Init:0000000000000000 LSM6_Init
+     /tmp/ccYsbB1L.s:409    .text.LSM6_Init:000000000000004c $d
+     /tmp/ccYsbB1L.s:417    .text.LSM6_ReadAccelGyro:0000000000000000 $t
+     /tmp/ccYsbB1L.s:424    .text.LSM6_ReadAccelGyro:0000000000000000 LSM6_ReadAccelGyro
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
+HAL_SPI_TransmitReceive
+hspi2
+hspi3
+HAL_SPI_Transmit
+HAL_SPI_Receive
+puts
+printf

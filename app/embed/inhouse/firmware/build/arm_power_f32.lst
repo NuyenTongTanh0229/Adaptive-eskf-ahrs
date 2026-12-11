@@ -1,0 +1,274 @@
+ARM GAS  /tmp/ccVG2Esq.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"arm_power_f32.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.arm_power_f32,"ax",%progbits
+  17              		.align	1
+  18              		.global	arm_power_f32
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	arm_power_f32:
+  26              	.LVL0:
+  27              	.LFB145:
+  28              		.file 1 "Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c"
+   1:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** /* ----------------------------------------------------------------------
+   2:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Project:      CMSIS DSP Library
+   3:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Title:        arm_power_f32.c
+   4:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Description:  Sum of the squares of the elements of a floating-point vector
+   5:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  *
+   6:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * $Date:        18. March 2019
+   7:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * $Revision:    V1.6.0
+   8:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  *
+   9:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Target Processor: Cortex-M cores
+  10:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * -------------------------------------------------------------------- */
+  11:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** /*
+  12:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Copyright (C) 2010-2019 ARM Limited or its affiliates. All rights reserved.
+  13:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  *
+  14:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * SPDX-License-Identifier: Apache-2.0
+  15:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  *
+  16:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  17:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * not use this file except in compliance with the License.
+  18:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * You may obtain a copy of the License at
+  19:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  *
+  20:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * www.apache.org/licenses/LICENSE-2.0
+  21:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  *
+  22:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * Unless required by applicable law or agreed to in writing, software
+  23:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  24:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  25:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * See the License for the specific language governing permissions and
+  26:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  * limitations under the License.
+  27:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  */
+  28:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  29:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** #include "arm_math.h"
+  30:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ARM GAS  /tmp/ccVG2Esq.s 			page 2
+
+
+  31:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** /**
+  32:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @ingroup groupStats
+  33:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  */
+  34:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  35:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** /**
+  36:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @defgroup power Power
+  37:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  38:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   Calculates the sum of the squares of the elements in the input vector.
+  39:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   The underlying algorithm is used:
+  40:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  41:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   <pre>
+  42:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****       Result = pSrc[0] * pSrc[0] + pSrc[1] * pSrc[1] + pSrc[2] * pSrc[2] + ... + pSrc[blockSize-1] 
+  43:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   </pre>
+  44:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  45:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   There are separate functions for floating point, Q31, Q15, and Q7 data types.
+  46:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  */
+  47:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  48:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** /**
+  49:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @addtogroup power
+  50:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @{
+  51:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  */
+  52:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  53:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** /**
+  54:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @brief         Sum of the squares of the elements of a floating-point vector.
+  55:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @param[in]     pSrc       points to the input vector
+  56:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @param[in]     blockSize  number of samples in input vector
+  57:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @param[out]    pResult    sum of the squares value returned here
+  58:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   @return        none
+  59:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****  */
+  60:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** #if defined(ARM_MATH_NEON)
+  61:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** void arm_power_f32(
+  62:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   const float32_t * pSrc,
+  63:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   uint32_t blockSize,
+  64:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   float32_t * pResult)
+  65:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** {
+  66:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   float32_t sum = 0.0f;                          /* accumulator */
+  67:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   float32_t in;                                  /* Temporary variable to store input value */
+  68:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   uint32_t blkCnt;                               /* loop counter */
+  69:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  70:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   float32x4_t sumV = vdupq_n_f32(0.0f);                          /* Temporary result storage */
+  71:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   float32x2_t sumV2;
+  72:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   float32x4_t inV;
+  73:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  74:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   blkCnt = blockSize >> 2U;
+  75:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  76:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* Compute 4 outputs at a time.
+  77:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****    ** a second loop below computes the remaining 1 to 3 samples. */
+  78:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   while (blkCnt > 0U)
+  79:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   {
+  80:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* C = A[0] * A[0] + A[1] * A[1] + A[2] * A[2] + ... + A[blockSize-1] * A[blockSize-1] */
+  81:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Compute Power and then store the result in a temporary variable, sum. */
+  82:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     inV = vld1q_f32(pSrc);
+  83:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sumV = vmlaq_f32(sumV, inV, inV);
+  84:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     pSrc += 4;
+  85:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  86:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Decrement the loop counter */
+  87:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     blkCnt--;
+ARM GAS  /tmp/ccVG2Esq.s 			page 3
+
+
+  88:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   }
+  89:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   sumV2 = vpadd_f32(vget_low_f32(sumV),vget_high_f32(sumV));
+  90:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   sum = sumV2[0] + sumV2[1];
+  91:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  92:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* If the blockSize is not a multiple of 4, compute any remaining output samples here.
+  93:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****    ** No loop unrolling is used. */
+  94:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   blkCnt = blockSize % 0x4U;
+  95:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+  96:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   while (blkCnt > 0U)
+  97:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   {
+  98:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* C = A[0] * A[0] + A[1] * A[1] + A[2] * A[2] + ... + A[blockSize-1] * A[blockSize-1] */
+  99:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* compute power and then store the result in a temporary variable, sum. */
+ 100:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     in = *pSrc++;
+ 101:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sum += in * in;
+ 102:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 103:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Decrement the loop counter */
+ 104:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     blkCnt--;
+ 105:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   }
+ 106:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 107:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* Store the result to the destination */
+ 108:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   *pResult = sum;
+ 109:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** }
+ 110:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** #else
+ 111:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** void arm_power_f32(
+ 112:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   const float32_t * pSrc,
+ 113:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****         uint32_t blockSize,
+ 114:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****         float32_t * pResult)
+ 115:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** {
+  29              		.loc 1 115 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+ 116:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****         uint32_t blkCnt;                               /* Loop counter */
+  34              		.loc 1 116 9 view .LVU1
+ 117:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****         float32_t sum = 0.0f;                          /* Temporary result storage */
+  35              		.loc 1 117 9 view .LVU2
+ 118:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****         float32_t in;                                  /* Temporary variable to store input value *
+  36              		.loc 1 118 9 view .LVU3
+ 119:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 120:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** #if defined (ARM_MATH_LOOPUNROLL)
+ 121:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 122:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* Loop unrolling: Compute 4 outputs at a time */
+ 123:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   blkCnt = blockSize >> 2U;
+ 124:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 125:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   while (blkCnt > 0U)
+ 126:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   {
+ 127:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* C = A[0] * A[0] + A[1] * A[1] + ... + A[blockSize-1] * A[blockSize-1] */
+ 128:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 129:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Compute Power and store result in a temporary variable, sum. */
+ 130:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     in = *pSrc++;
+ 131:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sum += in * in;
+ 132:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 133:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     in = *pSrc++;
+ 134:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sum += in * in;
+ 135:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 136:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     in = *pSrc++;
+ARM GAS  /tmp/ccVG2Esq.s 			page 4
+
+
+ 137:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sum += in * in;
+ 138:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 139:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     in = *pSrc++;
+ 140:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sum += in * in;
+ 141:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 142:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Decrement loop counter */
+ 143:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     blkCnt--;
+ 144:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   }
+ 145:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 146:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* Loop unrolling: Compute remaining outputs */
+ 147:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   blkCnt = blockSize % 0x4U;
+ 148:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 149:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** #else
+ 150:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 151:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* Initialize blkCnt with number of samples */
+ 152:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   blkCnt = blockSize;
+  37              		.loc 1 152 3 view .LVU4
+ 153:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 154:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** #endif /* #if defined (ARM_MATH_LOOPUNROLL) */
+ 155:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 156:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   while (blkCnt > 0U)
+  38              		.loc 1 156 3 view .LVU5
+ 117:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****         float32_t in;                                  /* Temporary variable to store input value *
+  39              		.loc 1 117 19 is_stmt 0 view .LVU6
+  40 0000 9FED077A 		vldr.32	s14, .L4
+  41              		.loc 1 156 9 view .LVU7
+  42 0004 06E0     		b	.L2
+  43              	.LVL1:
+  44              	.L3:
+ 157:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   {
+ 158:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* C = A[0] * A[0] + A[1] * A[1] + ... + A[blockSize-1] * A[blockSize-1] */
+ 159:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 160:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Compute Power and store result in a temporary variable, sum. */
+ 161:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     in = *pSrc++;
+  45              		.loc 1 161 5 is_stmt 1 view .LVU8
+  46              		.loc 1 161 8 is_stmt 0 view .LVU9
+  47 0006 F0EC017A 		vldmia.32	r0!, {s15}
+  48              	.LVL2:
+ 162:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     sum += in * in;
+  49              		.loc 1 162 5 is_stmt 1 view .LVU10
+  50              		.loc 1 162 15 is_stmt 0 view .LVU11
+  51 000a 67EEA77A 		vmul.f32	s15, s15, s15
+  52              	.LVL3:
+  53              		.loc 1 162 9 view .LVU12
+  54 000e 37EE277A 		vadd.f32	s14, s14, s15
+  55              	.LVL4:
+ 163:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 164:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     /* Decrement loop counter */
+ 165:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****     blkCnt--;
+  56              		.loc 1 165 5 is_stmt 1 view .LVU13
+  57              		.loc 1 165 11 is_stmt 0 view .LVU14
+  58 0012 0139     		subs	r1, r1, #1
+  59              	.LVL5:
+  60              	.L2:
+ 156:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   {
+  61              		.loc 1 156 9 is_stmt 1 view .LVU15
+  62 0014 0029     		cmp	r1, #0
+ARM GAS  /tmp/ccVG2Esq.s 			page 5
+
+
+  63 0016 F6D1     		bne	.L3
+ 166:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   }
+ 167:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** 
+ 168:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   /* Store result to destination */
+ 169:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c ****   *pResult = sum;
+  64              		.loc 1 169 3 view .LVU16
+  65              		.loc 1 169 12 is_stmt 0 view .LVU17
+  66 0018 82ED007A 		vstr.32	s14, [r2]
+ 170:Drivers/CMSIS/DSP/Source/StatisticsFunctions/arm_power_f32.c **** }
+  67              		.loc 1 170 1 view .LVU18
+  68 001c 7047     		bx	lr
+  69              	.L5:
+  70 001e 00BF     		.align	2
+  71              	.L4:
+  72 0020 00000000 		.word	0
+  73              		.cfi_endproc
+  74              	.LFE145:
+  76              		.text
+  77              	.Letext0:
+  78              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+  79              		.file 3 "Drivers/CMSIS/DSP/Include/arm_math.h"
+ARM GAS  /tmp/ccVG2Esq.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 arm_power_f32.c
+     /tmp/ccVG2Esq.s:17     .text.arm_power_f32:0000000000000000 $t
+     /tmp/ccVG2Esq.s:25     .text.arm_power_f32:0000000000000000 arm_power_f32
+     /tmp/ccVG2Esq.s:72     .text.arm_power_f32:0000000000000020 $d
+
+NO UNDEFINED SYMBOLS

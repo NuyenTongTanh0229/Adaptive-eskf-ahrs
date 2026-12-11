@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "data_packing.h": "c",
+        "chrono": "cpp",
+        "lsm6dso16is.h": "c",
+        "stdint.h": "c",
+        "thread": "cpp"
+    },
+    "cmake.sourceDirectory": "${workspaceFolder}/app/embed/inhouse/ros2/imu_data_ros2"
+}

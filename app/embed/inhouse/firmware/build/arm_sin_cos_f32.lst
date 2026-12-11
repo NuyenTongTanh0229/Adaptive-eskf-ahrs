@@ -1,0 +1,458 @@
+ARM GAS  /tmp/ccVlsn7e.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"arm_sin_cos_f32.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.arm_sin_cos_f32,"ax",%progbits
+  17              		.align	1
+  18              		.global	arm_sin_cos_f32
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	arm_sin_cos_f32:
+  26              	.LVL0:
+  27              	.LFB145:
+  28              		.file 1 "Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c"
+   1:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** /* ----------------------------------------------------------------------
+   2:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Project:      CMSIS DSP Library
+   3:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Title:        arm_sin_cos_f32.c
+   4:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Description:  Sine and Cosine calculation for floating-point values
+   5:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  *
+   6:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * $Date:        18. March 2019
+   7:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * $Revision:    V1.6.0
+   8:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  *
+   9:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Target Processor: Cortex-M cores
+  10:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * -------------------------------------------------------------------- */
+  11:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** /*
+  12:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Copyright (C) 2010-2019 ARM Limited or its affiliates. All rights reserved.
+  13:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  *
+  14:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * SPDX-License-Identifier: Apache-2.0
+  15:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  *
+  16:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  17:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * not use this file except in compliance with the License.
+  18:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * You may obtain a copy of the License at
+  19:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  *
+  20:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * www.apache.org/licenses/LICENSE-2.0
+  21:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  *
+  22:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * Unless required by applicable law or agreed to in writing, software
+  23:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  24:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  25:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * See the License for the specific language governing permissions and
+  26:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  * limitations under the License.
+  27:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  */
+  28:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  29:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** #include "arm_math.h"
+  30:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** #include "arm_common_tables.h"
+ARM GAS  /tmp/ccVlsn7e.s 			page 2
+
+
+  31:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  32:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** /**
+  33:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @ingroup groupController
+  34:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  */
+  35:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  36:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** /**
+  37:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @defgroup SinCos Sine Cosine
+  38:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  39:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   Computes the trigonometric sine and cosine values using a combination of table lookup
+  40:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   and linear interpolation.
+  41:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   There are separate functions for Q31 and floating-point data types.
+  42:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   The input to the floating-point version is in degrees while the
+  43:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   fixed-point Q31 have a scaled input with the range
+  44:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   [-1 0.9999] mapping to [-180 +180] degrees.
+  45:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  46:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   The floating point function also allows values that are out of the usual range. When this happens
+  47:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   take extra time to adjust the input value to the range of [-180 180].
+  48:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  49:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   The result is accurate to 5 digits after the decimal point.
+  50:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  51:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   The implementation is based on table lookup using 360 values together with linear interpolation.
+  52:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   The steps used are:
+  53:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****    -# Calculation of the nearest integer table index.
+  54:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****    -# Compute the fractional portion (fract) of the input.
+  55:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****    -# Fetch the value corresponding to \c index from sine table to \c y0 and also value from \c ind
+  56:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****    -# Sine value is computed as <code> *psinVal = y0 + (fract * (y1 - y0))</code>.
+  57:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****    -# Fetch the value corresponding to \c index from cosine table to \c y0 and also value from \c i
+  58:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****    -# Cosine value is computed as <code> *pcosVal = y0 + (fract * (y1 - y0))</code>.
+  59:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  */
+  60:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  61:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** /**
+  62:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @addtogroup SinCos
+  63:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @{
+  64:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  */
+  65:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  66:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** /**
+  67:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @brief         Floating-point sin_cos function.
+  68:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @param[in]     theta    input value in degrees
+  69:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @param[out]    pSinVal  points to processed sine output
+  70:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @param[out]    pCosVal  points to processed cosine output
+  71:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   @return        none
+  72:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****  */
+  73:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  74:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** void arm_sin_cos_f32(
+  75:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t theta,
+  76:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t * pSinVal,
+  77:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t * pCosVal)
+  78:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** {
+  29              		.loc 1 78 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34              		.loc 1 78 1 is_stmt 0 view .LVU1
+  35 0000 10B4     		push	{r4}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 4
+ARM GAS  /tmp/ccVlsn7e.s 			page 3
+
+
+  38              		.cfi_offset 4, -4
+  79:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t fract, in;                             /* Temporary input, output variables */
+  39              		.loc 1 79 3 is_stmt 1 view .LVU2
+  80:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   uint16_t indexS, indexC;                         /* Index variable */
+  40              		.loc 1 80 3 view .LVU3
+  81:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t f1, f2, d1, d2;                        /* Two nearest output values */
+  41              		.loc 1 81 3 view .LVU4
+  82:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t Dn, Df;
+  42              		.loc 1 82 3 view .LVU5
+  83:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   float32_t temp, findex;
+  43              		.loc 1 83 3 view .LVU6
+  84:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  85:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* input x is in degrees */
+  86:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Scale input, divide input by 360, for cosine add 0.25 (pi/2) to read sine table */
+  87:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   in = theta * 0.00277777777778f;
+  44              		.loc 1 87 3 view .LVU7
+  45              		.loc 1 87 6 is_stmt 0 view .LVU8
+  46 0002 DFED4A7A 		vldr.32	s15, .L11
+  47 0006 60EE277A 		vmul.f32	s15, s0, s15
+  48              	.LVL1:
+  88:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  89:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   if (in < 0.0f)
+  49              		.loc 1 89 3 is_stmt 1 view .LVU9
+  50              		.loc 1 89 6 is_stmt 0 view .LVU10
+  51 000a F5EEC07A 		vcmpe.f32	s15, #0
+  52 000e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  53 0012 00F18380 		bmi	.L9
+  54              	.L2:
+  90:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   {
+  91:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****     in = -in;
+  92:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+  93:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  94:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   in = in - (int32_t)in;
+  55              		.loc 1 94 3 is_stmt 1 view .LVU11
+  56              		.loc 1 94 13 is_stmt 0 view .LVU12
+  57 0016 BDEEE77A 		vcvt.s32.f32	s14, s15
+  58              		.loc 1 94 11 view .LVU13
+  59 001a B8EEC77A 		vcvt.f32.s32	s14, s14
+  60              		.loc 1 94 6 view .LVU14
+  61 001e 77EEC77A 		vsub.f32	s15, s15, s14
+  62              	.LVL2:
+  95:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+  96:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Calculate the nearest index */
+  97:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   findex = (float32_t)FAST_MATH_TABLE_SIZE * in;
+  63              		.loc 1 97 3 is_stmt 1 view .LVU15
+  64              		.loc 1 97 10 is_stmt 0 view .LVU16
+  65 0022 9FED437A 		vldr.32	s14, .L11+4
+  66 0026 67EE877A 		vmul.f32	s15, s15, s14
+  67              	.LVL3:
+  98:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   indexS = ((uint16_t)findex) & 0x1ff;
+  68              		.loc 1 98 3 is_stmt 1 view .LVU17
+  69              		.loc 1 98 13 is_stmt 0 view .LVU18
+  70 002a BCEEE77A 		vcvt.u32.f32	s14, s15
+  71 002e 17EE103A 		vmov	r3, s14	@ int
+  72              		.loc 1 98 10 view .LVU19
+  73 0032 C3F30803 		ubfx	r3, r3, #0, #9
+  74              	.LVL4:
+ARM GAS  /tmp/ccVlsn7e.s 			page 4
+
+
+  99:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   indexC = (indexS + (FAST_MATH_TABLE_SIZE / 4)) & 0x1ff;
+  75              		.loc 1 99 3 is_stmt 1 view .LVU20
+  76              		.loc 1 99 20 is_stmt 0 view .LVU21
+  77 0036 03F18002 		add	r2, r3, #128
+  78              		.loc 1 99 10 view .LVU22
+  79 003a C2F30802 		ubfx	r2, r2, #0, #9
+  80              	.LVL5:
+ 100:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 101:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Calculation of fractional value */
+ 102:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   fract = findex - (float32_t) indexS;
+  81              		.loc 1 102 3 is_stmt 1 view .LVU23
+  82              		.loc 1 102 20 is_stmt 0 view .LVU24
+  83 003e 07EE103A 		vmov	s14, r3	@ int
+  84 0042 B8EE477A 		vcvt.f32.u32	s14, s14
+  85              		.loc 1 102 9 view .LVU25
+  86 0046 77EEC77A 		vsub.f32	s15, s15, s14
+  87              	.LVL6:
+ 103:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 104:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Read two nearest values of input value from the cos & sin tables */
+ 105:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   f1 =  sinTable_f32[indexC  ];
+  88              		.loc 1 105 3 is_stmt 1 view .LVU26
+  89              		.loc 1 105 6 is_stmt 0 view .LVU27
+  90 004a 3A4C     		ldr	r4, .L11+8
+  91 004c 04EB820C 		add	ip, r4, r2, lsl #2
+  92 0050 9CED006A 		vldr.32	s12, [ip]
+  93              	.LVL7:
+ 106:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   f2 =  sinTable_f32[indexC+1];
+  94              		.loc 1 106 3 is_stmt 1 view .LVU28
+  95              		.loc 1 106 28 is_stmt 0 view .LVU29
+  96 0054 0132     		adds	r2, r2, #1
+  97              	.LVL8:
+  98              		.loc 1 106 6 view .LVU30
+  99 0056 04EB8202 		add	r2, r4, r2, lsl #2
+ 100              	.LVL9:
+ 101              		.loc 1 106 6 view .LVU31
+ 102 005a 92ED003A 		vldr.32	s6, [r2]
+ 103              	.LVL10:
+ 107:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   d1 = -sinTable_f32[indexS  ];
+ 104              		.loc 1 107 3 is_stmt 1 view .LVU32
+ 105              		.loc 1 107 21 is_stmt 0 view .LVU33
+ 106 005e 04EB8302 		add	r2, r4, r3, lsl #2
+ 107 0062 92ED005A 		vldr.32	s10, [r2]
+ 108              		.loc 1 107 6 view .LVU34
+ 109 0066 B1EE454A 		vneg.f32	s8, s10
+ 110              	.LVL11:
+ 108:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   d2 = -sinTable_f32[indexS+1];
+ 111              		.loc 1 108 3 is_stmt 1 view .LVU35
+ 112              		.loc 1 108 28 is_stmt 0 view .LVU36
+ 113 006a 0133     		adds	r3, r3, #1
+ 114              	.LVL12:
+ 115              		.loc 1 108 21 view .LVU37
+ 116 006c 04EB8303 		add	r3, r4, r3, lsl #2
+ 117              	.LVL13:
+ 118              		.loc 1 108 21 view .LVU38
+ 119 0070 D3ED006A 		vldr.32	s13, [r3]
+ 120              	.LVL14:
+ 109:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ARM GAS  /tmp/ccVlsn7e.s 			page 5
+
+
+ 110:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = (1.0f - fract) * f1 + fract * f2;
+ 121              		.loc 1 110 3 is_stmt 1 view .LVU39
+ 111:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 112:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   Dn = 0.0122718463030f; /* delta between the two points (fixed), in this case 2*pi/FAST_MATH_TABLE
+ 122              		.loc 1 112 3 view .LVU40
+ 113:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   Df = f2 - f1;          /* delta between the values of the functions */
+ 123              		.loc 1 113 3 view .LVU41
+ 124              		.loc 1 113 6 is_stmt 0 view .LVU42
+ 125 0074 73EE465A 		vsub.f32	s11, s6, s12
+ 126              	.LVL15:
+ 114:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 115:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = Dn * (d1 + d2) - 2 * Df;
+ 127              		.loc 1 115 3 is_stmt 1 view .LVU43
+ 128              		.loc 1 115 13 is_stmt 0 view .LVU44
+ 129 0078 34EE667A 		vsub.f32	s14, s8, s13
+ 130 007c DFED2E4A 		vldr.32	s9, .L11+12
+ 131 0080 27EE247A 		vmul.f32	s14, s14, s9
+ 132              		.loc 1 115 29 view .LVU45
+ 133 0084 75EEA53A 		vadd.f32	s7, s11, s11
+ 134              		.loc 1 115 8 view .LVU46
+ 135 0088 37EE637A 		vsub.f32	s14, s14, s7
+ 136              	.LVL16:
+ 116:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = fract * temp + (3 * Df - (d2 + 2 * d1) * Dn);
+ 137              		.loc 1 116 3 is_stmt 1 view .LVU47
+ 138              		.loc 1 116 16 is_stmt 0 view .LVU48
+ 139 008c 27EE877A 		vmul.f32	s14, s15, s14
+ 140              	.LVL17:
+ 141              		.loc 1 116 28 view .LVU49
+ 142 0090 F0EE082A 		vmov.f32	s5, #3.0e+0
+ 143 0094 65EEA25A 		vmul.f32	s11, s11, s5
+ 144              	.LVL18:
+ 145              		.loc 1 116 43 view .LVU50
+ 146 0098 74EE043A 		vadd.f32	s7, s8, s8
+ 147              	.LVL19:
+ 148              		.loc 1 116 49 view .LVU51
+ 149 009c 73EEE63A 		vsub.f32	s7, s7, s13
+ 150 00a0 63EEA43A 		vmul.f32	s7, s7, s9
+ 151              		.loc 1 116 33 view .LVU52
+ 152 00a4 75EEE35A 		vsub.f32	s11, s11, s7
+ 153              		.loc 1 116 8 view .LVU53
+ 154 00a8 37EE257A 		vadd.f32	s14, s14, s11
+ 155              	.LVL20:
+ 117:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = fract * temp + d1 * Dn;
+ 156              		.loc 1 117 3 is_stmt 1 view .LVU54
+ 157              		.loc 1 117 16 is_stmt 0 view .LVU55
+ 158 00ac 27EE877A 		vmul.f32	s14, s15, s14
+ 159              	.LVL21:
+ 160              		.loc 1 117 28 view .LVU56
+ 161 00b0 24EE244A 		vmul.f32	s8, s8, s9
+ 162              	.LVL22:
+ 163              		.loc 1 117 8 view .LVU57
+ 164 00b4 37EE047A 		vadd.f32	s14, s14, s8
+ 165              	.LVL23:
+ 118:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 119:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Calculation of cosine value */
+ 120:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   *pCosVal = fract * temp + f1;
+ 166              		.loc 1 120 3 is_stmt 1 view .LVU58
+ARM GAS  /tmp/ccVlsn7e.s 			page 6
+
+
+ 167              		.loc 1 120 20 is_stmt 0 view .LVU59
+ 168 00b8 27EE877A 		vmul.f32	s14, s15, s14
+ 169              	.LVL24:
+ 170              		.loc 1 120 27 view .LVU60
+ 171 00bc 37EE067A 		vadd.f32	s14, s14, s12
+ 172              		.loc 1 120 12 view .LVU61
+ 173 00c0 81ED007A 		vstr.32	s14, [r1]
+ 121:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 122:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Read two nearest values of input value from the cos & sin tables */
+ 123:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   f1 = sinTable_f32[indexS  ];
+ 174              		.loc 1 123 3 is_stmt 1 view .LVU62
+ 175              	.LVL25:
+ 124:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   f2 = sinTable_f32[indexS+1];
+ 176              		.loc 1 124 3 view .LVU63
+ 125:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   d1 = sinTable_f32[indexC  ];
+ 177              		.loc 1 125 3 view .LVU64
+ 126:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   d2 = sinTable_f32[indexC+1];
+ 178              		.loc 1 126 3 view .LVU65
+ 127:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 128:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = (1.0f - fract) * f1 + fract * f2;
+ 179              		.loc 1 128 3 view .LVU66
+ 129:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 130:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   Df = f2 - f1; // delta between the values of the functions
+ 180              		.loc 1 130 3 view .LVU67
+ 181              		.loc 1 130 6 is_stmt 0 view .LVU68
+ 182 00c4 76EEC56A 		vsub.f32	s13, s13, s10
+ 183              	.LVL26:
+ 131:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = Dn * (d1 + d2) - 2 * Df;
+ 184              		.loc 1 131 3 is_stmt 1 view .LVU69
+ 185              		.loc 1 131 19 is_stmt 0 view .LVU70
+ 186 00c8 36EE037A 		vadd.f32	s14, s12, s6
+ 187              		.loc 1 131 13 view .LVU71
+ 188 00cc 27EE247A 		vmul.f32	s14, s14, s9
+ 189              		.loc 1 131 29 view .LVU72
+ 190 00d0 76EEA65A 		vadd.f32	s11, s13, s13
+ 191              		.loc 1 131 8 view .LVU73
+ 192 00d4 37EE657A 		vsub.f32	s14, s14, s11
+ 193              	.LVL27:
+ 132:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = fract * temp + (3 * Df - (d2 + 2 * d1) * Dn);
+ 194              		.loc 1 132 3 is_stmt 1 view .LVU74
+ 195              		.loc 1 132 16 is_stmt 0 view .LVU75
+ 196 00d8 27EE877A 		vmul.f32	s14, s15, s14
+ 197              	.LVL28:
+ 198              		.loc 1 132 28 view .LVU76
+ 199 00dc 66EEA26A 		vmul.f32	s13, s13, s5
+ 200              	.LVL29:
+ 201              		.loc 1 132 43 view .LVU77
+ 202 00e0 76EE065A 		vadd.f32	s11, s12, s12
+ 203              	.LVL30:
+ 204              		.loc 1 132 39 view .LVU78
+ 205 00e4 75EE835A 		vadd.f32	s11, s11, s6
+ 206              		.loc 1 132 49 view .LVU79
+ 207 00e8 65EEA45A 		vmul.f32	s11, s11, s9
+ 208              		.loc 1 132 33 view .LVU80
+ 209 00ec 76EEE56A 		vsub.f32	s13, s13, s11
+ 210              		.loc 1 132 8 view .LVU81
+ 211 00f0 37EE267A 		vadd.f32	s14, s14, s13
+ARM GAS  /tmp/ccVlsn7e.s 			page 7
+
+
+ 212              	.LVL31:
+ 133:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   temp = fract * temp + d1 * Dn;
+ 213              		.loc 1 133 3 is_stmt 1 view .LVU82
+ 214              		.loc 1 133 16 is_stmt 0 view .LVU83
+ 215 00f4 27EE877A 		vmul.f32	s14, s15, s14
+ 216              	.LVL32:
+ 217              		.loc 1 133 28 view .LVU84
+ 218 00f8 26EE246A 		vmul.f32	s12, s12, s9
+ 219              	.LVL33:
+ 220              		.loc 1 133 8 view .LVU85
+ 221 00fc 37EE067A 		vadd.f32	s14, s14, s12
+ 222              	.LVL34:
+ 134:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 135:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   /* Calculation of sine value */
+ 136:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   *pSinVal = fract * temp + f1;
+ 223              		.loc 1 136 3 is_stmt 1 view .LVU86
+ 224              		.loc 1 136 20 is_stmt 0 view .LVU87
+ 225 0100 67EE877A 		vmul.f32	s15, s15, s14
+ 226              	.LVL35:
+ 227              		.loc 1 136 27 view .LVU88
+ 228 0104 75EE277A 		vadd.f32	s15, s10, s15
+ 229              		.loc 1 136 12 view .LVU89
+ 230 0108 C0ED007A 		vstr.32	s15, [r0]
+ 137:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** 
+ 138:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   if (theta < 0.0f)
+ 231              		.loc 1 138 3 is_stmt 1 view .LVU90
+ 232              		.loc 1 138 6 is_stmt 0 view .LVU91
+ 233 010c B5EEC00A 		vcmpe.f32	s0, #0
+ 234 0110 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 235 0114 05D4     		bmi	.L10
+ 236              	.L1:
+ 139:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   {
+ 140:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****     *pSinVal = -*pSinVal;
+ 141:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 142:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c **** }
+ 237              		.loc 1 142 1 view .LVU92
+ 238 0116 5DF8044B 		ldr	r4, [sp], #4
+ 239              	.LCFI1:
+ 240              		.cfi_remember_state
+ 241              		.cfi_restore 4
+ 242              		.cfi_def_cfa_offset 0
+ 243 011a 7047     		bx	lr
+ 244              	.LVL36:
+ 245              	.L9:
+ 246              	.LCFI2:
+ 247              		.cfi_restore_state
+  91:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 248              		.loc 1 91 5 is_stmt 1 view .LVU93
+  91:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 249              		.loc 1 91 8 is_stmt 0 view .LVU94
+ 250 011c F1EE677A 		vneg.f32	s15, s15
+ 251              	.LVL37:
+  91:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 252              		.loc 1 91 8 view .LVU95
+ 253 0120 79E7     		b	.L2
+ 254              	.LVL38:
+ 255              	.L10:
+ARM GAS  /tmp/ccVlsn7e.s 			page 8
+
+
+ 140:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 256              		.loc 1 140 5 is_stmt 1 view .LVU96
+ 140:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 257              		.loc 1 140 16 is_stmt 0 view .LVU97
+ 258 0122 F1EE677A 		vneg.f32	s15, s15
+ 140:Drivers/CMSIS/DSP/Source/ControllerFunctions/arm_sin_cos_f32.c ****   }
+ 259              		.loc 1 140 14 view .LVU98
+ 260 0126 C0ED007A 		vstr.32	s15, [r0]
+ 261              		.loc 1 142 1 view .LVU99
+ 262 012a F4E7     		b	.L1
+ 263              	.L12:
+ 264              		.align	2
+ 265              	.L11:
+ 266 012c 610B363B 		.word	993397601
+ 267 0130 00000044 		.word	1140850688
+ 268 0134 00000000 		.word	sinTable_f32
+ 269 0138 DB0F493C 		.word	1011421147
+ 270              		.cfi_endproc
+ 271              	.LFE145:
+ 273              		.text
+ 274              	.Letext0:
+ 275              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+ 276              		.file 3 "Drivers/CMSIS/DSP/Include/arm_math.h"
+ 277              		.file 4 "Drivers/CMSIS/DSP/Include/arm_common_tables.h"
+ARM GAS  /tmp/ccVlsn7e.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 arm_sin_cos_f32.c
+     /tmp/ccVlsn7e.s:17     .text.arm_sin_cos_f32:0000000000000000 $t
+     /tmp/ccVlsn7e.s:25     .text.arm_sin_cos_f32:0000000000000000 arm_sin_cos_f32
+     /tmp/ccVlsn7e.s:266    .text.arm_sin_cos_f32:000000000000012c $d
+
+UNDEFINED SYMBOLS
+sinTable_f32

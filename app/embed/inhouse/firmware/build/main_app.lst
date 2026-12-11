@@ -1,0 +1,1063 @@
+ARM GAS  /tmp/cceAMVOu.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"main_app.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.publish,"ax",%progbits
+  17              		.align	1
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu fpv5-d16
+  24              	publish:
+  25              	.LVL0:
+  26              	.LFB152:
+  27              		.file 1 "../main_app.c"
+   1:../main_app.c **** /*
+   2:../main_app.c **** main_app.c
+   3:../main_app.c **** phronomorphz
+   4:../main_app.c **** */
+   5:../main_app.c **** 
+   6:../main_app.c **** #include "main_app.h"
+   7:../main_app.c **** #include "LIS2MDL.h"
+   8:../main_app.c **** #include "bmi270_port.h"
+   9:../main_app.c **** #include "usb_device.h"
+  10:../main_app.c **** #include "usbd_cdc_if.h"
+  11:../main_app.c **** #include "fusion_task.h"
+  12:../main_app.c **** #include <string.h>
+  13:../main_app.c **** volatile uint32_t cnt = 0;
+  14:../main_app.c **** 
+  15:../main_app.c **** static bool mag_available = false;
+  16:../main_app.c **** int16_t acc[3] = {0};
+  17:../main_app.c **** int16_t gyro[3] = {0};
+  18:../main_app.c **** int16_t mag[3] = {0};
+  19:../main_app.c **** 
+  20:../main_app.c **** float acc_f[3] = {0}, gyro_f[3] = {0};
+  21:../main_app.c **** 
+  22:../main_app.c **** extern TIM_HandleTypeDef htim6;
+  23:../main_app.c **** extern TIM_HandleTypeDef htim1;
+  24:../main_app.c **** extern UART_HandleTypeDef huart7;
+  25:../main_app.c **** 
+  26:../main_app.c **** uint8_t tx_data[50];
+  27:../main_app.c **** 
+  28:../main_app.c **** void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+  29:../main_app.c **** {
+  30:../main_app.c ****     if (htim->Instance == TIM1) ++cnt;
+  31:../main_app.c **** }
+ARM GAS  /tmp/cceAMVOu.s 			page 2
+
+
+  32:../main_app.c **** 
+  33:../main_app.c **** imu_data imu_raw;
+  34:../main_app.c **** 
+  35:../main_app.c **** void app_initial(void){
+  36:../main_app.c ****   printf("Initial IMU application...\r\n");
+  37:../main_app.c ****   imu_raw.header = HEADER;
+  38:../main_app.c ****   imu_raw.accel[0] = 0;
+  39:../main_app.c ****   imu_raw.accel[1] = 0;
+  40:../main_app.c ****   imu_raw.accel[2] = 0;
+  41:../main_app.c ****   imu_raw.gyro[0] = 0;
+  42:../main_app.c ****   imu_raw.gyro[1] = 0;
+  43:../main_app.c ****   imu_raw.gyro[2] = 0;
+  44:../main_app.c ****   imu_raw.mag[0] = 0;
+  45:../main_app.c ****   imu_raw.mag[1] = 0;
+  46:../main_app.c ****   imu_raw.mag[2] = 0;
+  47:../main_app.c ****   imu_raw.q[0] = 1.0;
+  48:../main_app.c ****   imu_raw.q[1] = 0.0;
+  49:../main_app.c ****   imu_raw.q[2] = 0.0;
+  50:../main_app.c ****   imu_raw.q[3] = 0.0;
+  51:../main_app.c ****   //initial sensor
+  52:../main_app.c ****   int8_t bmi_status = BMI270_Init();
+  53:../main_app.c ****   if (bmi_status != BMI2_OK) {
+  54:../main_app.c ****     printf("BMI270 initialization failed: %d\r\n", bmi_status);
+  55:../main_app.c ****     Error_Handler();
+  56:../main_app.c ****   }
+  57:../main_app.c ****   mag_available = LIS2MDL_Init() != 0;
+  58:../main_app.c ****   if (!mag_available) printf("Magnetometer unavailable: using 6D fusion\r\n");
+  59:../main_app.c **** }
+  60:../main_app.c **** 
+  61:../main_app.c **** void init_timer(TIM_HandleTypeDef *htim){
+  62:../main_app.c ****   HAL_TIM_Base_Start_IT(htim);
+  63:../main_app.c ****   HAL_TIM_Base_Start(htim);
+  64:../main_app.c **** }
+  65:../main_app.c **** /* Static context avoids consuming the MCU main stack. */
+  66:../main_app.c **** _Static_assert(sizeof(imu_data) == 52, "ROS USB packet must be 52 bytes");
+  67:../main_app.c **** static fusion_task_t task;
+  68:../main_app.c **** static uint32_t last_imu_tick;
+  69:../main_app.c **** 
+  70:../main_app.c **** static bool read_sample(void *user, fusion_sample_t *sample)
+  71:../main_app.c **** {
+  72:../main_app.c ****     (void)user;
+  73:../main_app.c ****     uint32_t now = cnt;
+  74:../main_app.c ****     uint32_t elapsed = now - last_imu_tick;
+  75:../main_app.c ****     if (elapsed < 4) return false;
+  76:../main_app.c ****     if (BMI270_ReadAccelGyro(acc, gyro) != BMI2_OK) return false;
+  77:../main_app.c ****     last_imu_tick = now;
+  78:../main_app.c ****     sample->dt_s = elapsed * 0.00025f;
+  79:../main_app.c ****     sample->mag_fresh = mag_available &&
+  80:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+  81:../main_app.c ****     if (sample->mag_fresh) LIS_ReadMag(mag);
+  82:../main_app.c ****     for (int i = 0; i < 3; ++i) {
+  83:../main_app.c ****         /* Preserve the existing board axis mapping and sensor scales. */
+  84:../main_app.c ****         sample->accel_g[i] = acc[i] * BMI270_ACCEL_G_PER_LSB;
+  85:../main_app.c ****         sample->gyro_rad_s[i] = gyro[i] * BMI270_GYRO_DPS_PER_LSB * DEG2RAD;
+  86:../main_app.c ****         sample->mag_body[i] = mag[i];
+  87:../main_app.c ****         imu_raw.accel[i] = acc[i];
+  88:../main_app.c ****         imu_raw.gyro[i] = gyro[i];
+ARM GAS  /tmp/cceAMVOu.s 			page 3
+
+
+  89:../main_app.c ****         imu_raw.mag[i] = mag[i];
+  90:../main_app.c ****     }
+  91:../main_app.c ****     return true;
+  92:../main_app.c **** }
+  93:../main_app.c **** 
+  94:../main_app.c **** static void publish(void *user, const fusion_result_t *result)
+  95:../main_app.c **** {
+  28              		.loc 1 95 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 8
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 95 1 is_stmt 0 view .LVU1
+  33 0000 00B5     		push	{lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 4
+  36              		.cfi_offset 14, -4
+  37 0002 83B0     		sub	sp, sp, #12
+  38              	.LCFI1:
+  39              		.cfi_def_cfa_offset 16
+  96:../main_app.c ****     (void)user;
+  40              		.loc 1 96 5 is_stmt 1 view .LVU2
+  97:../main_app.c ****     for (int i = 0; i < 4; ++i) imu_raw.q[i] = result->quaternion[i];
+  41              		.loc 1 97 5 view .LVU3
+  42              	.LBB2:
+  43              		.loc 1 97 10 view .LVU4
+  44              	.LVL1:
+  45              		.loc 1 97 14 is_stmt 0 view .LVU5
+  46 0004 0023     		movs	r3, #0
+  47              		.loc 1 97 5 view .LVU6
+  48 0006 10E0     		b	.L2
+  49              	.LVL2:
+  50              	.L3:
+  51              		.loc 1 97 33 is_stmt 1 discriminator 3 view .LVU7
+  52              		.loc 1 97 66 is_stmt 0 discriminator 3 view .LVU8
+  53 0008 01EB8302 		add	r2, r1, r3, lsl #2
+  54 000c D2ED007A 		vldr.32	s15, [r2]
+  55 0010 B7EEE77A 		vcvt.f64.f32	d7, s15
+  56 0014 8DED007B 		vstr.64	d7, [sp]
+  57              		.loc 1 97 46 discriminator 3 view .LVU9
+  58 0018 981C     		adds	r0, r3, #2
+  59 001a 084A     		ldr	r2, .L5
+  60 001c 02EBC002 		add	r2, r2, r0, lsl #3
+  61 0020 0098     		ldr	r0, [sp]
+  62 0022 5060     		str	r0, [r2, #4]
+  63 0024 0198     		ldr	r0, [sp, #4]
+  64 0026 9060     		str	r0, [r2, #8]
+  65              		.loc 1 97 28 is_stmt 1 discriminator 3 view .LVU10
+  66 0028 0133     		adds	r3, r3, #1
+  67              	.LVL3:
+  68              	.L2:
+  69              		.loc 1 97 21 discriminator 1 view .LVU11
+  70              		.loc 1 97 5 is_stmt 0 discriminator 1 view .LVU12
+  71 002a 032B     		cmp	r3, #3
+  72 002c ECDD     		ble	.L3
+  73              	.LBE2:
+  98:../main_app.c ****     /* The USB function copies into its owned buffer only when idle. */
+  99:../main_app.c ****     (void)CDC_Transmit_HS((uint8_t *)&imu_raw, sizeof(imu_raw));
+ARM GAS  /tmp/cceAMVOu.s 			page 4
+
+
+  74              		.loc 1 99 5 is_stmt 1 view .LVU13
+  75              		.loc 1 99 11 is_stmt 0 view .LVU14
+  76 002e 3421     		movs	r1, #52
+  77              	.LVL4:
+  78              		.loc 1 99 11 view .LVU15
+  79 0030 0248     		ldr	r0, .L5
+  80 0032 FFF7FEFF 		bl	CDC_Transmit_HS
+  81              	.LVL5:
+ 100:../main_app.c **** }
+  82              		.loc 1 100 1 view .LVU16
+  83 0036 03B0     		add	sp, sp, #12
+  84              	.LCFI2:
+  85              		.cfi_def_cfa_offset 4
+  86              		@ sp needed
+  87 0038 5DF804FB 		ldr	pc, [sp], #4
+  88              	.L6:
+  89              		.align	2
+  90              	.L5:
+  91 003c 00000000 		.word	.LANCHOR0
+  92              		.cfi_endproc
+  93              	.LFE152:
+  95              		.section	.text.read_sample,"ax",%progbits
+  96              		.align	1
+  97              		.syntax unified
+  98              		.thumb
+  99              		.thumb_func
+ 100              		.fpu fpv5-d16
+ 102              	read_sample:
+ 103              	.LVL6:
+ 104              	.LFB151:
+  71:../main_app.c ****     (void)user;
+ 105              		.loc 1 71 1 is_stmt 1 view -0
+ 106              		.cfi_startproc
+ 107              		@ args = 0, pretend = 0, frame = 0
+ 108              		@ frame_needed = 0, uses_anonymous_args = 0
+  71:../main_app.c ****     (void)user;
+ 109              		.loc 1 71 1 is_stmt 0 view .LVU18
+ 110 0000 70B5     		push	{r4, r5, r6, lr}
+ 111              	.LCFI3:
+ 112              		.cfi_def_cfa_offset 16
+ 113              		.cfi_offset 4, -16
+ 114              		.cfi_offset 5, -12
+ 115              		.cfi_offset 6, -8
+ 116              		.cfi_offset 14, -4
+  72:../main_app.c ****     uint32_t now = cnt;
+ 117              		.loc 1 72 5 is_stmt 1 view .LVU19
+  73:../main_app.c ****     uint32_t elapsed = now - last_imu_tick;
+ 118              		.loc 1 73 5 view .LVU20
+  73:../main_app.c ****     uint32_t elapsed = now - last_imu_tick;
+ 119              		.loc 1 73 14 is_stmt 0 view .LVU21
+ 120 0002 434B     		ldr	r3, .L21+16
+ 121 0004 1E68     		ldr	r6, [r3]
+ 122              	.LVL7:
+  74:../main_app.c ****     if (elapsed < 4) return false;
+ 123              		.loc 1 74 5 is_stmt 1 view .LVU22
+  74:../main_app.c ****     if (elapsed < 4) return false;
+ 124              		.loc 1 74 28 is_stmt 0 view .LVU23
+ARM GAS  /tmp/cceAMVOu.s 			page 5
+
+
+ 125 0006 434B     		ldr	r3, .L21+20
+ 126 0008 1D68     		ldr	r5, [r3]
+  74:../main_app.c ****     if (elapsed < 4) return false;
+ 127              		.loc 1 74 14 view .LVU24
+ 128 000a 751B     		subs	r5, r6, r5
+ 129              	.LVL8:
+  75:../main_app.c ****     if (BMI270_ReadAccelGyro(acc, gyro) != BMI2_OK) return false;
+ 130              		.loc 1 75 5 is_stmt 1 view .LVU25
+  75:../main_app.c ****     if (BMI270_ReadAccelGyro(acc, gyro) != BMI2_OK) return false;
+ 131              		.loc 1 75 8 is_stmt 0 view .LVU26
+ 132 000c 032D     		cmp	r5, #3
+ 133 000e 01D8     		bhi	.L18
+  75:../main_app.c ****     if (BMI270_ReadAccelGyro(acc, gyro) != BMI2_OK) return false;
+ 134              		.loc 1 75 29 view .LVU27
+ 135 0010 0020     		movs	r0, #0
+ 136              	.LVL9:
+ 137              	.L8:
+  92:../main_app.c **** 
+ 138              		.loc 1 92 1 view .LVU28
+ 139 0012 70BD     		pop	{r4, r5, r6, pc}
+ 140              	.LVL10:
+ 141              	.L18:
+  92:../main_app.c **** 
+ 142              		.loc 1 92 1 view .LVU29
+ 143 0014 0C46     		mov	r4, r1
+  76:../main_app.c ****     last_imu_tick = now;
+ 144              		.loc 1 76 5 is_stmt 1 view .LVU30
+  76:../main_app.c ****     last_imu_tick = now;
+ 145              		.loc 1 76 9 is_stmt 0 view .LVU31
+ 146 0016 4049     		ldr	r1, .L21+24
+ 147              	.LVL11:
+  76:../main_app.c ****     last_imu_tick = now;
+ 148              		.loc 1 76 9 view .LVU32
+ 149 0018 4048     		ldr	r0, .L21+28
+ 150              	.LVL12:
+  76:../main_app.c ****     last_imu_tick = now;
+ 151              		.loc 1 76 9 view .LVU33
+ 152 001a FFF7FEFF 		bl	BMI270_ReadAccelGyro
+ 153              	.LVL13:
+  76:../main_app.c ****     last_imu_tick = now;
+ 154              		.loc 1 76 8 view .LVU34
+ 155 001e 0028     		cmp	r0, #0
+ 156 0020 6AD1     		bne	.L14
+  77:../main_app.c ****     sample->dt_s = elapsed * 0.00025f;
+ 157              		.loc 1 77 5 is_stmt 1 view .LVU35
+  77:../main_app.c ****     sample->dt_s = elapsed * 0.00025f;
+ 158              		.loc 1 77 19 is_stmt 0 view .LVU36
+ 159 0022 3C4B     		ldr	r3, .L21+20
+ 160 0024 1E60     		str	r6, [r3]
+  78:../main_app.c ****     sample->mag_fresh = mag_available &&
+ 161              		.loc 1 78 5 is_stmt 1 view .LVU37
+  78:../main_app.c ****     sample->mag_fresh = mag_available &&
+ 162              		.loc 1 78 28 is_stmt 0 view .LVU38
+ 163 0026 07EE905A 		vmov	s15, r5	@ int
+ 164 002a F8EE677A 		vcvt.f32.u32	s15, s15
+ 165 002e 9FED3C7A 		vldr.32	s14, .L21+32
+ 166 0032 67EE877A 		vmul.f32	s15, s15, s14
+ARM GAS  /tmp/cceAMVOu.s 			page 6
+
+
+  78:../main_app.c ****     sample->mag_fresh = mag_available &&
+ 167              		.loc 1 78 18 view .LVU39
+ 168 0036 C4ED097A 		vstr.32	s15, [r4, #36]
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 169              		.loc 1 79 5 is_stmt 1 view .LVU40
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 170              		.loc 1 79 25 is_stmt 0 view .LVU41
+ 171 003a 3A4B     		ldr	r3, .L21+36
+ 172 003c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 173              		.loc 1 79 39 view .LVU42
+ 174 003e 2BB9     		cbnz	r3, .L19
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 175              		.loc 1 79 39 view .LVU43
+ 176 0040 0023     		movs	r3, #0
+ 177              	.L9:
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 178              		.loc 1 79 23 discriminator 6 view .LVU44
+ 179 0042 84F82830 		strb	r3, [r4, #40]
+  81:../main_app.c ****     for (int i = 0; i < 3; ++i) {
+ 180              		.loc 1 81 5 is_stmt 1 discriminator 6 view .LVU45
+  81:../main_app.c ****     for (int i = 0; i < 3; ++i) {
+ 181              		.loc 1 81 8 is_stmt 0 discriminator 6 view .LVU46
+ 182 0046 5BB9     		cbnz	r3, .L20
+ 183              	.L10:
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 184              		.loc 1 79 39 discriminator 1 view .LVU47
+ 185 0048 0023     		movs	r3, #0
+ 186 004a 51E0     		b	.L11
+ 187              	.L19:
+  80:../main_app.c ****     if (sample->mag_fresh) LIS_ReadMag(mag);
+ 188              		.loc 1 80 10 discriminator 1 view .LVU48
+ 189 004c 6720     		movs	r0, #103
+ 190 004e FFF7FEFF 		bl	LIS_ReadReg
+ 191              	.LVL14:
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 192              		.loc 1 79 39 discriminator 1 view .LVU49
+ 193 0052 10F0080F 		tst	r0, #8
+ 194 0056 01D0     		beq	.L16
+  79:../main_app.c ****         (LIS_ReadReg(LIS2MDL_STATUS_REG) & 0x08U) != 0;
+ 195              		.loc 1 79 39 view .LVU50
+ 196 0058 0123     		movs	r3, #1
+ 197 005a F2E7     		b	.L9
+ 198              	.L16:
+ 199 005c 0023     		movs	r3, #0
+ 200 005e F0E7     		b	.L9
+ 201              	.L20:
+  81:../main_app.c ****     for (int i = 0; i < 3; ++i) {
+ 202              		.loc 1 81 28 is_stmt 1 discriminator 1 view .LVU51
+ 203 0060 3148     		ldr	r0, .L21+40
+ 204 0062 FFF7FEFF 		bl	LIS_ReadMag
+ 205              	.LVL15:
+ 206 0066 EFE7     		b	.L10
+ 207              	.LVL16:
+ 208              	.L12:
+ 209              	.LBB3:
+  84:../main_app.c ****         sample->gyro_rad_s[i] = gyro[i] * BMI270_GYRO_DPS_PER_LSB * DEG2RAD;
+ARM GAS  /tmp/cceAMVOu.s 			page 7
+
+
+ 210              		.loc 1 84 9 discriminator 3 view .LVU52
+  84:../main_app.c ****         sample->gyro_rad_s[i] = gyro[i] * BMI270_GYRO_DPS_PER_LSB * DEG2RAD;
+ 211              		.loc 1 84 33 is_stmt 0 discriminator 3 view .LVU53
+ 212 0068 2C48     		ldr	r0, .L21+28
+ 213 006a 30F91320 		ldrsh	r2, [r0, r3, lsl #1]
+ 214 006e 07EE902A 		vmov	s15, r2	@ int
+  84:../main_app.c ****         sample->gyro_rad_s[i] = gyro[i] * BMI270_GYRO_DPS_PER_LSB * DEG2RAD;
+ 215              		.loc 1 84 37 discriminator 3 view .LVU54
+ 216 0072 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 217 0076 9FED2D7A 		vldr.32	s14, .L21+44
+ 218 007a 67EE877A 		vmul.f32	s15, s15, s14
+  84:../main_app.c ****         sample->gyro_rad_s[i] = gyro[i] * BMI270_GYRO_DPS_PER_LSB * DEG2RAD;
+ 219              		.loc 1 84 28 discriminator 3 view .LVU55
+ 220 007e 04EB8302 		add	r2, r4, r3, lsl #2
+ 221 0082 C2ED007A 		vstr.32	s15, [r2]
+  85:../main_app.c ****         sample->mag_body[i] = mag[i];
+ 222              		.loc 1 85 9 is_stmt 1 discriminator 3 view .LVU56
+  85:../main_app.c ****         sample->mag_body[i] = mag[i];
+ 223              		.loc 1 85 37 is_stmt 0 discriminator 3 view .LVU57
+ 224 0086 244A     		ldr	r2, .L21+24
+ 225 0088 32F91350 		ldrsh	r5, [r2, r3, lsl #1]
+  85:../main_app.c ****         sample->mag_body[i] = mag[i];
+ 226              		.loc 1 85 41 discriminator 3 view .LVU58
+ 227 008c 07EE905A 		vmov	s15, r5	@ int
+ 228 0090 B8EEE77A 		vcvt.f32.s32	s14, s15
+ 229 0094 DFED267A 		vldr.32	s15, .L21+48
+ 230 0098 27EE277A 		vmul.f32	s14, s14, s15
+ 231 009c B7EEC77A 		vcvt.f64.f32	d7, s14
+  85:../main_app.c ****         sample->mag_body[i] = mag[i];
+ 232              		.loc 1 85 67 discriminator 3 view .LVU59
+ 233 00a0 9FED176B 		vldr.64	d6, .L21
+ 234 00a4 27EE067B 		vmul.f64	d7, d7, d6
+  85:../main_app.c ****         sample->mag_body[i] = mag[i];
+ 235              		.loc 1 85 69 discriminator 3 view .LVU60
+ 236 00a8 9FED175B 		vldr.64	d5, .L21+8
+ 237 00ac 87EE056B 		vdiv.f64	d6, d7, d5
+ 238 00b0 B7EEC66B 		vcvt.f32.f64	s12, d6
+  85:../main_app.c ****         sample->mag_body[i] = mag[i];
+ 239              		.loc 1 85 31 discriminator 3 view .LVU61
+ 240 00b4 9A1C     		adds	r2, r3, #2
+ 241 00b6 04EB8202 		add	r2, r4, r2, lsl #2
+ 242 00ba 82ED016A 		vstr.32	s12, [r2, #4]
+  86:../main_app.c ****         imu_raw.accel[i] = acc[i];
+ 243              		.loc 1 86 9 is_stmt 1 discriminator 3 view .LVU62
+  86:../main_app.c ****         imu_raw.accel[i] = acc[i];
+ 244              		.loc 1 86 34 is_stmt 0 discriminator 3 view .LVU63
+ 245 00be 1A4A     		ldr	r2, .L21+40
+ 246 00c0 32F91310 		ldrsh	r1, [r2, r3, lsl #1]
+  86:../main_app.c ****         imu_raw.accel[i] = acc[i];
+ 247              		.loc 1 86 29 discriminator 3 view .LVU64
+ 248 00c4 9A1D     		adds	r2, r3, #6
+ 249 00c6 04EB8202 		add	r2, r4, r2, lsl #2
+ 250 00ca 07EE901A 		vmov	s15, r1	@ int
+ 251 00ce F8EEE77A 		vcvt.f32.s32	s15, s15
+ 252 00d2 C2ED007A 		vstr.32	s15, [r2]
+  87:../main_app.c ****         imu_raw.gyro[i] = gyro[i];
+ 253              		.loc 1 87 9 is_stmt 1 discriminator 3 view .LVU65
+ARM GAS  /tmp/cceAMVOu.s 			page 8
+
+
+  87:../main_app.c ****         imu_raw.gyro[i] = gyro[i];
+ 254              		.loc 1 87 31 is_stmt 0 discriminator 3 view .LVU66
+ 255 00d6 30F91360 		ldrsh	r6, [r0, r3, lsl #1]
+  87:../main_app.c ****         imu_raw.gyro[i] = gyro[i];
+ 256              		.loc 1 87 26 discriminator 3 view .LVU67
+ 257 00da 164A     		ldr	r2, .L21+52
+ 258 00dc 02EB4300 		add	r0, r2, r3, lsl #1
+ 259 00e0 4680     		strh	r6, [r0, #2]	@ movhi
+  88:../main_app.c ****         imu_raw.mag[i] = mag[i];
+ 260              		.loc 1 88 9 is_stmt 1 discriminator 3 view .LVU68
+  88:../main_app.c ****         imu_raw.mag[i] = mag[i];
+ 261              		.loc 1 88 25 is_stmt 0 discriminator 3 view .LVU69
+ 262 00e2 181D     		adds	r0, r3, #4
+ 263 00e4 22F81050 		strh	r5, [r2, r0, lsl #1]	@ movhi
+  89:../main_app.c ****     }
+ 264              		.loc 1 89 9 is_stmt 1 discriminator 3 view .LVU70
+  89:../main_app.c ****     }
+ 265              		.loc 1 89 24 is_stmt 0 discriminator 3 view .LVU71
+ 266 00e8 02EB4002 		add	r2, r2, r0, lsl #1
+ 267 00ec D180     		strh	r1, [r2, #6]	@ movhi
+  82:../main_app.c ****         /* Preserve the existing board axis mapping and sensor scales. */
+ 268              		.loc 1 82 28 is_stmt 1 discriminator 3 view .LVU72
+ 269 00ee 0133     		adds	r3, r3, #1
+ 270              	.LVL17:
+ 271              	.L11:
+  82:../main_app.c ****         /* Preserve the existing board axis mapping and sensor scales. */
+ 272              		.loc 1 82 21 discriminator 1 view .LVU73
+  82:../main_app.c ****         /* Preserve the existing board axis mapping and sensor scales. */
+ 273              		.loc 1 82 5 is_stmt 0 discriminator 1 view .LVU74
+ 274 00f0 022B     		cmp	r3, #2
+ 275 00f2 B9DD     		ble	.L12
+ 276              	.LBE3:
+  91:../main_app.c **** }
+ 277              		.loc 1 91 12 view .LVU75
+ 278 00f4 0120     		movs	r0, #1
+ 279              	.LBB4:
+ 280 00f6 8CE7     		b	.L8
+ 281              	.LVL18:
+ 282              	.L14:
+  91:../main_app.c **** }
+ 283              		.loc 1 91 12 view .LVU76
+ 284              	.LBE4:
+  76:../main_app.c ****     last_imu_tick = now;
+ 285              		.loc 1 76 60 view .LVU77
+ 286 00f8 0020     		movs	r0, #0
+ 287 00fa 8AE7     		b	.L8
+ 288              	.L22:
+ 289 00fc AFF30080 		.align	3
+ 290              	.L21:
+ 291 0100 182D4454 		.word	1413754136
+ 292 0104 FB210940 		.word	1074340347
+ 293 0108 00000000 		.word	0
+ 294 010c 00806640 		.word	1080459264
+ 295 0110 00000000 		.word	.LANCHOR1
+ 296 0114 00000000 		.word	.LANCHOR2
+ 297 0118 00000000 		.word	.LANCHOR3
+ 298 011c 00000000 		.word	.LANCHOR4
+ARM GAS  /tmp/cceAMVOu.s 			page 9
+
+
+ 299 0120 6F128339 		.word	964891247
+ 300 0124 00000000 		.word	.LANCHOR5
+ 301 0128 00000000 		.word	.LANCHOR6
+ 302 012c 00008039 		.word	964689920
+ 303 0130 00007A3D 		.word	1031405568
+ 304 0134 00000000 		.word	.LANCHOR0
+ 305              		.cfi_endproc
+ 306              	.LFE151:
+ 308              		.section	.text.HAL_TIM_PeriodElapsedCallback,"ax",%progbits
+ 309              		.align	1
+ 310              		.global	HAL_TIM_PeriodElapsedCallback
+ 311              		.syntax unified
+ 312              		.thumb
+ 313              		.thumb_func
+ 314              		.fpu fpv5-d16
+ 316              	HAL_TIM_PeriodElapsedCallback:
+ 317              	.LVL19:
+ 318              	.LFB148:
+  29:../main_app.c ****     if (htim->Instance == TIM1) ++cnt;
+ 319              		.loc 1 29 1 is_stmt 1 view -0
+ 320              		.cfi_startproc
+ 321              		@ args = 0, pretend = 0, frame = 0
+ 322              		@ frame_needed = 0, uses_anonymous_args = 0
+ 323              		@ link register save eliminated.
+  30:../main_app.c **** }
+ 324              		.loc 1 30 5 view .LVU79
+  30:../main_app.c **** }
+ 325              		.loc 1 30 13 is_stmt 0 view .LVU80
+ 326 0000 0268     		ldr	r2, [r0]
+  30:../main_app.c **** }
+ 327              		.loc 1 30 8 view .LVU81
+ 328 0002 044B     		ldr	r3, .L26
+ 329 0004 9A42     		cmp	r2, r3
+ 330 0006 00D0     		beq	.L25
+ 331              	.L23:
+  31:../main_app.c **** 
+ 332              		.loc 1 31 1 view .LVU82
+ 333 0008 7047     		bx	lr
+ 334              	.L25:
+  30:../main_app.c **** }
+ 335              		.loc 1 30 33 is_stmt 1 discriminator 1 view .LVU83
+ 336 000a 034A     		ldr	r2, .L26+4
+ 337 000c 1368     		ldr	r3, [r2]
+ 338 000e 0133     		adds	r3, r3, #1
+ 339 0010 1360     		str	r3, [r2]
+  31:../main_app.c **** 
+ 340              		.loc 1 31 1 is_stmt 0 discriminator 1 view .LVU84
+ 341 0012 F9E7     		b	.L23
+ 342              	.L27:
+ 343              		.align	2
+ 344              	.L26:
+ 345 0014 00000140 		.word	1073807360
+ 346 0018 00000000 		.word	.LANCHOR1
+ 347              		.cfi_endproc
+ 348              	.LFE148:
+ 350              		.section	.rodata.app_initial.str1.4,"aMS",%progbits,1
+ 351              		.align	2
+ARM GAS  /tmp/cceAMVOu.s 			page 10
+
+
+ 352              	.LC0:
+ 353 0000 496E6974 		.ascii	"Initial IMU application...\015\000"
+ 353      69616C20 
+ 353      494D5520 
+ 353      6170706C 
+ 353      69636174 
+ 354              		.align	2
+ 355              	.LC1:
+ 356 001c 424D4932 		.ascii	"BMI270 initialization failed: %d\015\012\000"
+ 356      37302069 
+ 356      6E697469 
+ 356      616C697A 
+ 356      6174696F 
+ 357 003f 00       		.align	2
+ 358              	.LC2:
+ 359 0040 4D61676E 		.ascii	"Magnetometer unavailable: using 6D fusion\015\000"
+ 359      65746F6D 
+ 359      65746572 
+ 359      20756E61 
+ 359      7661696C 
+ 360              		.section	.text.app_initial,"ax",%progbits
+ 361              		.align	1
+ 362              		.global	app_initial
+ 363              		.syntax unified
+ 364              		.thumb
+ 365              		.thumb_func
+ 366              		.fpu fpv5-d16
+ 368              	app_initial:
+ 369              	.LFB149:
+  35:../main_app.c ****   printf("Initial IMU application...\r\n");
+ 370              		.loc 1 35 23 is_stmt 1 view -0
+ 371              		.cfi_startproc
+ 372              		@ args = 0, pretend = 0, frame = 0
+ 373              		@ frame_needed = 0, uses_anonymous_args = 0
+ 374 0000 08B5     		push	{r3, lr}
+ 375              	.LCFI4:
+ 376              		.cfi_def_cfa_offset 8
+ 377              		.cfi_offset 3, -8
+ 378              		.cfi_offset 14, -4
+  36:../main_app.c ****   imu_raw.header = HEADER;
+ 379              		.loc 1 36 3 view .LVU86
+ 380 0002 1848     		ldr	r0, .L34
+ 381 0004 FFF7FEFF 		bl	puts
+ 382              	.LVL20:
+  37:../main_app.c ****   imu_raw.accel[0] = 0;
+ 383              		.loc 1 37 3 view .LVU87
+  37:../main_app.c ****   imu_raw.accel[0] = 0;
+ 384              		.loc 1 37 18 is_stmt 0 view .LVU88
+ 385 0008 174B     		ldr	r3, .L34+4
+ 386 000a 45F6A522 		movw	r2, #23205
+ 387 000e 1A80     		strh	r2, [r3]	@ movhi
+  38:../main_app.c ****   imu_raw.accel[1] = 0;
+ 388              		.loc 1 38 3 is_stmt 1 view .LVU89
+  38:../main_app.c ****   imu_raw.accel[1] = 0;
+ 389              		.loc 1 38 20 is_stmt 0 view .LVU90
+ 390 0010 0022     		movs	r2, #0
+ 391 0012 5A80     		strh	r2, [r3, #2]	@ movhi
+ARM GAS  /tmp/cceAMVOu.s 			page 11
+
+
+  39:../main_app.c ****   imu_raw.accel[2] = 0;
+ 392              		.loc 1 39 3 is_stmt 1 view .LVU91
+  39:../main_app.c ****   imu_raw.accel[2] = 0;
+ 393              		.loc 1 39 20 is_stmt 0 view .LVU92
+ 394 0014 9A80     		strh	r2, [r3, #4]	@ movhi
+  40:../main_app.c ****   imu_raw.gyro[0] = 0;
+ 395              		.loc 1 40 3 is_stmt 1 view .LVU93
+  40:../main_app.c ****   imu_raw.gyro[0] = 0;
+ 396              		.loc 1 40 20 is_stmt 0 view .LVU94
+ 397 0016 DA80     		strh	r2, [r3, #6]	@ movhi
+  41:../main_app.c ****   imu_raw.gyro[1] = 0;
+ 398              		.loc 1 41 3 is_stmt 1 view .LVU95
+  41:../main_app.c ****   imu_raw.gyro[1] = 0;
+ 399              		.loc 1 41 19 is_stmt 0 view .LVU96
+ 400 0018 1A81     		strh	r2, [r3, #8]	@ movhi
+  42:../main_app.c ****   imu_raw.gyro[2] = 0;
+ 401              		.loc 1 42 3 is_stmt 1 view .LVU97
+  42:../main_app.c ****   imu_raw.gyro[2] = 0;
+ 402              		.loc 1 42 19 is_stmt 0 view .LVU98
+ 403 001a 5A81     		strh	r2, [r3, #10]	@ movhi
+  43:../main_app.c ****   imu_raw.mag[0] = 0;
+ 404              		.loc 1 43 3 is_stmt 1 view .LVU99
+  43:../main_app.c ****   imu_raw.mag[0] = 0;
+ 405              		.loc 1 43 19 is_stmt 0 view .LVU100
+ 406 001c 9A81     		strh	r2, [r3, #12]	@ movhi
+  44:../main_app.c ****   imu_raw.mag[1] = 0;
+ 407              		.loc 1 44 3 is_stmt 1 view .LVU101
+  44:../main_app.c ****   imu_raw.mag[1] = 0;
+ 408              		.loc 1 44 18 is_stmt 0 view .LVU102
+ 409 001e DA81     		strh	r2, [r3, #14]	@ movhi
+  45:../main_app.c ****   imu_raw.mag[2] = 0;
+ 410              		.loc 1 45 3 is_stmt 1 view .LVU103
+  45:../main_app.c ****   imu_raw.mag[2] = 0;
+ 411              		.loc 1 45 18 is_stmt 0 view .LVU104
+ 412 0020 1A82     		strh	r2, [r3, #16]	@ movhi
+  46:../main_app.c ****   imu_raw.q[0] = 1.0;
+ 413              		.loc 1 46 3 is_stmt 1 view .LVU105
+  46:../main_app.c ****   imu_raw.q[0] = 1.0;
+ 414              		.loc 1 46 18 is_stmt 0 view .LVU106
+ 415 0022 5A82     		strh	r2, [r3, #18]	@ movhi
+  47:../main_app.c ****   imu_raw.q[1] = 0.0;
+ 416              		.loc 1 47 3 is_stmt 1 view .LVU107
+  47:../main_app.c ****   imu_raw.q[1] = 0.0;
+ 417              		.loc 1 47 16 is_stmt 0 view .LVU108
+ 418 0024 5A61     		str	r2, [r3, #20]
+ 419 0026 1149     		ldr	r1, .L34+8
+ 420 0028 9961     		str	r1, [r3, #24]
+  48:../main_app.c ****   imu_raw.q[2] = 0.0;
+ 421              		.loc 1 48 3 is_stmt 1 view .LVU109
+  48:../main_app.c ****   imu_raw.q[2] = 0.0;
+ 422              		.loc 1 48 16 is_stmt 0 view .LVU110
+ 423 002a DA61     		str	r2, [r3, #28]
+ 424 002c 1A62     		str	r2, [r3, #32]
+  49:../main_app.c ****   imu_raw.q[3] = 0.0;
+ 425              		.loc 1 49 3 is_stmt 1 view .LVU111
+  49:../main_app.c ****   imu_raw.q[3] = 0.0;
+ 426              		.loc 1 49 16 is_stmt 0 view .LVU112
+ARM GAS  /tmp/cceAMVOu.s 			page 12
+
+
+ 427 002e 5A62     		str	r2, [r3, #36]
+ 428 0030 9A62     		str	r2, [r3, #40]
+  50:../main_app.c ****   //initial sensor
+ 429              		.loc 1 50 3 is_stmt 1 view .LVU113
+  50:../main_app.c ****   //initial sensor
+ 430              		.loc 1 50 16 is_stmt 0 view .LVU114
+ 431 0032 DA62     		str	r2, [r3, #44]
+ 432 0034 1A63     		str	r2, [r3, #48]
+  52:../main_app.c ****   if (bmi_status != BMI2_OK) {
+ 433              		.loc 1 52 3 is_stmt 1 view .LVU115
+  52:../main_app.c ****   if (bmi_status != BMI2_OK) {
+ 434              		.loc 1 52 23 is_stmt 0 view .LVU116
+ 435 0036 FFF7FEFF 		bl	BMI270_Init
+ 436              	.LVL21:
+  53:../main_app.c ****     printf("BMI270 initialization failed: %d\r\n", bmi_status);
+ 437              		.loc 1 53 3 is_stmt 1 view .LVU117
+  53:../main_app.c ****     printf("BMI270 initialization failed: %d\r\n", bmi_status);
+ 438              		.loc 1 53 6 is_stmt 0 view .LVU118
+ 439 003a 40B9     		cbnz	r0, .L32
+ 440              	.LVL22:
+ 441              	.L29:
+  57:../main_app.c ****   if (!mag_available) printf("Magnetometer unavailable: using 6D fusion\r\n");
+ 442              		.loc 1 57 3 is_stmt 1 view .LVU119
+  57:../main_app.c ****   if (!mag_available) printf("Magnetometer unavailable: using 6D fusion\r\n");
+ 443              		.loc 1 57 19 is_stmt 0 view .LVU120
+ 444 003c FFF7FEFF 		bl	LIS2MDL_Init
+ 445              	.LVL23:
+  57:../main_app.c ****   if (!mag_available) printf("Magnetometer unavailable: using 6D fusion\r\n");
+ 446              		.loc 1 57 34 view .LVU121
+ 447 0040 0038     		subs	r0, r0, #0
+ 448 0042 18BF     		it	ne
+ 449 0044 0120     		movne	r0, #1
+  57:../main_app.c ****   if (!mag_available) printf("Magnetometer unavailable: using 6D fusion\r\n");
+ 450              		.loc 1 57 17 view .LVU122
+ 451 0046 0A4B     		ldr	r3, .L34+12
+ 452 0048 1870     		strb	r0, [r3]
+  58:../main_app.c **** }
+ 453              		.loc 1 58 3 is_stmt 1 view .LVU123
+  58:../main_app.c **** }
+ 454              		.loc 1 58 6 is_stmt 0 view .LVU124
+ 455 004a 38B1     		cbz	r0, .L33
+ 456              	.L28:
+  59:../main_app.c **** 
+ 457              		.loc 1 59 1 view .LVU125
+ 458 004c 08BD     		pop	{r3, pc}
+ 459              	.LVL24:
+ 460              	.L32:
+  59:../main_app.c **** 
+ 461              		.loc 1 59 1 view .LVU126
+ 462 004e 0146     		mov	r1, r0
+  54:../main_app.c ****     Error_Handler();
+ 463              		.loc 1 54 5 is_stmt 1 view .LVU127
+ 464 0050 0848     		ldr	r0, .L34+16
+ 465              	.LVL25:
+  54:../main_app.c ****     Error_Handler();
+ 466              		.loc 1 54 5 is_stmt 0 view .LVU128
+ 467 0052 FFF7FEFF 		bl	printf
+ARM GAS  /tmp/cceAMVOu.s 			page 13
+
+
+ 468              	.LVL26:
+  55:../main_app.c ****   }
+ 469              		.loc 1 55 5 is_stmt 1 view .LVU129
+ 470 0056 FFF7FEFF 		bl	Error_Handler
+ 471              	.LVL27:
+ 472 005a EFE7     		b	.L29
+ 473              	.L33:
+  58:../main_app.c **** }
+ 474              		.loc 1 58 23 discriminator 1 view .LVU130
+ 475 005c 0648     		ldr	r0, .L34+20
+ 476 005e FFF7FEFF 		bl	puts
+ 477              	.LVL28:
+  59:../main_app.c **** 
+ 478              		.loc 1 59 1 is_stmt 0 discriminator 1 view .LVU131
+ 479 0062 F3E7     		b	.L28
+ 480              	.L35:
+ 481              		.align	2
+ 482              	.L34:
+ 483 0064 00000000 		.word	.LC0
+ 484 0068 00000000 		.word	.LANCHOR0
+ 485 006c 0000F03F 		.word	1072693248
+ 486 0070 00000000 		.word	.LANCHOR5
+ 487 0074 1C000000 		.word	.LC1
+ 488 0078 40000000 		.word	.LC2
+ 489              		.cfi_endproc
+ 490              	.LFE149:
+ 492              		.section	.text.init_timer,"ax",%progbits
+ 493              		.align	1
+ 494              		.global	init_timer
+ 495              		.syntax unified
+ 496              		.thumb
+ 497              		.thumb_func
+ 498              		.fpu fpv5-d16
+ 500              	init_timer:
+ 501              	.LVL29:
+ 502              	.LFB150:
+  61:../main_app.c ****   HAL_TIM_Base_Start_IT(htim);
+ 503              		.loc 1 61 41 is_stmt 1 view -0
+ 504              		.cfi_startproc
+ 505              		@ args = 0, pretend = 0, frame = 0
+ 506              		@ frame_needed = 0, uses_anonymous_args = 0
+  61:../main_app.c ****   HAL_TIM_Base_Start_IT(htim);
+ 507              		.loc 1 61 41 is_stmt 0 view .LVU133
+ 508 0000 10B5     		push	{r4, lr}
+ 509              	.LCFI5:
+ 510              		.cfi_def_cfa_offset 8
+ 511              		.cfi_offset 4, -8
+ 512              		.cfi_offset 14, -4
+ 513 0002 0446     		mov	r4, r0
+  62:../main_app.c ****   HAL_TIM_Base_Start(htim);
+ 514              		.loc 1 62 3 is_stmt 1 view .LVU134
+ 515 0004 FFF7FEFF 		bl	HAL_TIM_Base_Start_IT
+ 516              	.LVL30:
+  63:../main_app.c **** }
+ 517              		.loc 1 63 3 view .LVU135
+ 518 0008 2046     		mov	r0, r4
+ 519 000a FFF7FEFF 		bl	HAL_TIM_Base_Start
+ARM GAS  /tmp/cceAMVOu.s 			page 14
+
+
+ 520              	.LVL31:
+  64:../main_app.c **** /* Static context avoids consuming the MCU main stack. */
+ 521              		.loc 1 64 1 is_stmt 0 view .LVU136
+ 522 000e 10BD     		pop	{r4, pc}
+  64:../main_app.c **** /* Static context avoids consuming the MCU main stack. */
+ 523              		.loc 1 64 1 view .LVU137
+ 524              		.cfi_endproc
+ 525              	.LFE150:
+ 527              		.section	.text.main_app,"ax",%progbits
+ 528              		.align	1
+ 529              		.global	main_app
+ 530              		.syntax unified
+ 531              		.thumb
+ 532              		.thumb_func
+ 533              		.fpu fpv5-d16
+ 535              	main_app:
+ 536              	.LFB153:
+ 101:../main_app.c **** 
+ 102:../main_app.c **** void main_app(void)
+ 103:../main_app.c **** {
+ 537              		.loc 1 103 1 is_stmt 1 view -0
+ 538              		.cfi_startproc
+ 539              		@ args = 0, pretend = 0, frame = 64
+ 540              		@ frame_needed = 0, uses_anonymous_args = 0
+ 541 0000 00B5     		push	{lr}
+ 542              	.LCFI6:
+ 543              		.cfi_def_cfa_offset 4
+ 544              		.cfi_offset 14, -4
+ 545 0002 93B0     		sub	sp, sp, #76
+ 546              	.LCFI7:
+ 547              		.cfi_def_cfa_offset 80
+ 104:../main_app.c ****     app_initial();
+ 548              		.loc 1 104 5 view .LVU139
+ 549 0004 FFF7FEFF 		bl	app_initial
+ 550              	.LVL32:
+ 105:../main_app.c ****     fusion_options_t options;
+ 551              		.loc 1 105 5 view .LVU140
+ 106:../main_app.c ****     options_default(&options);
+ 552              		.loc 1 106 5 view .LVU141
+ 553 0008 02A8     		add	r0, sp, #8
+ 554 000a FFF7FEFF 		bl	options_default
+ 555              	.LVL33:
+ 107:../main_app.c ****     if (fusion_task_init(&task, &options, read_sample, publish, NULL)) {
+ 556              		.loc 1 107 5 view .LVU142
+ 557              		.loc 1 107 9 is_stmt 0 view .LVU143
+ 558 000e 0023     		movs	r3, #0
+ 559 0010 0093     		str	r3, [sp]
+ 560 0012 0B4B     		ldr	r3, .L44
+ 561 0014 0B4A     		ldr	r2, .L44+4
+ 562 0016 02A9     		add	r1, sp, #8
+ 563 0018 0B48     		ldr	r0, .L44+8
+ 564 001a FFF7FEFF 		bl	fusion_task_init
+ 565              	.LVL34:
+ 566              		.loc 1 107 8 view .LVU144
+ 567 001e 50B9     		cbnz	r0, .L43
+ 108:../main_app.c ****         Error_Handler();
+ 109:../main_app.c ****         return;
+ARM GAS  /tmp/cceAMVOu.s 			page 15
+
+
+ 110:../main_app.c ****     }
+ 111:../main_app.c ****     init_timer(&htim1);
+ 568              		.loc 1 111 5 is_stmt 1 view .LVU145
+ 569 0020 0A48     		ldr	r0, .L44+12
+ 570 0022 FFF7FEFF 		bl	init_timer
+ 571              	.LVL35:
+ 112:../main_app.c ****     last_imu_tick = cnt;
+ 572              		.loc 1 112 5 view .LVU146
+ 573              		.loc 1 112 19 is_stmt 0 view .LVU147
+ 574 0026 0A4B     		ldr	r3, .L44+16
+ 575 0028 1A68     		ldr	r2, [r3]
+ 576 002a 0A4B     		ldr	r3, .L44+20
+ 577 002c 1A60     		str	r2, [r3]
+ 578              	.L40:
+ 113:../main_app.c ****     while (1) {
+ 579              		.loc 1 113 5 is_stmt 1 discriminator 1 view .LVU148
+ 114:../main_app.c ****         (void)fusion_task_poll(&task);
+ 580              		.loc 1 114 9 discriminator 1 view .LVU149
+ 581              		.loc 1 114 15 is_stmt 0 discriminator 1 view .LVU150
+ 582 002e 0648     		ldr	r0, .L44+8
+ 583 0030 FFF7FEFF 		bl	fusion_task_poll
+ 584              	.LVL36:
+ 113:../main_app.c ****     while (1) {
+ 585              		.loc 1 113 11 is_stmt 1 discriminator 1 view .LVU151
+ 586 0034 FBE7     		b	.L40
+ 587              	.L43:
+ 108:../main_app.c ****         return;
+ 588              		.loc 1 108 9 view .LVU152
+ 589 0036 FFF7FEFF 		bl	Error_Handler
+ 590              	.LVL37:
+ 109:../main_app.c ****     }
+ 591              		.loc 1 109 9 view .LVU153
+ 115:../main_app.c ****     }
+ 116:../main_app.c **** }
+ 592              		.loc 1 116 1 is_stmt 0 view .LVU154
+ 593 003a 13B0     		add	sp, sp, #76
+ 594              	.LCFI8:
+ 595              		.cfi_def_cfa_offset 4
+ 596              		@ sp needed
+ 597 003c 5DF804FB 		ldr	pc, [sp], #4
+ 598              	.L45:
+ 599              		.align	2
+ 600              	.L44:
+ 601 0040 00000000 		.word	publish
+ 602 0044 00000000 		.word	read_sample
+ 603 0048 00000000 		.word	.LANCHOR7
+ 604 004c 00000000 		.word	htim1
+ 605 0050 00000000 		.word	.LANCHOR1
+ 606 0054 00000000 		.word	.LANCHOR2
+ 607              		.cfi_endproc
+ 608              	.LFE153:
+ 610              		.global	imu_raw
+ 611              		.global	tx_data
+ 612              		.global	gyro_f
+ 613              		.global	acc_f
+ 614              		.global	mag
+ 615              		.global	gyro
+ARM GAS  /tmp/cceAMVOu.s 			page 16
+
+
+ 616              		.global	acc
+ 617              		.global	cnt
+ 618              		.section	.bss.acc,"aw",%nobits
+ 619              		.align	2
+ 620              		.set	.LANCHOR4,. + 0
+ 623              	acc:
+ 624 0000 00000000 		.space	6
+ 624      0000
+ 625              		.section	.bss.acc_f,"aw",%nobits
+ 626              		.align	2
+ 629              	acc_f:
+ 630 0000 00000000 		.space	12
+ 630      00000000 
+ 630      00000000 
+ 631              		.section	.bss.cnt,"aw",%nobits
+ 632              		.align	2
+ 633              		.set	.LANCHOR1,. + 0
+ 636              	cnt:
+ 637 0000 00000000 		.space	4
+ 638              		.section	.bss.gyro,"aw",%nobits
+ 639              		.align	2
+ 640              		.set	.LANCHOR3,. + 0
+ 643              	gyro:
+ 644 0000 00000000 		.space	6
+ 644      0000
+ 645              		.section	.bss.gyro_f,"aw",%nobits
+ 646              		.align	2
+ 649              	gyro_f:
+ 650 0000 00000000 		.space	12
+ 650      00000000 
+ 650      00000000 
+ 651              		.section	.bss.imu_raw,"aw",%nobits
+ 652              		.align	2
+ 653              		.set	.LANCHOR0,. + 0
+ 656              	imu_raw:
+ 657 0000 00000000 		.space	52
+ 657      00000000 
+ 657      00000000 
+ 657      00000000 
+ 657      00000000 
+ 658              		.section	.bss.last_imu_tick,"aw",%nobits
+ 659              		.align	2
+ 660              		.set	.LANCHOR2,. + 0
+ 663              	last_imu_tick:
+ 664 0000 00000000 		.space	4
+ 665              		.section	.bss.mag,"aw",%nobits
+ 666              		.align	2
+ 667              		.set	.LANCHOR6,. + 0
+ 670              	mag:
+ 671 0000 00000000 		.space	6
+ 671      0000
+ 672              		.section	.bss.mag_available,"aw",%nobits
+ 673              		.set	.LANCHOR5,. + 0
+ 676              	mag_available:
+ 677 0000 00       		.space	1
+ 678              		.section	.bss.task,"aw",%nobits
+ 679              		.align	3
+ARM GAS  /tmp/cceAMVOu.s 			page 17
+
+
+ 680              		.set	.LANCHOR7,. + 0
+ 683              	task:
+ 684 0000 00000000 		.space	1992
+ 684      00000000 
+ 684      00000000 
+ 684      00000000 
+ 684      00000000 
+ 685              		.section	.bss.tx_data,"aw",%nobits
+ 686              		.align	2
+ 689              	tx_data:
+ 690 0000 00000000 		.space	50
+ 690      00000000 
+ 690      00000000 
+ 690      00000000 
+ 690      00000000 
+ 691              		.text
+ 692              	.Letext0:
+ 693              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+ 694              		.file 3 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h7a3xx.h"
+ 695              		.file 4 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 696              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 697              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim.h"
+ 698              		.file 7 "Core/Inc/main_app.h"
+ 699              		.file 8 "../../../../src/config/fusion_options.h"
+ 700              		.file 9 "../../../../src/core/adaptive_noise.h"
+ 701              		.file 10 "../../../../src/core/filter.h"
+ 702              		.file 11 "../../../../src/pipeline/fusion_calibration.h"
+ 703              		.file 12 "../../../../src/pipeline/fusion_pipeline.h"
+ 704              		.file 13 "../../fusion_task.h"
+ 705              		.file 14 "Core/Inc/main.h"
+ 706              		.file 15 "USB_DEVICE/App/usbd_cdc_if.h"
+ 707              		.file 16 "Core/Inc/bosch_sensor/bmi270_port.h"
+ 708              		.file 17 "Core/Inc/st_sensor/LIS2MDL.h"
+ 709              		.file 18 "/usr/include/newlib/stdio.h"
+ 710              		.file 19 "<built-in>"
+ARM GAS  /tmp/cceAMVOu.s 			page 18
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 main_app.c
+     /tmp/cceAMVOu.s:17     .text.publish:0000000000000000 $t
+     /tmp/cceAMVOu.s:24     .text.publish:0000000000000000 publish
+     /tmp/cceAMVOu.s:91     .text.publish:000000000000003c $d
+     /tmp/cceAMVOu.s:96     .text.read_sample:0000000000000000 $t
+     /tmp/cceAMVOu.s:102    .text.read_sample:0000000000000000 read_sample
+     /tmp/cceAMVOu.s:291    .text.read_sample:0000000000000100 $d
+     /tmp/cceAMVOu.s:309    .text.HAL_TIM_PeriodElapsedCallback:0000000000000000 $t
+     /tmp/cceAMVOu.s:316    .text.HAL_TIM_PeriodElapsedCallback:0000000000000000 HAL_TIM_PeriodElapsedCallback
+     /tmp/cceAMVOu.s:345    .text.HAL_TIM_PeriodElapsedCallback:0000000000000014 $d
+     /tmp/cceAMVOu.s:351    .rodata.app_initial.str1.4:0000000000000000 $d
+     /tmp/cceAMVOu.s:361    .text.app_initial:0000000000000000 $t
+     /tmp/cceAMVOu.s:368    .text.app_initial:0000000000000000 app_initial
+     /tmp/cceAMVOu.s:483    .text.app_initial:0000000000000064 $d
+     /tmp/cceAMVOu.s:493    .text.init_timer:0000000000000000 $t
+     /tmp/cceAMVOu.s:500    .text.init_timer:0000000000000000 init_timer
+     /tmp/cceAMVOu.s:528    .text.main_app:0000000000000000 $t
+     /tmp/cceAMVOu.s:535    .text.main_app:0000000000000000 main_app
+     /tmp/cceAMVOu.s:601    .text.main_app:0000000000000040 $d
+     /tmp/cceAMVOu.s:656    .bss.imu_raw:0000000000000000 imu_raw
+     /tmp/cceAMVOu.s:689    .bss.tx_data:0000000000000000 tx_data
+     /tmp/cceAMVOu.s:649    .bss.gyro_f:0000000000000000 gyro_f
+     /tmp/cceAMVOu.s:629    .bss.acc_f:0000000000000000 acc_f
+     /tmp/cceAMVOu.s:670    .bss.mag:0000000000000000 mag
+     /tmp/cceAMVOu.s:643    .bss.gyro:0000000000000000 gyro
+     /tmp/cceAMVOu.s:623    .bss.acc:0000000000000000 acc
+     /tmp/cceAMVOu.s:636    .bss.cnt:0000000000000000 cnt
+     /tmp/cceAMVOu.s:619    .bss.acc:0000000000000000 $d
+     /tmp/cceAMVOu.s:626    .bss.acc_f:0000000000000000 $d
+     /tmp/cceAMVOu.s:632    .bss.cnt:0000000000000000 $d
+     /tmp/cceAMVOu.s:639    .bss.gyro:0000000000000000 $d
+     /tmp/cceAMVOu.s:646    .bss.gyro_f:0000000000000000 $d
+     /tmp/cceAMVOu.s:652    .bss.imu_raw:0000000000000000 $d
+     /tmp/cceAMVOu.s:659    .bss.last_imu_tick:0000000000000000 $d
+     /tmp/cceAMVOu.s:663    .bss.last_imu_tick:0000000000000000 last_imu_tick
+     /tmp/cceAMVOu.s:666    .bss.mag:0000000000000000 $d
+     /tmp/cceAMVOu.s:676    .bss.mag_available:0000000000000000 mag_available
+     /tmp/cceAMVOu.s:677    .bss.mag_available:0000000000000000 $d
+     /tmp/cceAMVOu.s:679    .bss.task:0000000000000000 $d
+     /tmp/cceAMVOu.s:683    .bss.task:0000000000000000 task
+     /tmp/cceAMVOu.s:686    .bss.tx_data:0000000000000000 $d
+
+UNDEFINED SYMBOLS
+CDC_Transmit_HS
+BMI270_ReadAccelGyro
+LIS_ReadReg
+LIS_ReadMag
+puts
+BMI270_Init
+LIS2MDL_Init
+printf
+Error_Handler
+HAL_TIM_Base_Start_IT
+HAL_TIM_Base_Start
+options_default
+fusion_task_init
+ARM GAS  /tmp/cceAMVOu.s 			page 19
+
+
+fusion_task_poll
+htim1

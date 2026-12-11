@@ -1,0 +1,694 @@
+ARM GAS  /tmp/ccLFdXHG.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"fusion_calibration.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.calibration_valid,"ax",%progbits
+  17              		.align	1
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu fpv5-d16
+  24              	calibration_valid:
+  25              	.LVL0:
+  26              	.LFB0:
+  27              		.file 1 "../../../../src/pipeline/fusion_calibration.c"
+   1:../../../../src/pipeline/fusion_calibration.c **** #include "fusion_pipeline.h"
+   2:../../../../src/pipeline/fusion_calibration.c **** 
+   3:../../../../src/pipeline/fusion_calibration.c **** static bool calibration_valid(const fusion_calibration_t *s, const AdaptiveNoiseParams *p) {
+  28              		.loc 1 3 92 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+   4:../../../../src/pipeline/fusion_calibration.c ****     if (!s || !isfinite(s->mag_norm) || s->mag_norm<=1e-8f ||
+  33              		.loc 1 4 5 view .LVU1
+  34              		.loc 1 4 8 is_stmt 0 view .LVU2
+  35 0000 0346     		mov	r3, r0
+  36 0002 0028     		cmp	r0, #0
+  37 0004 00F09880 		beq	.L5
+  38              		.loc 1 4 16 discriminator 1 view .LVU3
+  39 0008 D0ED0C7A 		vldr.32	s15, [r0, #48]
+  40 000c F0EEE76A 		vabs.f32	s13, s15
+  41              		.loc 1 4 12 discriminator 1 view .LVU4
+  42 0010 9FED5B7A 		vldr.32	s14, .L22+8
+  43 0014 F4EE476A 		vcmp.f32	s13, s14
+  44 0018 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  45 001c 00F28E80 		bhi	.L6
+  46              		.loc 1 4 38 discriminator 2 view .LVU5
+  47 0020 9FED587A 		vldr.32	s14, .L22+12
+  48 0024 F4EEC77A 		vcmpe.f32	s15, s14
+  49 0028 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  50 002c 40F28880 		bls	.L7
+   5:../../../../src/pipeline/fusion_calibration.c ****         !isfinite(s->mag_dip) || fabsf(s->mag_dip)>MATH_PI/2) return false;
+  51              		.loc 1 5 10 discriminator 3 view .LVU6
+  52 0030 90ED0D7A 		vldr.32	s14, [r0, #52]
+  53 0034 B0EEC77A 		vabs.f32	s14, s14
+ARM GAS  /tmp/ccLFdXHG.s 			page 2
+
+
+   4:../../../../src/pipeline/fusion_calibration.c ****     if (!s || !isfinite(s->mag_norm) || s->mag_norm<=1e-8f ||
+  54              		.loc 1 4 60 discriminator 3 view .LVU7
+  55 0038 DFED517A 		vldr.32	s15, .L22+8
+  56 003c B4EE677A 		vcmp.f32	s14, s15
+  57 0040 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  58 0044 7ED8     		bhi	.L8
+  59              		.loc 1 5 34 view .LVU8
+  60 0046 B7EEC77A 		vcvt.f64.f32	d7, s14
+  61              		.loc 1 5 31 view .LVU9
+  62 004a 9FED4B6B 		vldr.64	d6, .L22
+  63 004e B4EEC67B 		vcmpe.f64	d7, d6
+  64 0052 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  65 0056 77DC     		bgt	.L9
+  66              	.LBB2:
+   6:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+  67              		.loc 1 6 14 view .LVU10
+  68 0058 0022     		movs	r2, #0
+  69              	.LVL1:
+  70              	.L3:
+  71              		.loc 1 6 18 is_stmt 1 discriminator 1 view .LVU11
+  72              		.loc 1 6 5 is_stmt 0 discriminator 1 view .LVU12
+  73 005a 022A     		cmp	r2, #2
+  74 005c 6ADC     		bgt	.L21
+   7:../../../../src/pipeline/fusion_calibration.c ****         if (!isfinite(s->gyro_bias[i]) || fabsf(s->gyro_bias[i])>REST_GYRO_THRESHOLD ||
+  75              		.loc 1 7 9 is_stmt 1 view .LVU13
+  76              		.loc 1 7 14 is_stmt 0 view .LVU14
+  77 005e 03EB8200 		add	r0, r3, r2, lsl #2
+  78 0062 D0ED007A 		vldr.32	s15, [r0]
+  79 0066 F0EEE77A 		vabs.f32	s15, s15
+  80              		.loc 1 7 12 view .LVU15
+  81 006a 9FED457A 		vldr.32	s14, .L22+8
+  82 006e F4EE477A 		vcmp.f32	s15, s14
+  83 0072 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  84 0076 69D8     		bhi	.L10
+  85              		.loc 1 7 40 discriminator 1 view .LVU16
+  86 0078 9FED437A 		vldr.32	s14, .L22+16
+  87 007c F4EEC77A 		vcmpe.f32	s15, s14
+  88 0080 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  89 0084 64DC     		bgt	.L11
+   8:../../../../src/pipeline/fusion_calibration.c ****             !isfinite(s->gyro_variance[i]) || s->gyro_variance[i]<p->gyro_floor || s->gyro_variance
+  90              		.loc 1 8 14 discriminator 2 view .LVU17
+  91 0086 901C     		adds	r0, r2, #2
+  92 0088 03EB8000 		add	r0, r3, r0, lsl #2
+  93 008c D0ED017A 		vldr.32	s15, [r0, #4]
+  94 0090 F0EEE76A 		vabs.f32	s13, s15
+   7:../../../../src/pipeline/fusion_calibration.c ****         if (!isfinite(s->gyro_bias[i]) || fabsf(s->gyro_bias[i])>REST_GYRO_THRESHOLD ||
+  95              		.loc 1 7 86 discriminator 2 view .LVU18
+  96 0094 9FED3A7A 		vldr.32	s14, .L22+8
+  97 0098 F4EE476A 		vcmp.f32	s13, s14
+  98 009c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  99 00a0 58D8     		bhi	.L12
+ 100              		.loc 1 8 68 view .LVU19
+ 101 00a2 91ED017A 		vldr.32	s14, [r1, #4]
+ 102              		.loc 1 8 44 view .LVU20
+ 103 00a6 F4EEC77A 		vcmpe.f32	s15, s14
+ 104 00aa F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 105 00ae 53D4     		bmi	.L13
+ARM GAS  /tmp/ccLFdXHG.s 			page 3
+
+
+ 106              		.loc 1 8 81 discriminator 1 view .LVU21
+ 107 00b0 9FED367A 		vldr.32	s14, .L22+20
+ 108 00b4 F4EEC77A 		vcmpe.f32	s15, s14
+ 109 00b8 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 110 00bc 4EDC     		bgt	.L14
+   9:../../../../src/pipeline/fusion_calibration.c ****             !isfinite(s->accel_variance[i]) || s->accel_variance[i]<p->accel_floor || s->accel_vari
+ 111              		.loc 1 9 14 discriminator 2 view .LVU22
+ 112 00be 901D     		adds	r0, r2, #6
+ 113 00c0 03EB8000 		add	r0, r3, r0, lsl #2
+ 114 00c4 D0ED007A 		vldr.32	s15, [r0]
+ 115 00c8 F0EEE76A 		vabs.f32	s13, s15
+   8:../../../../src/pipeline/fusion_calibration.c ****             !isfinite(s->gyro_variance[i]) || s->gyro_variance[i]<p->gyro_floor || s->gyro_variance
+ 116              		.loc 1 8 117 discriminator 2 view .LVU23
+ 117 00cc 9FED2C7A 		vldr.32	s14, .L22+8
+ 118 00d0 F4EE476A 		vcmp.f32	s13, s14
+ 119 00d4 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 120 00d8 42D8     		bhi	.L15
+ 121              		.loc 1 9 70 view .LVU24
+ 122 00da 91ED027A 		vldr.32	s14, [r1, #8]
+ 123              		.loc 1 9 45 view .LVU25
+ 124 00de F4EEC77A 		vcmpe.f32	s15, s14
+ 125 00e2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 126 00e6 3DD4     		bmi	.L16
+ 127              		.loc 1 9 84 discriminator 1 view .LVU26
+ 128 00e8 B7EE007A 		vmov.f32	s14, #1.0e+0
+ 129 00ec F4EEC77A 		vcmpe.f32	s15, s14
+ 130 00f0 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 131 00f4 38DC     		bgt	.L17
+  10:../../../../src/pipeline/fusion_calibration.c ****             !isfinite(s->mag_variance[i]) || s->mag_variance[i]<p->mag_floor || s->mag_variance[i]>
+ 132              		.loc 1 10 14 discriminator 2 view .LVU27
+ 133 00f6 02F10800 		add	r0, r2, #8
+ 134 00fa 03EB8000 		add	r0, r3, r0, lsl #2
+ 135 00fe D0ED017A 		vldr.32	s15, [r0, #4]
+ 136 0102 F0EEE76A 		vabs.f32	s13, s15
+   9:../../../../src/pipeline/fusion_calibration.c ****             !isfinite(s->accel_variance[i]) || s->accel_variance[i]<p->accel_floor || s->accel_vari
+ 137              		.loc 1 9 122 discriminator 2 view .LVU28
+ 138 0106 9FED1E7A 		vldr.32	s14, .L22+8
+ 139 010a F4EE476A 		vcmp.f32	s13, s14
+ 140 010e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 141 0112 2BD8     		bhi	.L18
+ 142              		.loc 1 10 66 view .LVU29
+ 143 0114 91ED037A 		vldr.32	s14, [r1, #12]
+ 144              		.loc 1 10 43 view .LVU30
+ 145 0118 F4EEC77A 		vcmpe.f32	s15, s14
+ 146 011c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 147 0120 26D4     		bmi	.L19
+ 148              		.loc 1 10 78 discriminator 2 view .LVU31
+ 149 0122 B7EE007A 		vmov.f32	s14, #1.0e+0
+ 150 0126 F4EEC77A 		vcmpe.f32	s15, s14
+ 151 012a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 152 012e 21DC     		bgt	.L20
+   6:../../../../src/pipeline/fusion_calibration.c ****         if (!isfinite(s->gyro_bias[i]) || fabsf(s->gyro_bias[i])>REST_GYRO_THRESHOLD ||
+ 153              		.loc 1 6 22 is_stmt 1 discriminator 2 view .LVU32
+ 154 0130 0132     		adds	r2, r2, #1
+ 155              	.LVL2:
+   6:../../../../src/pipeline/fusion_calibration.c ****         if (!isfinite(s->gyro_bias[i]) || fabsf(s->gyro_bias[i])>REST_GYRO_THRESHOLD ||
+ 156              		.loc 1 6 22 is_stmt 0 discriminator 2 view .LVU33
+ARM GAS  /tmp/ccLFdXHG.s 			page 4
+
+
+ 157 0132 92E7     		b	.L3
+ 158              	.L21:
+   6:../../../../src/pipeline/fusion_calibration.c ****         if (!isfinite(s->gyro_bias[i]) || fabsf(s->gyro_bias[i])>REST_GYRO_THRESHOLD ||
+ 159              		.loc 1 6 22 discriminator 2 view .LVU34
+ 160              	.LBE2:
+  11:../../../../src/pipeline/fusion_calibration.c ****     }
+  12:../../../../src/pipeline/fusion_calibration.c ****     return true;
+ 161              		.loc 1 12 12 view .LVU35
+ 162 0134 0120     		movs	r0, #1
+ 163              	.LBB3:
+ 164 0136 7047     		bx	lr
+ 165              	.LVL3:
+ 166              	.L5:
+ 167              		.loc 1 12 12 view .LVU36
+ 168              	.LBE3:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 169              		.loc 1 5 70 view .LVU37
+ 170 0138 0020     		movs	r0, #0
+ 171              	.LVL4:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 172              		.loc 1 5 70 view .LVU38
+ 173 013a 7047     		bx	lr
+ 174              	.LVL5:
+ 175              	.L6:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 176              		.loc 1 5 70 view .LVU39
+ 177 013c 0020     		movs	r0, #0
+ 178              	.LVL6:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 179              		.loc 1 5 70 view .LVU40
+ 180 013e 7047     		bx	lr
+ 181              	.LVL7:
+ 182              	.L7:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 183              		.loc 1 5 70 view .LVU41
+ 184 0140 0020     		movs	r0, #0
+ 185              	.LVL8:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 186              		.loc 1 5 70 view .LVU42
+ 187 0142 7047     		bx	lr
+ 188              	.LVL9:
+ 189              	.L8:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 190              		.loc 1 5 70 view .LVU43
+ 191 0144 0020     		movs	r0, #0
+ 192              	.LVL10:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 193              		.loc 1 5 70 view .LVU44
+ 194 0146 7047     		bx	lr
+ 195              	.LVL11:
+ 196              	.L9:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 197              		.loc 1 5 70 view .LVU45
+ 198 0148 0020     		movs	r0, #0
+ 199              	.LVL12:
+   5:../../../../src/pipeline/fusion_calibration.c ****     for (int i=0;i<3;++i) {
+ 200              		.loc 1 5 70 view .LVU46
+ARM GAS  /tmp/ccLFdXHG.s 			page 5
+
+
+ 201 014a 7047     		bx	lr
+ 202              	.LVL13:
+ 203              	.L10:
+ 204              	.LBB4:
+  10:../../../../src/pipeline/fusion_calibration.c ****     }
+ 205              		.loc 1 10 120 view .LVU47
+ 206 014c 0020     		movs	r0, #0
+ 207 014e 7047     		bx	lr
+ 208              	.L11:
+ 209 0150 0020     		movs	r0, #0
+ 210 0152 7047     		bx	lr
+ 211              	.L12:
+ 212 0154 0020     		movs	r0, #0
+ 213 0156 7047     		bx	lr
+ 214              	.L13:
+  10:../../../../src/pipeline/fusion_calibration.c ****     }
+ 215              		.loc 1 10 120 view .LVU48
+ 216 0158 0020     		movs	r0, #0
+ 217 015a 7047     		bx	lr
+ 218              	.L14:
+ 219 015c 0020     		movs	r0, #0
+ 220 015e 7047     		bx	lr
+ 221              	.L15:
+ 222 0160 0020     		movs	r0, #0
+ 223 0162 7047     		bx	lr
+ 224              	.L16:
+ 225 0164 0020     		movs	r0, #0
+ 226 0166 7047     		bx	lr
+ 227              	.L17:
+ 228 0168 0020     		movs	r0, #0
+ 229 016a 7047     		bx	lr
+ 230              	.L18:
+ 231 016c 0020     		movs	r0, #0
+ 232 016e 7047     		bx	lr
+ 233              	.L19:
+ 234 0170 0020     		movs	r0, #0
+ 235 0172 7047     		bx	lr
+ 236              	.L20:
+ 237 0174 0020     		movs	r0, #0
+ 238              	.LBE4:
+  13:../../../../src/pipeline/fusion_calibration.c **** }
+ 239              		.loc 1 13 1 view .LVU49
+ 240 0176 7047     		bx	lr
+ 241              	.L23:
+ 242              		.align	3
+ 243              	.L22:
+ 244 0178 182D4454 		.word	1413754136
+ 245 017c FB21F93F 		.word	1073291771
+ 246 0180 FFFF7F7F 		.word	2139095039
+ 247 0184 77CC2B32 		.word	841731191
+ 248 0188 35FA0E3D 		.word	1024391733
+ 249 018c 0AD7233C 		.word	1008981770
+ 250              		.cfi_endproc
+ 251              	.LFE0:
+ 253              		.section	.text.fusion_calibration_export,"ax",%progbits
+ 254              		.align	1
+ 255              		.global	fusion_calibration_export
+ARM GAS  /tmp/ccLFdXHG.s 			page 6
+
+
+ 256              		.syntax unified
+ 257              		.thumb
+ 258              		.thumb_func
+ 259              		.fpu fpv5-d16
+ 261              	fusion_calibration_export:
+ 262              	.LVL14:
+ 263              	.LFB1:
+  14:../../../../src/pipeline/fusion_calibration.c **** 
+  15:../../../../src/pipeline/fusion_calibration.c **** bool fusion_calibration_export(const fusion_context_t *ctx, fusion_calibration_t *state) {
+ 264              		.loc 1 15 90 is_stmt 1 view -0
+ 265              		.cfi_startproc
+ 266              		@ args = 0, pretend = 0, frame = 56
+ 267              		@ frame_needed = 0, uses_anonymous_args = 0
+ 268              		.loc 1 15 90 is_stmt 0 view .LVU51
+ 269 0000 30B5     		push	{r4, r5, lr}
+ 270              	.LCFI0:
+ 271              		.cfi_def_cfa_offset 12
+ 272              		.cfi_offset 4, -12
+ 273              		.cfi_offset 5, -8
+ 274              		.cfi_offset 14, -4
+ 275 0002 8FB0     		sub	sp, sp, #60
+ 276              	.LCFI1:
+ 277              		.cfi_def_cfa_offset 72
+  16:../../../../src/pipeline/fusion_calibration.c ****     if (!ctx || !state) return false;
+ 278              		.loc 1 16 5 is_stmt 1 view .LVU52
+ 279              		.loc 1 16 9 is_stmt 0 view .LVU53
+ 280 0004 0346     		mov	r3, r0
+ 281              		.loc 1 16 8 view .LVU54
+ 282 0006 0029     		cmp	r1, #0
+ 283 0008 18BF     		it	ne
+ 284 000a 0028     		cmpne	r0, #0
+ 285 000c 0CBF     		ite	eq
+ 286 000e 0120     		moveq	r0, #1
+ 287              	.LVL15:
+ 288              		.loc 1 16 8 view .LVU55
+ 289 0010 0020     		movne	r0, #0
+ 290 0012 5FD0     		beq	.L26
+ 291 0014 0D46     		mov	r5, r1
+  17:../../../../src/pipeline/fusion_calibration.c ****     const Filter *f=&ctx->filter;
+ 292              		.loc 1 17 5 is_stmt 1 view .LVU56
+ 293              	.LVL16:
+  18:../../../../src/pipeline/fusion_calibration.c ****     const AdaptiveNoise *n=&f->noise;
+ 294              		.loc 1 18 5 view .LVU57
+  19:../../../../src/pipeline/fusion_calibration.c ****     if (!f->gyro_bias_initialized || !n->rest_detected || !n->rest_bias_valid ||
+ 295              		.loc 1 19 5 view .LVU58
+ 296              		.loc 1 19 11 is_stmt 0 view .LVU59
+ 297 0016 93F8C843 		ldrb	r4, [r3, #968]	@ zero_extendqisi2
+ 298              		.loc 1 19 8 view .LVU60
+ 299 001a 002C     		cmp	r4, #0
+ 300 001c 5BD0     		beq	.L25
+ 301              		.loc 1 19 40 discriminator 1 view .LVU61
+ 302 001e 93F8A847 		ldrb	r4, [r3, #1960]	@ zero_extendqisi2
+ 303              		.loc 1 19 35 discriminator 1 view .LVU62
+ 304 0022 002C     		cmp	r4, #0
+ 305 0024 57D0     		beq	.L25
+ 306              		.loc 1 19 61 discriminator 2 view .LVU63
+ 307 0026 93F8B846 		ldrb	r4, [r3, #1720]	@ zero_extendqisi2
+ARM GAS  /tmp/ccLFdXHG.s 			page 7
+
+
+ 308              		.loc 1 19 56 discriminator 2 view .LVU64
+ 309 002a 002C     		cmp	r4, #0
+ 310 002c 53D0     		beq	.L25
+  20:../../../../src/pipeline/fusion_calibration.c ****         !n->mag_sample_fresh || !n->mag_reference_valid || n->mag_disturbed ||
+ 311              		.loc 1 20 11 discriminator 3 view .LVU65
+ 312 002e 93F82347 		ldrb	r4, [r3, #1827]	@ zero_extendqisi2
+  19:../../../../src/pipeline/fusion_calibration.c ****     if (!f->gyro_bias_initialized || !n->rest_detected || !n->rest_bias_valid ||
+ 313              		.loc 1 19 79 discriminator 3 view .LVU66
+ 314 0032 002C     		cmp	r4, #0
+ 315 0034 4FD0     		beq	.L25
+ 316              		.loc 1 20 35 view .LVU67
+ 317 0036 93F8AA47 		ldrb	r4, [r3, #1962]	@ zero_extendqisi2
+ 318              		.loc 1 20 30 view .LVU68
+ 319 003a 002C     		cmp	r4, #0
+ 320 003c 4BD0     		beq	.L25
+ 321              		.loc 1 20 61 discriminator 1 view .LVU69
+ 322 003e 93F8A927 		ldrb	r2, [r3, #1961]	@ zero_extendqisi2
+ 323              		.loc 1 20 57 discriminator 1 view .LVU70
+ 324 0042 002A     		cmp	r2, #0
+ 325 0044 4AD1     		bne	.L27
+  21:../../../../src/pipeline/fusion_calibration.c ****         !n->variance_learned[0] || !n->variance_learned[1] || !n->variance_learned[2]) return false
+ 326              		.loc 1 21 29 discriminator 2 view .LVU71
+ 327 0046 93F82047 		ldrb	r4, [r3, #1824]	@ zero_extendqisi2
+  20:../../../../src/pipeline/fusion_calibration.c ****         !n->mag_sample_fresh || !n->mag_reference_valid || n->mag_disturbed ||
+ 328              		.loc 1 20 77 discriminator 2 view .LVU72
+ 329 004a 002C     		cmp	r4, #0
+ 330 004c 43D0     		beq	.L25
+ 331              		.loc 1 21 56 view .LVU73
+ 332 004e 93F82147 		ldrb	r4, [r3, #1825]	@ zero_extendqisi2
+ 333              		.loc 1 21 33 view .LVU74
+ 334 0052 002C     		cmp	r4, #0
+ 335 0054 3FD0     		beq	.L25
+ 336              		.loc 1 21 83 discriminator 2 view .LVU75
+ 337 0056 93F82247 		ldrb	r4, [r3, #1826]	@ zero_extendqisi2
+ 338              		.loc 1 21 60 discriminator 2 view .LVU76
+ 339 005a 002C     		cmp	r4, #0
+ 340 005c 3BD0     		beq	.L25
+  22:../../../../src/pipeline/fusion_calibration.c ****     fusion_calibration_t s;
+ 341              		.loc 1 22 5 is_stmt 1 view .LVU77
+  23:../../../../src/pipeline/fusion_calibration.c ****     memcpy(s.gyro_bias,f->bias,sizeof(s.gyro_bias));
+ 342              		.loc 1 23 5 view .LVU78
+ 343 005e 6C46     		mov	r4, sp
+ 344 0060 D3F8E001 		ldr	r0, [r3, #480]	@ unaligned
+ 345 0064 D3F8E411 		ldr	r1, [r3, #484]	@ unaligned
+ 346              	.LVL17:
+ 347              		.loc 1 23 5 is_stmt 0 view .LVU79
+ 348 0068 D3F8E821 		ldr	r2, [r3, #488]	@ unaligned
+ 349 006c 07C4     		stmia	r4!, {r0, r1, r2}
+  24:../../../../src/pipeline/fusion_calibration.c ****     memcpy(s.gyro_variance,n->gyro_variance,sizeof(s.gyro_variance));
+ 350              		.loc 1 24 5 is_stmt 1 view .LVU80
+ 351              		.loc 1 24 29 is_stmt 0 view .LVU81
+ 352 006e 03F5896C 		add	ip, r3, #1096
+ 353              	.LVL18:
+ 354              		.loc 1 24 5 view .LVU82
+ 355 0072 D3F83807 		ldr	r0, [r3, #1848]	@ unaligned
+ 356 0076 D3F83C17 		ldr	r1, [r3, #1852]	@ unaligned
+ 357 007a D3F84027 		ldr	r2, [r3, #1856]	@ unaligned
+ARM GAS  /tmp/ccLFdXHG.s 			page 8
+
+
+ 358 007e 07C4     		stmia	r4!, {r0, r1, r2}
+  25:../../../../src/pipeline/fusion_calibration.c ****     memcpy(s.accel_variance,n->accel_variance,sizeof(s.accel_variance));
+ 359              		.loc 1 25 5 is_stmt 1 view .LVU83
+ 360 0080 D3F84407 		ldr	r0, [r3, #1860]	@ unaligned
+ 361 0084 D3F84817 		ldr	r1, [r3, #1864]	@ unaligned
+ 362 0088 D3F84C27 		ldr	r2, [r3, #1868]	@ unaligned
+ 363 008c 07C4     		stmia	r4!, {r0, r1, r2}
+  26:../../../../src/pipeline/fusion_calibration.c ****     memcpy(s.mag_variance,n->mag_variance,sizeof(s.mag_variance));
+ 364              		.loc 1 26 5 view .LVU84
+ 365 008e D3F85007 		ldr	r0, [r3, #1872]	@ unaligned
+ 366 0092 D3F85417 		ldr	r1, [r3, #1876]	@ unaligned
+ 367 0096 D3F85827 		ldr	r2, [r3, #1880]	@ unaligned
+ 368 009a 07C4     		stmia	r4!, {r0, r1, r2}
+  27:../../../../src/pipeline/fusion_calibration.c ****     s.mag_norm=n->mag_ref_norm; s.mag_dip=n->mag_ref_dip;
+ 369              		.loc 1 27 5 view .LVU85
+ 370              		.loc 1 27 17 is_stmt 0 view .LVU86
+ 371 009c DCF82423 		ldr	r2, [ip, #804]	@ float
+ 372              		.loc 1 27 15 view .LVU87
+ 373 00a0 0C92     		str	r2, [sp, #48]	@ float
+ 374              		.loc 1 27 33 is_stmt 1 view .LVU88
+ 375              		.loc 1 27 44 is_stmt 0 view .LVU89
+ 376 00a2 DCF82823 		ldr	r2, [ip, #808]	@ float
+ 377              		.loc 1 27 42 view .LVU90
+ 378 00a6 0D92     		str	r2, [sp, #52]	@ float
+  28:../../../../src/pipeline/fusion_calibration.c ****     if (!calibration_valid(&s,&f->options.adaptive)) return false;
+ 379              		.loc 1 28 5 is_stmt 1 view .LVU91
+ 380              		.loc 1 28 10 is_stmt 0 view .LVU92
+ 381 00a8 03F20C41 		addw	r1, r3, #1036
+ 382 00ac 6846     		mov	r0, sp
+ 383 00ae FFF7FEFF 		bl	calibration_valid
+ 384              	.LVL19:
+ 385              		.loc 1 28 8 view .LVU93
+ 386 00b2 0446     		mov	r4, r0
+ 387 00b4 78B1     		cbz	r0, .L25
+  29:../../../../src/pipeline/fusion_calibration.c ****     *state=s;
+ 388              		.loc 1 29 5 is_stmt 1 view .LVU94
+ 389              		.loc 1 29 11 is_stmt 0 view .LVU95
+ 390 00b6 EC46     		mov	ip, sp
+ 391 00b8 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 392 00bc 0FC5     		stmia	r5!, {r0, r1, r2, r3}
+ 393              	.LVL20:
+ 394              		.loc 1 29 11 view .LVU96
+ 395 00be BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 396 00c2 0FC5     		stmia	r5!, {r0, r1, r2, r3}
+ 397              	.LVL21:
+ 398              		.loc 1 29 11 view .LVU97
+ 399 00c4 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 400 00c8 0FC5     		stmia	r5!, {r0, r1, r2, r3}
+ 401              	.LVL22:
+ 402              		.loc 1 29 11 view .LVU98
+ 403 00ca 9CE80300 		ldm	ip, {r0, r1}
+ 404 00ce 85E80300 		stm	r5, {r0, r1}
+  30:../../../../src/pipeline/fusion_calibration.c ****     return true;
+ 405              		.loc 1 30 5 is_stmt 1 view .LVU99
+ 406              		.loc 1 30 12 is_stmt 0 view .LVU100
+ 407 00d2 00E0     		b	.L25
+ 408              	.LVL23:
+ARM GAS  /tmp/ccLFdXHG.s 			page 9
+
+
+ 409              	.L26:
+  16:../../../../src/pipeline/fusion_calibration.c ****     const Filter *f=&ctx->filter;
+ 410              		.loc 1 16 32 view .LVU101
+ 411 00d4 0024     		movs	r4, #0
+ 412              	.LVL24:
+ 413              	.L25:
+  31:../../../../src/pipeline/fusion_calibration.c **** }
+ 414              		.loc 1 31 1 view .LVU102
+ 415 00d6 2046     		mov	r0, r4
+ 416 00d8 0FB0     		add	sp, sp, #60
+ 417              	.LCFI2:
+ 418              		.cfi_remember_state
+ 419              		.cfi_def_cfa_offset 12
+ 420              		@ sp needed
+ 421 00da 30BD     		pop	{r4, r5, pc}
+ 422              	.LVL25:
+ 423              	.L27:
+ 424              	.LCFI3:
+ 425              		.cfi_restore_state
+  21:../../../../src/pipeline/fusion_calibration.c ****     fusion_calibration_t s;
+ 426              		.loc 1 21 95 view .LVU103
+ 427 00dc 0446     		mov	r4, r0
+ 428 00de FAE7     		b	.L25
+ 429              		.cfi_endproc
+ 430              	.LFE1:
+ 432              		.section	.text.fusion_calibration_restore,"ax",%progbits
+ 433              		.align	1
+ 434              		.global	fusion_calibration_restore
+ 435              		.syntax unified
+ 436              		.thumb
+ 437              		.thumb_func
+ 438              		.fpu fpv5-d16
+ 440              	fusion_calibration_restore:
+ 441              	.LVL26:
+ 442              	.LFB2:
+  32:../../../../src/pipeline/fusion_calibration.c **** 
+  33:../../../../src/pipeline/fusion_calibration.c **** int fusion_calibration_restore(fusion_context_t *ctx, const fusion_calibration_t *s) {
+ 443              		.loc 1 33 86 is_stmt 1 view -0
+ 444              		.cfi_startproc
+ 445              		@ args = 0, pretend = 0, frame = 0
+ 446              		@ frame_needed = 0, uses_anonymous_args = 0
+  34:../../../../src/pipeline/fusion_calibration.c ****     if (!ctx || ctx->filter.attitude_initialized || !calibration_valid(s,&ctx->filter.options.adapt
+ 447              		.loc 1 34 5 view .LVU105
+ 448              		.loc 1 34 8 is_stmt 0 view .LVU106
+ 449 0000 0028     		cmp	r0, #0
+ 450 0002 47D0     		beq	.L31
+  33:../../../../src/pipeline/fusion_calibration.c ****     if (!ctx || ctx->filter.attitude_initialized || !calibration_valid(s,&ctx->filter.options.adapt
+ 451              		.loc 1 33 86 discriminator 2 view .LVU107
+ 452 0004 38B5     		push	{r3, r4, r5, lr}
+ 453              	.LCFI4:
+ 454              		.cfi_def_cfa_offset 16
+ 455              		.cfi_offset 3, -16
+ 456              		.cfi_offset 4, -12
+ 457              		.cfi_offset 5, -8
+ 458              		.cfi_offset 14, -4
+ 459 0006 0C46     		mov	r4, r1
+ 460 0008 0546     		mov	r5, r0
+ARM GAS  /tmp/ccLFdXHG.s 			page 10
+
+
+ 461              		.loc 1 34 28 discriminator 2 view .LVU108
+ 462 000a 90F8B037 		ldrb	r3, [r0, #1968]	@ zero_extendqisi2
+ 463              		.loc 1 34 14 discriminator 2 view .LVU109
+ 464 000e 002B     		cmp	r3, #0
+ 465 0010 43D1     		bne	.L32
+ 466              		.loc 1 34 54 discriminator 4 view .LVU110
+ 467 0012 00F20C41 		addw	r1, r0, #1036
+ 468              	.LVL27:
+ 469              		.loc 1 34 54 discriminator 4 view .LVU111
+ 470 0016 2046     		mov	r0, r4
+ 471              	.LVL28:
+ 472              		.loc 1 34 54 discriminator 4 view .LVU112
+ 473 0018 FFF7FEFF 		bl	calibration_valid
+ 474              	.LVL29:
+ 475              		.loc 1 34 50 discriminator 4 view .LVU113
+ 476 001c 0028     		cmp	r0, #0
+ 477 001e 3FD0     		beq	.L33
+  35:../../../../src/pipeline/fusion_calibration.c ****     Filter *f=&ctx->filter;
+ 478              		.loc 1 35 5 is_stmt 1 view .LVU114
+ 479              	.LVL30:
+  36:../../../../src/pipeline/fusion_calibration.c ****     memcpy(f->bias,s->gyro_bias,sizeof(f->bias));
+ 480              		.loc 1 36 5 view .LVU115
+ 481 0020 2168     		ldr	r1, [r4]	@ unaligned
+ 482 0022 6268     		ldr	r2, [r4, #4]	@ unaligned
+ 483 0024 A368     		ldr	r3, [r4, #8]	@ unaligned
+ 484 0026 C5F8E011 		str	r1, [r5, #480]	@ unaligned
+ 485 002a C5F8E421 		str	r2, [r5, #484]	@ unaligned
+ 486 002e C5F8E831 		str	r3, [r5, #488]	@ unaligned
+  37:../../../../src/pipeline/fusion_calibration.c ****     memcpy(f->noise.gyro_bias,s->gyro_bias,sizeof(f->noise.gyro_bias));
+ 487              		.loc 1 37 5 view .LVU116
+ 488 0032 2168     		ldr	r1, [r4]	@ unaligned
+ 489 0034 6268     		ldr	r2, [r4, #4]	@ unaligned
+ 490 0036 A368     		ldr	r3, [r4, #8]	@ unaligned
+ 491 0038 C5F88016 		str	r1, [r5, #1664]	@ unaligned
+ 492 003c C5F88426 		str	r2, [r5, #1668]	@ unaligned
+ 493 0040 C5F88836 		str	r3, [r5, #1672]	@ unaligned
+  38:../../../../src/pipeline/fusion_calibration.c ****     memcpy(f->noise.gyro_variance,s->gyro_variance,sizeof(s->gyro_variance));
+ 494              		.loc 1 38 5 view .LVU117
+ 495 0044 E168     		ldr	r1, [r4, #12]	@ unaligned
+ 496 0046 2269     		ldr	r2, [r4, #16]	@ unaligned
+ 497 0048 6369     		ldr	r3, [r4, #20]	@ unaligned
+ 498 004a C5F83817 		str	r1, [r5, #1848]	@ unaligned
+ 499 004e C5F83C27 		str	r2, [r5, #1852]	@ unaligned
+ 500 0052 C5F84037 		str	r3, [r5, #1856]	@ unaligned
+  39:../../../../src/pipeline/fusion_calibration.c ****     memcpy(f->noise.accel_variance,s->accel_variance,sizeof(s->accel_variance));
+ 501              		.loc 1 39 5 view .LVU118
+ 502 0056 A169     		ldr	r1, [r4, #24]	@ unaligned
+ 503 0058 E269     		ldr	r2, [r4, #28]	@ unaligned
+ 504 005a 236A     		ldr	r3, [r4, #32]	@ unaligned
+ 505 005c C5F84417 		str	r1, [r5, #1860]	@ unaligned
+ 506 0060 C5F84827 		str	r2, [r5, #1864]	@ unaligned
+ 507 0064 C5F84C37 		str	r3, [r5, #1868]	@ unaligned
+  40:../../../../src/pipeline/fusion_calibration.c ****     memcpy(f->noise.mag_variance,s->mag_variance,sizeof(s->mag_variance));
+ 508              		.loc 1 40 5 view .LVU119
+ 509 0068 616A     		ldr	r1, [r4, #36]	@ unaligned
+ 510 006a A26A     		ldr	r2, [r4, #40]	@ unaligned
+ 511 006c E36A     		ldr	r3, [r4, #44]	@ unaligned
+ARM GAS  /tmp/ccLFdXHG.s 			page 11
+
+
+ 512 006e C5F85017 		str	r1, [r5, #1872]	@ unaligned
+ 513 0072 C5F85427 		str	r2, [r5, #1876]	@ unaligned
+ 514 0076 C5F85837 		str	r3, [r5, #1880]	@ unaligned
+  41:../../../../src/pipeline/fusion_calibration.c ****     f->noise.mag_ref_norm=s->mag_norm; f->noise.mag_ref_dip=s->mag_dip;
+ 515              		.loc 1 41 5 view .LVU120
+ 516              		.loc 1 41 28 is_stmt 0 view .LVU121
+ 517 007a 226B     		ldr	r2, [r4, #48]	@ float
+ 518              		.loc 1 41 26 view .LVU122
+ 519 007c 05F26C73 		addw	r3, r5, #1900
+ 520 0080 1A60     		str	r2, [r3]	@ float
+ 521              		.loc 1 41 40 is_stmt 1 view .LVU123
+ 522              		.loc 1 41 62 is_stmt 0 view .LVU124
+ 523 0082 626B     		ldr	r2, [r4, #52]	@ float
+ 524              		.loc 1 41 60 view .LVU125
+ 525 0084 05F5EE63 		add	r3, r5, #1904
+ 526 0088 1A60     		str	r2, [r3]	@ float
+  42:../../../../src/pipeline/fusion_calibration.c ****     f->noise.mag_reference_valid=true;
+ 527              		.loc 1 42 5 is_stmt 1 view .LVU126
+ 528              		.loc 1 42 33 is_stmt 0 view .LVU127
+ 529 008a 0123     		movs	r3, #1
+ 530 008c 85F8AA37 		strb	r3, [r5, #1962]
+  43:../../../../src/pipeline/fusion_calibration.c ****     return 0;
+ 531              		.loc 1 43 5 is_stmt 1 view .LVU128
+ 532              		.loc 1 43 12 is_stmt 0 view .LVU129
+ 533 0090 0020     		movs	r0, #0
+ 534              	.LVL31:
+ 535              	.L29:
+  44:../../../../src/pipeline/fusion_calibration.c **** }
+ 536              		.loc 1 44 1 view .LVU130
+ 537 0092 38BD     		pop	{r3, r4, r5, pc}
+ 538              	.LVL32:
+ 539              	.L31:
+ 540              	.LCFI5:
+ 541              		.cfi_def_cfa_offset 0
+ 542              		.cfi_restore 3
+ 543              		.cfi_restore 4
+ 544              		.cfi_restore 5
+ 545              		.cfi_restore 14
+  34:../../../../src/pipeline/fusion_calibration.c ****     Filter *f=&ctx->filter;
+ 546              		.loc 1 34 113 view .LVU131
+ 547 0094 4FF0FF30 		mov	r0, #-1
+ 548              	.LVL33:
+ 549              		.loc 1 44 1 view .LVU132
+ 550 0098 7047     		bx	lr
+ 551              	.LVL34:
+ 552              	.L32:
+ 553              	.LCFI6:
+ 554              		.cfi_def_cfa_offset 16
+ 555              		.cfi_offset 3, -16
+ 556              		.cfi_offset 4, -12
+ 557              		.cfi_offset 5, -8
+ 558              		.cfi_offset 14, -4
+  34:../../../../src/pipeline/fusion_calibration.c ****     Filter *f=&ctx->filter;
+ 559              		.loc 1 34 113 view .LVU133
+ 560 009a 4FF0FF30 		mov	r0, #-1
+ 561              	.LVL35:
+  34:../../../../src/pipeline/fusion_calibration.c ****     Filter *f=&ctx->filter;
+ARM GAS  /tmp/ccLFdXHG.s 			page 12
+
+
+ 562              		.loc 1 34 113 view .LVU134
+ 563 009e F8E7     		b	.L29
+ 564              	.LVL36:
+ 565              	.L33:
+  34:../../../../src/pipeline/fusion_calibration.c ****     Filter *f=&ctx->filter;
+ 566              		.loc 1 34 113 view .LVU135
+ 567 00a0 4FF0FF30 		mov	r0, #-1
+ 568 00a4 F5E7     		b	.L29
+ 569              		.cfi_endproc
+ 570              	.LFE2:
+ 572              		.text
+ 573              	.Letext0:
+ 574              		.file 2 "../../../../src/config/fusion_options.h"
+ 575              		.file 3 "../../../../src/core/adaptive_noise.h"
+ 576              		.file 4 "../../../../src/core/filter.h"
+ 577              		.file 5 "../../../../src/pipeline/fusion_calibration.h"
+ 578              		.file 6 "../../../../src/pipeline/fusion_pipeline.h"
+ARM GAS  /tmp/ccLFdXHG.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 fusion_calibration.c
+     /tmp/ccLFdXHG.s:17     .text.calibration_valid:0000000000000000 $t
+     /tmp/ccLFdXHG.s:24     .text.calibration_valid:0000000000000000 calibration_valid
+     /tmp/ccLFdXHG.s:244    .text.calibration_valid:0000000000000178 $d
+     /tmp/ccLFdXHG.s:254    .text.fusion_calibration_export:0000000000000000 $t
+     /tmp/ccLFdXHG.s:261    .text.fusion_calibration_export:0000000000000000 fusion_calibration_export
+     /tmp/ccLFdXHG.s:433    .text.fusion_calibration_restore:0000000000000000 $t
+     /tmp/ccLFdXHG.s:440    .text.fusion_calibration_restore:0000000000000000 fusion_calibration_restore
+
+NO UNDEFINED SYMBOLS

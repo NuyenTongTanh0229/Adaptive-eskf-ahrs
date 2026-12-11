@@ -1,0 +1,1195 @@
+ARM GAS  /tmp/cciIxHz4.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.eabi_attribute 28, 1
+   3              		.eabi_attribute 20, 1
+   4              		.eabi_attribute 21, 1
+   5              		.eabi_attribute 23, 3
+   6              		.eabi_attribute 24, 1
+   7              		.eabi_attribute 25, 1
+   8              		.eabi_attribute 26, 1
+   9              		.eabi_attribute 30, 1
+  10              		.eabi_attribute 34, 1
+  11              		.eabi_attribute 18, 4
+  12              		.file	"fusion_options.c"
+  13              		.text
+  14              	.Ltext0:
+  15              		.cfi_sections	.debug_frame
+  16              		.section	.text.options_default,"ax",%progbits
+  17              		.align	1
+  18              		.global	options_default
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv5-d16
+  25              	options_default:
+  26              	.LVL0:
+  27              	.LFB0:
+  28              		.file 1 "../../../../src/config/fusion_options.c"
+   1:../../../../src/config/fusion_options.c **** #include "fusion_options.h"
+   2:../../../../src/config/fusion_options.c **** #include "filter.h"
+   3:../../../../src/config/fusion_options.c **** #include <math.h>
+   4:../../../../src/config/fusion_options.c **** #define OPTION_NAMED_FLOAT(key, member, value, lo, hi) OPTION_FLOAT(member, value, lo, hi)
+   5:../../../../src/config/fusion_options.c **** void options_default(fusion_options_t *o) {
+  29              		.loc 1 5 43 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 5 43 is_stmt 0 view .LVU1
+  34 0000 10B5     		push	{r4, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 8
+  37              		.cfi_offset 4, -8
+  38              		.cfi_offset 14, -4
+  39 0002 0446     		mov	r4, r0
+   6:../../../../src/config/fusion_options.c ****     *o = (fusion_options_t){.frame=FUSION_FRAME_ENU, .dof=FUSION_DOF_9};
+  40              		.loc 1 6 5 is_stmt 1 view .LVU2
+  41              		.loc 1 6 8 is_stmt 0 view .LVU3
+  42 0004 4022     		movs	r2, #64
+  43 0006 0021     		movs	r1, #0
+  44 0008 FFF7FEFF 		bl	memset
+  45              	.LVL1:
+  46              		.loc 1 6 8 view .LVU4
+  47 000c 0923     		movs	r3, #9
+  48 000e 6370     		strb	r3, [r4, #1]
+  49              		.file 2 "../../../../src/config/fusion_option_fields.def"
+   1:../../../../src/config/fusion_option_fields.def **** /* OPTION_FLOAT(member path, default, minimum inclusive, maximum inclusive).
+   2:../../../../src/config/fusion_option_fields.def ****  * OPTION_NAMED_FLOAT(config key, member path, default, min, max) maps public
+   3:../../../../src/config/fusion_option_fields.def ****  * ekf.* keys onto the existing internal modules without changing their API. */
+ARM GAS  /tmp/cciIxHz4.s 			page 2
+
+
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_sigma_rest, 0.03f*0.017453292519943295f, 1e-30f, 1e12f)
+  50              		.loc 2 4 1 is_stmt 1 view .LVU5
+  51 0010 0E4B     		ldr	r3, .L3
+  52 0012 6360     		str	r3, [r4, #4]	@ float
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+  53              		.loc 2 5 1 view .LVU6
+  54 0014 0E4B     		ldr	r3, .L3+4
+  55 0016 A360     		str	r3, [r4, #8]	@ float
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+  56              		.loc 2 6 1 view .LVU7
+  57 0018 0E4B     		ldr	r3, .L3+8
+  58 001a E360     		str	r3, [r4, #12]	@ float
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+  59              		.loc 2 7 1 view .LVU8
+  60 001c 2361     		str	r3, [r4, #16]	@ float
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+  61              		.loc 2 8 1 view .LVU9
+  62 001e 0E4B     		ldr	r3, .L3+12
+  63 0020 6361     		str	r3, [r4, #20]	@ float
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+  64              		.loc 2 9 1 view .LVU10
+  65 0022 0E4B     		ldr	r3, .L3+16
+  66 0024 A361     		str	r3, [r4, #24]	@ float
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+  67              		.loc 2 10 1 view .LVU11
+  68 0026 4FF08043 		mov	r3, #1073741824
+  69 002a E361     		str	r3, [r4, #28]	@ float
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+  70              		.loc 2 11 1 view .LVU12
+  71 002c 0C4B     		ldr	r3, .L3+20
+  72 002e 2362     		str	r3, [r4, #32]	@ float
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+  73              		.loc 2 12 1 view .LVU13
+  74 0030 0C4B     		ldr	r3, .L3+24
+  75 0032 6362     		str	r3, [r4, #36]	@ float
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+  76              		.loc 2 13 1 view .LVU14
+  77 0034 0C4B     		ldr	r3, .L3+28
+  78 0036 A362     		str	r3, [r4, #40]	@ float
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+  79              		.loc 2 14 1 view .LVU15
+  80 0038 0C4B     		ldr	r3, .L3+32
+  81 003a E362     		str	r3, [r4, #44]	@ float
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+  82              		.loc 2 15 1 view .LVU16
+  83 003c 0C4B     		ldr	r3, .L3+36
+  84 003e 2363     		str	r3, [r4, #48]	@ float
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+  85              		.loc 2 16 1 view .LVU17
+  86 0040 0C4B     		ldr	r3, .L3+40
+  87 0042 6363     		str	r3, [r4, #52]	@ float
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+  88              		.loc 2 17 1 view .LVU18
+  18:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+  89              		.loc 2 18 1 view .LVU19
+  90 0044 4FF07E53 		mov	r3, #1065353216
+  91 0048 E363     		str	r3, [r4, #60]	@ float
+ARM GAS  /tmp/cciIxHz4.s 			page 3
+
+
+   7:../../../../src/config/fusion_options.c **** #define OPTION_FLOAT(member, value, lo, hi) o->member = value;
+   8:../../../../src/config/fusion_options.c **** #include "fusion_option_fields.def"
+   9:../../../../src/config/fusion_options.c **** #undef OPTION_FLOAT
+  10:../../../../src/config/fusion_options.c **** }
+  92              		.loc 1 10 1 is_stmt 0 view .LVU20
+  93 004a 10BD     		pop	{r4, pc}
+  94              	.LVL2:
+  95              	.L4:
+  96              		.loc 1 10 1 view .LVU21
+  97              		.align	2
+  98              	.L3:
+  99 004c 1E42093A 		.word	973685278
+ 100 0050 77CC2B32 		.word	841731191
+ 101 0054 BD378635 		.word	897988541
+ 102 0058 0000A041 		.word	1101004800
+ 103 005c C2B8B23E 		.word	1051900098
+ 104 0060 88C3E43A 		.word	988070792
+ 105 0064 0AD7233C 		.word	1008981770
+ 106 0068 17B7D138 		.word	953267991
+ 107 006c 17B7D137 		.word	936490775
+ 108 0070 CDCC4C3D 		.word	1028443341
+ 109 0074 CDCCCC3D 		.word	1036831949
+ 110              		.cfi_endproc
+ 111              	.LFE0:
+ 113              		.section	.rodata.options_validate.str1.4,"aMS",%progbits,1
+ 114              		.align	2
+ 115              	.LC0:
+ 116 0000 696E7661 		.ascii	"invalid eskf.heading_tilt_noise_scale\000"
+ 116      6C696420 
+ 116      65736B66 
+ 116      2E686561 
+ 116      64696E67 
+ 117 0026 0000     		.align	2
+ 118              	.LC1:
+ 119 0028 6F707469 		.ascii	"options is NULL\000"
+ 119      6F6E7320 
+ 119      6973204E 
+ 119      554C4C00 
+ 120              		.align	2
+ 121              	.LC2:
+ 122 0038 696E7661 		.ascii	"invalid frame\000"
+ 122      6C696420 
+ 122      6672616D 
+ 122      6500
+ 123 0046 0000     		.align	2
+ 124              	.LC3:
+ 125 0048 696E7661 		.ascii	"invalid adaptive.bias_sigma_rest\000"
+ 125      6C696420 
+ 125      61646170 
+ 125      74697665 
+ 125      2E626961 
+ 126 0069 000000   		.align	2
+ 127              	.LC4:
+ 128 006c 696E7661 		.ascii	"invalid adaptive.gyro_floor\000"
+ 128      6C696420 
+ 128      61646170 
+ 128      74697665 
+ARM GAS  /tmp/cciIxHz4.s 			page 4
+
+
+ 128      2E677972 
+ 129              		.align	2
+ 130              	.LC5:
+ 131 0088 696E7661 		.ascii	"invalid adaptive.accel_floor\000"
+ 131      6C696420 
+ 131      61646170 
+ 131      74697665 
+ 131      2E616363 
+ 132 00a5 000000   		.align	2
+ 133              	.LC6:
+ 134 00a8 696E7661 		.ascii	"invalid adaptive.mag_floor\000"
+ 134      6C696420 
+ 134      61646170 
+ 134      74697665 
+ 134      2E6D6167 
+ 135 00c3 00       		.align	2
+ 136              	.LC7:
+ 137 00c4 696E7661 		.ascii	"invalid adaptive.mag_ref_tau\000"
+ 137      6C696420 
+ 137      61646170 
+ 137      74697665 
+ 137      2E6D6167 
+ 138 00e1 000000   		.align	2
+ 139              	.LC8:
+ 140 00e4 696E7661 		.ascii	"invalid adaptive.mag_new_min_gyro\000"
+ 140      6C696420 
+ 140      61646170 
+ 140      74697665 
+ 140      2E6D6167 
+ 141 0106 0000     		.align	2
+ 142              	.LC9:
+ 143 0108 696E7661 		.ascii	"invalid adaptive.mag_rejection_factor\000"
+ 143      6C696420 
+ 143      61646170 
+ 143      74697665 
+ 143      2E6D6167 
+ 144 012e 0000     		.align	2
+ 145              	.LC10:
+ 146 0130 696E7661 		.ascii	"invalid adaptive.bias_process_sigma\000"
+ 146      6C696420 
+ 146      61646170 
+ 146      74697665 
+ 146      2E626961 
+ 147              		.align	2
+ 148              	.LC11:
+ 149 0154 696E7661 		.ascii	"invalid bias.gyro_delta_max\000"
+ 149      6C696420 
+ 149      62696173 
+ 149      2E677972 
+ 149      6F5F6465 
+ 150              		.align	2
+ 151              	.LC12:
+ 152 0170 696E7661 		.ascii	"invalid bias.acc_direction_delta_sq\000"
+ 152      6C696420 
+ 152      62696173 
+ 152      2E616363 
+ 152      5F646972 
+ARM GAS  /tmp/cciIxHz4.s 			page 5
+
+
+ 153              		.align	2
+ 154              	.LC13:
+ 155 0194 696E7661 		.ascii	"invalid bias.mag_direction_delta_sq\000"
+ 155      6C696420 
+ 155      62696173 
+ 155      2E6D6167 
+ 155      5F646972 
+ 156              		.align	2
+ 157              	.LC14:
+ 158 01b8 696E7661 		.ascii	"invalid bias.mag_norm_rel_tolerance\000"
+ 158      6C696420 
+ 158      62696173 
+ 158      2E6D6167 
+ 158      5F6E6F72 
+ 159              		.align	2
+ 160              	.LC15:
+ 161 01dc 696E7661 		.ascii	"invalid eskf.init_P\000"
+ 161      6C696420 
+ 161      65736B66 
+ 161      2E696E69 
+ 161      745F5000 
+ 162              		.align	2
+ 163              	.LC16:
+ 164 01f0 696E7661 		.ascii	"invalid eskf.gravity_observation_tau\000"
+ 164      6C696420 
+ 164      65736B66 
+ 164      2E677261 
+ 164      76697479 
+ 165 0215 000000   		.align	2
+ 166              	.LC17:
+ 167 0218 76617269 		.ascii	"variance floor exceeds ceiling\000"
+ 167      616E6365 
+ 167      20666C6F 
+ 167      6F722065 
+ 167      78636565 
+ 168 0237 00       		.align	2
+ 169              	.LC18:
+ 170 0238 696E7661 		.ascii	"invalid DOF (expected 6 or 9)\000"
+ 170      6C696420 
+ 170      444F4620 
+ 170      28657870 
+ 170      65637465 
+ 171              		.section	.text.options_validate,"ax",%progbits
+ 172              		.align	1
+ 173              		.global	options_validate
+ 174              		.syntax unified
+ 175              		.thumb
+ 176              		.thumb_func
+ 177              		.fpu fpv5-d16
+ 179              	options_validate:
+ 180              	.LVL3:
+ 181              	.LFB1:
+  11:../../../../src/config/fusion_options.c **** const char *options_validate(const fusion_options_t *o) {
+ 182              		.loc 1 11 57 is_stmt 1 view -0
+ 183              		.cfi_startproc
+ 184              		@ args = 0, pretend = 0, frame = 0
+ 185              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  /tmp/cciIxHz4.s 			page 6
+
+
+ 186              		@ link register save eliminated.
+  12:../../../../src/config/fusion_options.c ****     if (!o) return "options is NULL";
+ 187              		.loc 1 12 5 view .LVU23
+ 188              		.loc 1 12 8 is_stmt 0 view .LVU24
+ 189 0000 0028     		cmp	r0, #0
+ 190 0002 00F0C281 		beq	.L7
+  13:../../../../src/config/fusion_options.c ****     if (o->frame!=FUSION_FRAME_ENU && o->frame!=FUSION_FRAME_NED) return "invalid frame";
+ 191              		.loc 1 13 5 is_stmt 1 view .LVU25
+ 192              		.loc 1 13 10 is_stmt 0 view .LVU26
+ 193 0006 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+ 194              		.loc 1 13 8 view .LVU27
+ 195 0008 012A     		cmp	r2, #1
+ 196 000a 00F2C081 		bhi	.L8
+  14:../../../../src/config/fusion_options.c ****     if (o->dof!=FUSION_DOF_6 && o->dof!=FUSION_DOF_9) return "invalid DOF (expected 6 or 9)";
+ 197              		.loc 1 14 5 is_stmt 1 view .LVU28
+ 198              		.loc 1 14 10 is_stmt 0 view .LVU29
+ 199 000e 4278     		ldrb	r2, [r0, #1]	@ zero_extendqisi2
+ 200              		.loc 1 14 8 view .LVU30
+ 201 0010 062A     		cmp	r2, #6
+ 202 0012 18BF     		it	ne
+ 203 0014 092A     		cmpne	r2, #9
+ 204 0016 40F0BC81 		bne	.L9
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 205              		.loc 2 4 1 is_stmt 1 view .LVU31
+ 206 001a D0ED017A 		vldr.32	s15, [r0, #4]
+ 207 001e F0EEE76A 		vabs.f32	s13, s15
+ 208 0022 9FEDDE7A 		vldr.32	s14, .L59
+ 209 0026 F4EE476A 		vcmp.f32	s13, s14
+ 210 002a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 211 002e 00F2B281 		bhi	.L10
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 212              		.loc 2 4 1 is_stmt 0 discriminator 2 view .LVU32
+ 213 0032 9FEDDB7A 		vldr.32	s14, .L59+4
+ 214 0036 F4EEC77A 		vcmpe.f32	s15, s14
+ 215 003a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 216 003e 00F1BF81 		bmi	.L11
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 217              		.loc 2 4 1 discriminator 4 view .LVU33
+ 218 0042 9FEDD87A 		vldr.32	s14, .L59+8
+ 219 0046 F4EEC77A 		vcmpe.f32	s15, s14
+ 220 004a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 221 004e 00F3B981 		bgt	.L12
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 222              		.loc 2 5 1 is_stmt 1 view .LVU34
+ 223 0052 D0ED027A 		vldr.32	s15, [r0, #8]
+ 224 0056 F0EEE76A 		vabs.f32	s13, s15
+ 225 005a 9FEDD07A 		vldr.32	s14, .L59
+ 226 005e F4EE476A 		vcmp.f32	s13, s14
+ 227 0062 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 228 0066 00F2AF81 		bhi	.L13
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 229              		.loc 2 5 1 is_stmt 0 discriminator 2 view .LVU35
+ 230 006a 9FEDCD7A 		vldr.32	s14, .L59+4
+ 231 006e F4EEC77A 		vcmpe.f32	s15, s14
+ 232 0072 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 233 0076 00F1A981 		bmi	.L14
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ARM GAS  /tmp/cciIxHz4.s 			page 7
+
+
+ 234              		.loc 2 5 1 discriminator 4 view .LVU36
+ 235 007a 9FEDCA7A 		vldr.32	s14, .L59+8
+ 236 007e F4EEC77A 		vcmpe.f32	s15, s14
+ 237 0082 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 238 0086 00F3A381 		bgt	.L15
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 239              		.loc 2 6 1 is_stmt 1 view .LVU37
+ 240 008a 90ED037A 		vldr.32	s14, [r0, #12]
+ 241 008e B0EEC76A 		vabs.f32	s12, s14
+ 242 0092 DFEDC26A 		vldr.32	s13, .L59
+ 243 0096 B4EE666A 		vcmp.f32	s12, s13
+ 244 009a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 245 009e 00F29981 		bhi	.L16
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 246              		.loc 2 6 1 is_stmt 0 discriminator 2 view .LVU38
+ 247 00a2 DFEDBF6A 		vldr.32	s13, .L59+4
+ 248 00a6 B4EEE67A 		vcmpe.f32	s14, s13
+ 249 00aa F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 250 00ae 00F19381 		bmi	.L17
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 251              		.loc 2 6 1 discriminator 4 view .LVU39
+ 252 00b2 DFEDBC6A 		vldr.32	s13, .L59+8
+ 253 00b6 B4EEE67A 		vcmpe.f32	s14, s13
+ 254 00ba F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 255 00be 00F38D81 		bgt	.L18
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 256              		.loc 2 7 1 is_stmt 1 view .LVU40
+ 257 00c2 D0ED046A 		vldr.32	s13, [r0, #16]
+ 258 00c6 F0EEE65A 		vabs.f32	s11, s13
+ 259 00ca 9FEDB46A 		vldr.32	s12, .L59
+ 260 00ce F4EE465A 		vcmp.f32	s11, s12
+ 261 00d2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 262 00d6 00F28381 		bhi	.L19
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 263              		.loc 2 7 1 is_stmt 0 discriminator 2 view .LVU41
+ 264 00da 9FEDB16A 		vldr.32	s12, .L59+4
+ 265 00de F4EEC66A 		vcmpe.f32	s13, s12
+ 266 00e2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 267 00e6 00F17D81 		bmi	.L20
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 268              		.loc 2 7 1 discriminator 4 view .LVU42
+ 269 00ea 9FEDAE6A 		vldr.32	s12, .L59+8
+ 270 00ee F4EEC66A 		vcmpe.f32	s13, s12
+ 271 00f2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 272 00f6 00F37781 		bgt	.L21
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 273              		.loc 2 8 1 is_stmt 1 view .LVU43
+ 274 00fa 90ED056A 		vldr.32	s12, [r0, #20]
+ 275 00fe B0EEC65A 		vabs.f32	s10, s12
+ 276 0102 DFEDA65A 		vldr.32	s11, .L59
+ 277 0106 B4EE655A 		vcmp.f32	s10, s11
+ 278 010a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 279 010e 00F26D81 		bhi	.L22
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 280              		.loc 2 8 1 is_stmt 0 discriminator 2 view .LVU44
+ 281 0112 DFEDA35A 		vldr.32	s11, .L59+4
+ 282 0116 B4EEE56A 		vcmpe.f32	s12, s11
+ARM GAS  /tmp/cciIxHz4.s 			page 8
+
+
+ 283 011a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 284 011e 00F16781 		bmi	.L23
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 285              		.loc 2 8 1 discriminator 4 view .LVU45
+ 286 0122 DFEDA05A 		vldr.32	s11, .L59+8
+ 287 0126 B4EEE56A 		vcmpe.f32	s12, s11
+ 288 012a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 289 012e 00F36181 		bgt	.L24
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 290              		.loc 2 9 1 is_stmt 1 view .LVU46
+ 291 0132 90ED066A 		vldr.32	s12, [r0, #24]
+ 292 0136 B0EEC65A 		vabs.f32	s10, s12
+ 293 013a DFED985A 		vldr.32	s11, .L59
+ 294 013e B4EE655A 		vcmp.f32	s10, s11
+ 295 0142 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 296 0146 00F25781 		bhi	.L25
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 297              		.loc 2 9 1 is_stmt 0 discriminator 2 view .LVU47
+ 298 014a DFED955A 		vldr.32	s11, .L59+4
+ 299 014e B4EEE56A 		vcmpe.f32	s12, s11
+ 300 0152 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 301 0156 00F15181 		bmi	.L26
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 302              		.loc 2 9 1 discriminator 4 view .LVU48
+ 303 015a DFED925A 		vldr.32	s11, .L59+8
+ 304 015e B4EEE56A 		vcmpe.f32	s12, s11
+ 305 0162 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 306 0166 00F34B81 		bgt	.L27
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 307              		.loc 2 10 1 is_stmt 1 view .LVU49
+ 308 016a 90ED076A 		vldr.32	s12, [r0, #28]
+ 309 016e B0EEC65A 		vabs.f32	s10, s12
+ 310 0172 DFED8A5A 		vldr.32	s11, .L59
+ 311 0176 B4EE655A 		vcmp.f32	s10, s11
+ 312 017a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 313 017e 00F24181 		bhi	.L28
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 314              		.loc 2 10 1 is_stmt 0 discriminator 2 view .LVU50
+ 315 0182 F7EE005A 		vmov.f32	s11, #1.0e+0
+ 316 0186 B4EEE56A 		vcmpe.f32	s12, s11
+ 317 018a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 318 018e 00F13B81 		bmi	.L29
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 319              		.loc 2 10 1 discriminator 4 view .LVU51
+ 320 0192 DFED845A 		vldr.32	s11, .L59+8
+ 321 0196 B4EEE56A 		vcmpe.f32	s12, s11
+ 322 019a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 323 019e 00F33581 		bgt	.L30
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 324              		.loc 2 11 1 is_stmt 1 view .LVU52
+ 325 01a2 90ED086A 		vldr.32	s12, [r0, #32]
+ 326 01a6 B0EEC65A 		vabs.f32	s10, s12
+ 327 01aa DFED7C5A 		vldr.32	s11, .L59
+ 328 01ae B4EE655A 		vcmp.f32	s10, s11
+ 329 01b2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 330 01b6 00F22B81 		bhi	.L31
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ARM GAS  /tmp/cciIxHz4.s 			page 9
+
+
+ 331              		.loc 2 11 1 is_stmt 0 discriminator 2 view .LVU53
+ 332 01ba DFED795A 		vldr.32	s11, .L59+4
+ 333 01be B4EEE56A 		vcmpe.f32	s12, s11
+ 334 01c2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 335 01c6 00F12581 		bmi	.L32
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 336              		.loc 2 11 1 discriminator 4 view .LVU54
+ 337 01ca DFED765A 		vldr.32	s11, .L59+8
+ 338 01ce B4EEE56A 		vcmpe.f32	s12, s11
+ 339 01d2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 340 01d6 00F31F81 		bgt	.L33
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 341              		.loc 2 12 1 is_stmt 1 view .LVU55
+ 342 01da 90ED096A 		vldr.32	s12, [r0, #36]
+ 343 01de B0EEC65A 		vabs.f32	s10, s12
+ 344 01e2 DFED6E5A 		vldr.32	s11, .L59
+ 345 01e6 B4EE655A 		vcmp.f32	s10, s11
+ 346 01ea F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 347 01ee 00F21581 		bhi	.L34
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 348              		.loc 2 12 1 is_stmt 0 discriminator 3 view .LVU56
+ 349 01f2 DFED6B5A 		vldr.32	s11, .L59+4
+ 350 01f6 B4EEE56A 		vcmpe.f32	s12, s11
+ 351 01fa F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 352 01fe 00F10F81 		bmi	.L35
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 353              		.loc 2 12 1 discriminator 5 view .LVU57
+ 354 0202 DFED685A 		vldr.32	s11, .L59+8
+ 355 0206 B4EEE56A 		vcmpe.f32	s12, s11
+ 356 020a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 357 020e 00F30981 		bgt	.L36
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 358              		.loc 2 13 1 is_stmt 1 view .LVU58
+ 359 0212 90ED0A6A 		vldr.32	s12, [r0, #40]
+ 360 0216 B0EEC65A 		vabs.f32	s10, s12
+ 361 021a DFED605A 		vldr.32	s11, .L59
+ 362 021e B4EE655A 		vcmp.f32	s10, s11
+ 363 0222 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 364 0226 00F2FF80 		bhi	.L37
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 365              		.loc 2 13 1 is_stmt 0 discriminator 3 view .LVU59
+ 366 022a DFED5D5A 		vldr.32	s11, .L59+4
+ 367 022e B4EEE56A 		vcmpe.f32	s12, s11
+ 368 0232 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 369 0236 00F1F980 		bmi	.L38
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 370              		.loc 2 13 1 discriminator 5 view .LVU60
+ 371 023a DFED5A5A 		vldr.32	s11, .L59+8
+ 372 023e B4EEE56A 		vcmpe.f32	s12, s11
+ 373 0242 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 374 0246 00F3F380 		bgt	.L39
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 375              		.loc 2 14 1 is_stmt 1 view .LVU61
+ 376 024a 90ED0B6A 		vldr.32	s12, [r0, #44]
+ 377 024e B0EEC65A 		vabs.f32	s10, s12
+ 378 0252 DFED525A 		vldr.32	s11, .L59
+ 379 0256 B4EE655A 		vcmp.f32	s10, s11
+ARM GAS  /tmp/cciIxHz4.s 			page 10
+
+
+ 380 025a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 381 025e 00F2E980 		bhi	.L40
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 382              		.loc 2 14 1 is_stmt 0 discriminator 3 view .LVU62
+ 383 0262 DFED4F5A 		vldr.32	s11, .L59+4
+ 384 0266 B4EEE56A 		vcmpe.f32	s12, s11
+ 385 026a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 386 026e 00F1E380 		bmi	.L41
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 387              		.loc 2 14 1 discriminator 5 view .LVU63
+ 388 0272 DFED4C5A 		vldr.32	s11, .L59+8
+ 389 0276 B4EEE56A 		vcmpe.f32	s12, s11
+ 390 027a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 391 027e 00F3DD80 		bgt	.L42
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 392              		.loc 2 15 1 is_stmt 1 view .LVU64
+ 393 0282 90ED0C6A 		vldr.32	s12, [r0, #48]
+ 394 0286 B0EEC65A 		vabs.f32	s10, s12
+ 395 028a DFED445A 		vldr.32	s11, .L59
+ 396 028e B4EE655A 		vcmp.f32	s10, s11
+ 397 0292 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 398 0296 00F2D380 		bhi	.L43
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 399              		.loc 2 15 1 is_stmt 0 discriminator 2 view .LVU65
+ 400 029a DFED415A 		vldr.32	s11, .L59+4
+ 401 029e B4EEE56A 		vcmpe.f32	s12, s11
+ 402 02a2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 403 02a6 00F1CD80 		bmi	.L44
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 404              		.loc 2 15 1 discriminator 4 view .LVU66
+ 405 02aa DFED3E5A 		vldr.32	s11, .L59+8
+ 406 02ae B4EEE56A 		vcmpe.f32	s12, s11
+ 407 02b2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 408 02b6 00F3C780 		bgt	.L45
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 409              		.loc 2 16 1 is_stmt 1 view .LVU67
+ 410 02ba 90ED0D6A 		vldr.32	s12, [r0, #52]
+ 411 02be B0EEC65A 		vabs.f32	s10, s12
+ 412 02c2 DFED365A 		vldr.32	s11, .L59
+ 413 02c6 B4EE655A 		vcmp.f32	s10, s11
+ 414 02ca F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 415 02ce 00F2BD80 		bhi	.L46
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 416              		.loc 2 16 1 is_stmt 0 discriminator 2 view .LVU68
+ 417 02d2 DFED335A 		vldr.32	s11, .L59+4
+ 418 02d6 B4EEE56A 		vcmpe.f32	s12, s11
+ 419 02da F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 420 02de 00F1B780 		bmi	.L47
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 421              		.loc 2 16 1 discriminator 4 view .LVU69
+ 422 02e2 DFED305A 		vldr.32	s11, .L59+8
+ 423 02e6 B4EEE56A 		vcmpe.f32	s12, s11
+ 424 02ea F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 425 02ee 00F3B180 		bgt	.L48
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 426              		.loc 2 17 1 is_stmt 1 view .LVU70
+ 427 02f2 90ED0E6A 		vldr.32	s12, [r0, #56]
+ARM GAS  /tmp/cciIxHz4.s 			page 11
+
+
+ 428 02f6 B0EEC65A 		vabs.f32	s10, s12
+ 429 02fa DFED285A 		vldr.32	s11, .L59
+ 430 02fe B4EE655A 		vcmp.f32	s10, s11
+ 431 0302 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 432 0306 00F2A780 		bhi	.L49
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 433              		.loc 2 17 1 is_stmt 0 discriminator 2 view .LVU71
+ 434 030a B5EEC06A 		vcmpe.f32	s12, #0
+ 435 030e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 436 0312 00F1A380 		bmi	.L50
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 437              		.loc 2 17 1 discriminator 4 view .LVU72
+ 438 0316 DFED235A 		vldr.32	s11, .L59+8
+ 439 031a B4EEE56A 		vcmpe.f32	s12, s11
+ 440 031e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 441 0322 00F39D80 		bgt	.L51
+ 442              		.loc 2 18 1 is_stmt 1 view .LVU73
+ 443 0326 90ED0F6A 		vldr.32	s12, [r0, #60]
+ 444 032a B0EEC65A 		vabs.f32	s10, s12
+ 445 032e DFED1B5A 		vldr.32	s11, .L59
+ 446 0332 B4EE655A 		vcmp.f32	s10, s11
+ 447 0336 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 448 033a 00F29380 		bhi	.L52
+ 449              		.loc 2 18 1 is_stmt 0 discriminator 2 view .LVU74
+ 450 033e B5EEC06A 		vcmpe.f32	s12, #0
+ 451 0342 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 452 0346 00F18F80 		bmi	.L53
+ 453              		.loc 2 18 1 discriminator 4 view .LVU75
+ 454 034a DFED165A 		vldr.32	s11, .L59+8
+ 455 034e B4EEE56A 		vcmpe.f32	s12, s11
+ 456 0352 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 457 0356 00F38980 		bgt	.L54
+  15:../../../../src/config/fusion_options.c **** #define OPTION_FLOAT(member, value, lo, hi) if (!isfinite(o->member) || o->member < lo || o->member
+  16:../../../../src/config/fusion_options.c **** #include "fusion_option_fields.def"
+  17:../../../../src/config/fusion_options.c **** #undef OPTION_FLOAT
+  18:../../../../src/config/fusion_options.c ****     if (o->adaptive.gyro_floor>GYRO_CEILING || o->adaptive.accel_floor>ACCEL_CEILING || o->adaptive
+ 458              		.loc 1 18 5 is_stmt 1 view .LVU76
+ 459              		.loc 1 18 8 is_stmt 0 view .LVU77
+ 460 035a 9FED136A 		vldr.32	s12, .L59+12
+ 461 035e F4EEC67A 		vcmpe.f32	s15, s12
+ 462 0362 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 463 0366 00F38380 		bgt	.L55
+ 464              		.loc 1 18 45 discriminator 7 view .LVU78
+ 465 036a F7EE007A 		vmov.f32	s15, #1.0e+0
+ 466 036e B4EEE77A 		vcmpe.f32	s14, s15
+ 467 0372 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 468 0376 7DDC     		bgt	.L56
+ 469              		.loc 1 18 86 discriminator 9 view .LVU79
+ 470 0378 F4EEE76A 		vcmpe.f32	s13, s15
+ 471 037c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 472 0380 01DD     		ble	.L58
+ 473              		.loc 1 18 131 view .LVU80
+ 474 0382 0A48     		ldr	r0, .L59+16
+ 475              	.LVL4:
+  19:../../../../src/config/fusion_options.c ****     return NULL;
+  20:../../../../src/config/fusion_options.c **** }
+ 476              		.loc 1 20 1 view .LVU81
+ARM GAS  /tmp/cciIxHz4.s 			page 12
+
+
+ 477 0384 7047     		bx	lr
+ 478              	.LVL5:
+ 479              	.L58:
+  19:../../../../src/config/fusion_options.c ****     return NULL;
+ 480              		.loc 1 19 12 view .LVU82
+ 481 0386 0020     		movs	r0, #0
+ 482              	.LVL6:
+  19:../../../../src/config/fusion_options.c ****     return NULL;
+ 483              		.loc 1 19 12 view .LVU83
+ 484 0388 7047     		bx	lr
+ 485              	.LVL7:
+ 486              	.L7:
+  12:../../../../src/config/fusion_options.c ****     if (o->frame!=FUSION_FRAME_ENU && o->frame!=FUSION_FRAME_NED) return "invalid frame";
+ 487              		.loc 1 12 20 view .LVU84
+ 488 038a 0948     		ldr	r0, .L59+20
+ 489              	.LVL8:
+  12:../../../../src/config/fusion_options.c ****     if (o->frame!=FUSION_FRAME_ENU && o->frame!=FUSION_FRAME_NED) return "invalid frame";
+ 490              		.loc 1 12 20 view .LVU85
+ 491 038c 7047     		bx	lr
+ 492              	.LVL9:
+ 493              	.L8:
+  13:../../../../src/config/fusion_options.c ****     if (o->dof!=FUSION_DOF_6 && o->dof!=FUSION_DOF_9) return "invalid DOF (expected 6 or 9)";
+ 494              		.loc 1 13 74 view .LVU86
+ 495 038e 0948     		ldr	r0, .L59+24
+ 496              	.LVL10:
+  13:../../../../src/config/fusion_options.c ****     if (o->dof!=FUSION_DOF_6 && o->dof!=FUSION_DOF_9) return "invalid DOF (expected 6 or 9)";
+ 497              		.loc 1 13 74 view .LVU87
+ 498 0390 7047     		bx	lr
+ 499              	.LVL11:
+ 500              	.L9:
+  14:../../../../src/config/fusion_options.c **** #define OPTION_FLOAT(member, value, lo, hi) if (!isfinite(o->member) || o->member < lo || o->member
+ 501              		.loc 1 14 62 view .LVU88
+ 502 0392 0948     		ldr	r0, .L59+28
+ 503              	.LVL12:
+  14:../../../../src/config/fusion_options.c **** #define OPTION_FLOAT(member, value, lo, hi) if (!isfinite(o->member) || o->member < lo || o->member
+ 504              		.loc 1 14 62 view .LVU89
+ 505 0394 7047     		bx	lr
+ 506              	.LVL13:
+ 507              	.L10:
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 508              		.loc 2 4 1 view .LVU90
+ 509 0396 0948     		ldr	r0, .L59+32
+ 510              	.LVL14:
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 511              		.loc 2 4 1 view .LVU91
+ 512 0398 7047     		bx	lr
+ 513              	.L60:
+ 514 039a 00BF     		.align	2
+ 515              	.L59:
+ 516 039c FFFF7F7F 		.word	2139095039
+ 517 03a0 6042A20D 		.word	228737632
+ 518 03a4 A5D46853 		.word	1399379109
+ 519 03a8 0AD7233C 		.word	1008981770
+ 520 03ac 18020000 		.word	.LC17
+ 521 03b0 28000000 		.word	.LC1
+ 522 03b4 38000000 		.word	.LC2
+ 523 03b8 38020000 		.word	.LC18
+ARM GAS  /tmp/cciIxHz4.s 			page 13
+
+
+ 524 03bc 48000000 		.word	.LC3
+ 525              	.LVL15:
+ 526              	.L11:
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 527              		.loc 2 4 1 view .LVU92
+ 528 03c0 2D48     		ldr	r0, .L61
+ 529              	.LVL16:
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 530              		.loc 2 4 1 view .LVU93
+ 531 03c2 7047     		bx	lr
+ 532              	.LVL17:
+ 533              	.L12:
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 534              		.loc 2 4 1 view .LVU94
+ 535 03c4 2C48     		ldr	r0, .L61
+ 536              	.LVL18:
+   4:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gyro_floor, adaptive.gyro_floor, 1e-8f, 1e-30f, 1e12f)
+ 537              		.loc 2 4 1 view .LVU95
+ 538 03c6 7047     		bx	lr
+ 539              	.LVL19:
+ 540              	.L13:
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 541              		.loc 2 5 1 view .LVU96
+ 542 03c8 2C48     		ldr	r0, .L61+4
+ 543              	.LVL20:
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 544              		.loc 2 5 1 view .LVU97
+ 545 03ca 7047     		bx	lr
+ 546              	.LVL21:
+ 547              	.L14:
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 548              		.loc 2 5 1 view .LVU98
+ 549 03cc 2B48     		ldr	r0, .L61+4
+ 550              	.LVL22:
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 551              		.loc 2 5 1 view .LVU99
+ 552 03ce 7047     		bx	lr
+ 553              	.LVL23:
+ 554              	.L15:
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 555              		.loc 2 5 1 view .LVU100
+ 556 03d0 2A48     		ldr	r0, .L61+4
+ 557              	.LVL24:
+   5:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.accel_floor, adaptive.accel_floor, 1e-6f, 1e-30f, 1e12f)
+ 558              		.loc 2 5 1 view .LVU101
+ 559 03d2 7047     		bx	lr
+ 560              	.LVL25:
+ 561              	.L16:
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 562              		.loc 2 6 1 view .LVU102
+ 563 03d4 2A48     		ldr	r0, .L61+8
+ 564              	.LVL26:
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 565              		.loc 2 6 1 view .LVU103
+ 566 03d6 7047     		bx	lr
+ 567              	.LVL27:
+ 568              	.L17:
+ARM GAS  /tmp/cciIxHz4.s 			page 14
+
+
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 569              		.loc 2 6 1 view .LVU104
+ 570 03d8 2948     		ldr	r0, .L61+8
+ 571              	.LVL28:
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 572              		.loc 2 6 1 view .LVU105
+ 573 03da 7047     		bx	lr
+ 574              	.LVL29:
+ 575              	.L18:
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 576              		.loc 2 6 1 view .LVU106
+ 577 03dc 2848     		ldr	r0, .L61+8
+ 578              	.LVL30:
+   6:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.mag_floor, adaptive.mag_floor, 1e-6f, 1e-30f, 1e12f)
+ 579              		.loc 2 6 1 view .LVU107
+ 580 03de 7047     		bx	lr
+ 581              	.LVL31:
+ 582              	.L19:
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 583              		.loc 2 7 1 view .LVU108
+ 584 03e0 2848     		ldr	r0, .L61+12
+ 585              	.LVL32:
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 586              		.loc 2 7 1 view .LVU109
+ 587 03e2 7047     		bx	lr
+ 588              	.LVL33:
+ 589              	.L20:
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 590              		.loc 2 7 1 view .LVU110
+ 591 03e4 2748     		ldr	r0, .L61+12
+ 592              	.LVL34:
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 593              		.loc 2 7 1 view .LVU111
+ 594 03e6 7047     		bx	lr
+ 595              	.LVL35:
+ 596              	.L21:
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 597              		.loc 2 7 1 view .LVU112
+ 598 03e8 2648     		ldr	r0, .L61+12
+ 599              	.LVL36:
+   7:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_ref_tau, 20.0f, 1e-30f, 1e12f)
+ 600              		.loc 2 7 1 view .LVU113
+ 601 03ea 7047     		bx	lr
+ 602              	.LVL37:
+ 603              	.L22:
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 604              		.loc 2 8 1 view .LVU114
+ 605 03ec 2648     		ldr	r0, .L61+16
+ 606              	.LVL38:
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 607              		.loc 2 8 1 view .LVU115
+ 608 03ee 7047     		bx	lr
+ 609              	.LVL39:
+ 610              	.L23:
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 611              		.loc 2 8 1 view .LVU116
+ 612 03f0 2548     		ldr	r0, .L61+16
+ARM GAS  /tmp/cciIxHz4.s 			page 15
+
+
+ 613              	.LVL40:
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 614              		.loc 2 8 1 view .LVU117
+ 615 03f2 7047     		bx	lr
+ 616              	.LVL41:
+ 617              	.L24:
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 618              		.loc 2 8 1 view .LVU118
+ 619 03f4 2448     		ldr	r0, .L61+16
+ 620              	.LVL42:
+   8:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_new_min_gyro, 20.0f*0.017453292519943295f, 1e-30f, 1e12f)
+ 621              		.loc 2 8 1 view .LVU119
+ 622 03f6 7047     		bx	lr
+ 623              	.LVL43:
+ 624              	.L25:
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 625              		.loc 2 9 1 view .LVU120
+ 626 03f8 2448     		ldr	r0, .L61+20
+ 627              	.LVL44:
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 628              		.loc 2 9 1 view .LVU121
+ 629 03fa 7047     		bx	lr
+ 630              	.LVL45:
+ 631              	.L26:
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 632              		.loc 2 9 1 view .LVU122
+ 633 03fc 2348     		ldr	r0, .L61+20
+ 634              	.LVL46:
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 635              		.loc 2 9 1 view .LVU123
+ 636 03fe 7047     		bx	lr
+ 637              	.LVL47:
+ 638              	.L27:
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 639              		.loc 2 9 1 view .LVU124
+ 640 0400 2248     		ldr	r0, .L61+20
+ 641              	.LVL48:
+   9:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.mag_rejection_factor, 2.0f, 1.0f, 1e12f)
+ 642              		.loc 2 9 1 view .LVU125
+ 643 0402 7047     		bx	lr
+ 644              	.LVL49:
+ 645              	.L28:
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 646              		.loc 2 10 1 view .LVU126
+ 647 0404 2248     		ldr	r0, .L61+24
+ 648              	.LVL50:
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 649              		.loc 2 10 1 view .LVU127
+ 650 0406 7047     		bx	lr
+ 651              	.LVL51:
+ 652              	.L29:
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 653              		.loc 2 10 1 view .LVU128
+ 654 0408 2148     		ldr	r0, .L61+24
+ 655              	.LVL52:
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 656              		.loc 2 10 1 view .LVU129
+ARM GAS  /tmp/cciIxHz4.s 			page 16
+
+
+ 657 040a 7047     		bx	lr
+ 658              	.LVL53:
+ 659              	.L30:
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 660              		.loc 2 10 1 view .LVU130
+ 661 040c 2048     		ldr	r0, .L61+24
+ 662              	.LVL54:
+  10:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(adaptive.bias_process_sigma, 0.0017453292519943296f, 1e-30f, 1e12f)
+ 663              		.loc 2 10 1 view .LVU131
+ 664 040e 7047     		bx	lr
+ 665              	.LVL55:
+ 666              	.L31:
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 667              		.loc 2 11 1 view .LVU132
+ 668 0410 2048     		ldr	r0, .L61+28
+ 669              	.LVL56:
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 670              		.loc 2 11 1 view .LVU133
+ 671 0412 7047     		bx	lr
+ 672              	.LVL57:
+ 673              	.L32:
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 674              		.loc 2 11 1 view .LVU134
+ 675 0414 1F48     		ldr	r0, .L61+28
+ 676              	.LVL58:
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 677              		.loc 2 11 1 view .LVU135
+ 678 0416 7047     		bx	lr
+ 679              	.LVL59:
+ 680              	.L33:
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 681              		.loc 2 11 1 view .LVU136
+ 682 0418 1E48     		ldr	r0, .L61+28
+ 683              	.LVL60:
+  11:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.gyro_delta_max, 0.01f, 1e-30f, 1e12f)
+ 684              		.loc 2 11 1 view .LVU137
+ 685 041a 7047     		bx	lr
+ 686              	.LVL61:
+ 687              	.L34:
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 688              		.loc 2 12 1 view .LVU138
+ 689 041c 1E48     		ldr	r0, .L61+32
+ 690              	.LVL62:
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 691              		.loc 2 12 1 view .LVU139
+ 692 041e 7047     		bx	lr
+ 693              	.LVL63:
+ 694              	.L35:
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 695              		.loc 2 12 1 view .LVU140
+ 696 0420 1D48     		ldr	r0, .L61+32
+ 697              	.LVL64:
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 698              		.loc 2 12 1 view .LVU141
+ 699 0422 7047     		bx	lr
+ 700              	.LVL65:
+ 701              	.L36:
+ARM GAS  /tmp/cciIxHz4.s 			page 17
+
+
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 702              		.loc 2 12 1 view .LVU142
+ 703 0424 1C48     		ldr	r0, .L61+32
+ 704              	.LVL66:
+  12:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.acc_direction_delta_sq, 0.0001f, 1e-30f, 1e12f)
+ 705              		.loc 2 12 1 view .LVU143
+ 706 0426 7047     		bx	lr
+ 707              	.LVL67:
+ 708              	.L37:
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 709              		.loc 2 13 1 view .LVU144
+ 710 0428 1C48     		ldr	r0, .L61+36
+ 711              	.LVL68:
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 712              		.loc 2 13 1 view .LVU145
+ 713 042a 7047     		bx	lr
+ 714              	.LVL69:
+ 715              	.L38:
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 716              		.loc 2 13 1 view .LVU146
+ 717 042c 1B48     		ldr	r0, .L61+36
+ 718              	.LVL70:
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 719              		.loc 2 13 1 view .LVU147
+ 720 042e 7047     		bx	lr
+ 721              	.LVL71:
+ 722              	.L39:
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 723              		.loc 2 13 1 view .LVU148
+ 724 0430 1A48     		ldr	r0, .L61+36
+ 725              	.LVL72:
+  13:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_direction_delta_sq, 0.000025f, 1e-30f, 1e12f)
+ 726              		.loc 2 13 1 view .LVU149
+ 727 0432 7047     		bx	lr
+ 728              	.LVL73:
+ 729              	.L40:
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 730              		.loc 2 14 1 view .LVU150
+ 731 0434 1A48     		ldr	r0, .L61+40
+ 732              	.LVL74:
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 733              		.loc 2 14 1 view .LVU151
+ 734 0436 7047     		bx	lr
+ 735              	.LVL75:
+ 736              	.L41:
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 737              		.loc 2 14 1 view .LVU152
+ 738 0438 1948     		ldr	r0, .L61+40
+ 739              	.LVL76:
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 740              		.loc 2 14 1 view .LVU153
+ 741 043a 7047     		bx	lr
+ 742              	.LVL77:
+ 743              	.L42:
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 744              		.loc 2 14 1 view .LVU154
+ 745 043c 1848     		ldr	r0, .L61+40
+ARM GAS  /tmp/cciIxHz4.s 			page 18
+
+
+ 746              	.LVL78:
+  14:../../../../src/config/fusion_option_fields.def **** OPTION_FLOAT(bias.mag_norm_rel_tolerance, 0.05f, 1e-30f, 1e12f)
+ 747              		.loc 2 14 1 view .LVU155
+ 748 043e 7047     		bx	lr
+ 749              	.LVL79:
+ 750              	.L43:
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 751              		.loc 2 15 1 view .LVU156
+ 752 0440 1848     		ldr	r0, .L61+44
+ 753              	.LVL80:
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 754              		.loc 2 15 1 view .LVU157
+ 755 0442 7047     		bx	lr
+ 756              	.LVL81:
+ 757              	.L44:
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 758              		.loc 2 15 1 view .LVU158
+ 759 0444 1748     		ldr	r0, .L61+44
+ 760              	.LVL82:
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 761              		.loc 2 15 1 view .LVU159
+ 762 0446 7047     		bx	lr
+ 763              	.LVL83:
+ 764              	.L45:
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 765              		.loc 2 15 1 view .LVU160
+ 766 0448 1648     		ldr	r0, .L61+44
+ 767              	.LVL84:
+  15:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.init_P, eskf.init_P, 0.1f, 1e-30f, 1e12f)
+ 768              		.loc 2 15 1 view .LVU161
+ 769 044a 7047     		bx	lr
+ 770              	.LVL85:
+ 771              	.L46:
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 772              		.loc 2 16 1 view .LVU162
+ 773 044c 1648     		ldr	r0, .L61+48
+ 774              	.LVL86:
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 775              		.loc 2 16 1 view .LVU163
+ 776 044e 7047     		bx	lr
+ 777              	.LVL87:
+ 778              	.L47:
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 779              		.loc 2 16 1 view .LVU164
+ 780 0450 1548     		ldr	r0, .L61+48
+ 781              	.LVL88:
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 782              		.loc 2 16 1 view .LVU165
+ 783 0452 7047     		bx	lr
+ 784              	.LVL89:
+ 785              	.L48:
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 786              		.loc 2 16 1 view .LVU166
+ 787 0454 1448     		ldr	r0, .L61+48
+ 788              	.LVL90:
+  16:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.gravity_observation_tau, eskf.gravity_observation_tau, 0.0f, 0.0f, 1e12f)
+ 789              		.loc 2 16 1 view .LVU167
+ARM GAS  /tmp/cciIxHz4.s 			page 19
+
+
+ 790 0456 7047     		bx	lr
+ 791              	.LVL91:
+ 792              	.L49:
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 793              		.loc 2 17 1 view .LVU168
+ 794 0458 1448     		ldr	r0, .L61+52
+ 795              	.LVL92:
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 796              		.loc 2 17 1 view .LVU169
+ 797 045a 7047     		bx	lr
+ 798              	.LVL93:
+ 799              	.L50:
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 800              		.loc 2 17 1 view .LVU170
+ 801 045c 1348     		ldr	r0, .L61+52
+ 802              	.LVL94:
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 803              		.loc 2 17 1 view .LVU171
+ 804 045e 7047     		bx	lr
+ 805              	.LVL95:
+ 806              	.L51:
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 807              		.loc 2 17 1 view .LVU172
+ 808 0460 1248     		ldr	r0, .L61+52
+ 809              	.LVL96:
+  17:../../../../src/config/fusion_option_fields.def **** OPTION_NAMED_FLOAT(ekf.heading_tilt_noise_scale, eskf.heading_tilt_noise_scale, 1.0f, 0.0f, 1e12f)
+ 810              		.loc 2 17 1 view .LVU173
+ 811 0462 7047     		bx	lr
+ 812              	.LVL97:
+ 813              	.L52:
+ 814              		.loc 2 18 1 view .LVU174
+ 815 0464 1248     		ldr	r0, .L61+56
+ 816              	.LVL98:
+ 817              		.loc 2 18 1 view .LVU175
+ 818 0466 7047     		bx	lr
+ 819              	.LVL99:
+ 820              	.L53:
+ 821              		.loc 2 18 1 view .LVU176
+ 822 0468 1148     		ldr	r0, .L61+56
+ 823              	.LVL100:
+ 824              		.loc 2 18 1 view .LVU177
+ 825 046a 7047     		bx	lr
+ 826              	.LVL101:
+ 827              	.L54:
+ 828              		.loc 2 18 1 view .LVU178
+ 829 046c 1048     		ldr	r0, .L61+56
+ 830              	.LVL102:
+ 831              		.loc 2 18 1 view .LVU179
+ 832 046e 7047     		bx	lr
+ 833              	.LVL103:
+ 834              	.L55:
+  18:../../../../src/config/fusion_options.c ****     return NULL;
+ 835              		.loc 1 18 131 view .LVU180
+ 836 0470 1048     		ldr	r0, .L61+60
+ 837              	.LVL104:
+  18:../../../../src/config/fusion_options.c ****     return NULL;
+ 838              		.loc 1 18 131 view .LVU181
+ARM GAS  /tmp/cciIxHz4.s 			page 20
+
+
+ 839 0472 7047     		bx	lr
+ 840              	.LVL105:
+ 841              	.L56:
+  18:../../../../src/config/fusion_options.c ****     return NULL;
+ 842              		.loc 1 18 131 view .LVU182
+ 843 0474 0F48     		ldr	r0, .L61+60
+ 844              	.LVL106:
+  18:../../../../src/config/fusion_options.c ****     return NULL;
+ 845              		.loc 1 18 131 view .LVU183
+ 846 0476 7047     		bx	lr
+ 847              	.L62:
+ 848              		.align	2
+ 849              	.L61:
+ 850 0478 48000000 		.word	.LC3
+ 851 047c 6C000000 		.word	.LC4
+ 852 0480 88000000 		.word	.LC5
+ 853 0484 A8000000 		.word	.LC6
+ 854 0488 C4000000 		.word	.LC7
+ 855 048c E4000000 		.word	.LC8
+ 856 0490 08010000 		.word	.LC9
+ 857 0494 30010000 		.word	.LC10
+ 858 0498 54010000 		.word	.LC11
+ 859 049c 70010000 		.word	.LC12
+ 860 04a0 94010000 		.word	.LC13
+ 861 04a4 B8010000 		.word	.LC14
+ 862 04a8 DC010000 		.word	.LC15
+ 863 04ac F0010000 		.word	.LC16
+ 864 04b0 00000000 		.word	.LC0
+ 865 04b4 18020000 		.word	.LC17
+ 866              		.cfi_endproc
+ 867              	.LFE1:
+ 869              		.text
+ 870              	.Letext0:
+ 871              		.file 3 "../../../../src/config/fusion_options.h"
+ 872              		.file 4 "<built-in>"
+ARM GAS  /tmp/cciIxHz4.s 			page 21
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 fusion_options.c
+     /tmp/cciIxHz4.s:17     .text.options_default:0000000000000000 $t
+     /tmp/cciIxHz4.s:25     .text.options_default:0000000000000000 options_default
+     /tmp/cciIxHz4.s:99     .text.options_default:000000000000004c $d
+     /tmp/cciIxHz4.s:114    .rodata.options_validate.str1.4:0000000000000000 $d
+     /tmp/cciIxHz4.s:172    .text.options_validate:0000000000000000 $t
+     /tmp/cciIxHz4.s:179    .text.options_validate:0000000000000000 options_validate
+     /tmp/cciIxHz4.s:516    .text.options_validate:000000000000039c $d
+     /tmp/cciIxHz4.s:528    .text.options_validate:00000000000003c0 $t
+     /tmp/cciIxHz4.s:850    .text.options_validate:0000000000000478 $d
+
+UNDEFINED SYMBOLS
+memset
